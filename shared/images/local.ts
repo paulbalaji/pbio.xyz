@@ -1,4 +1,4 @@
-import { albumSocialPreviewWidth } from "./variants";
+import { albumSocialPreviewWidth } from "./variants.ts";
 
 export const placeholderImage = "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
 

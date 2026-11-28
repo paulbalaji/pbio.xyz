@@ -119,7 +119,7 @@ type ValidationResult<T> =
     };
 
 export type SiteProjectData = {
-  getCollectionGalleryProjectSummaries: (project: CollectionProject) => ProjectSummary[];
+  albumPreviews: AlbumPreviewMap;
   getCollectionProjectGroups: (
     project: CollectionProject,
   ) => { title?: string; projects: ProjectSummary[] }[];
@@ -128,7 +128,6 @@ export type SiteProjectData = {
     preferredCollectionSlug?: string | null,
   ) => ProjectCollectionContext | undefined;
   getProjectBySlug: (slug: string) => Project | undefined;
-  getProjectCollectionContexts: (projectSlug: string) => ProjectCollectionContext[];
   getProjectSummaryBySlug: (slug: string) => ProjectSummary | undefined;
   listedCollections: ProjectSummary[];
   listedProjects: ProjectSummary[];
@@ -216,7 +215,7 @@ const readSiteConfig = async <T>({
   fallback: T;
   key: string;
   label: string;
-  validate: (value: unknown) => ValidationResult<T>;
+  validate: (value: unknown) => ValidationResult<T> | Promise<ValidationResult<T>>;
 }): Promise<{ source: SiteConfigSource; value: T }> => {
   if (!bucket) {
     return { source: "static", value: fallback };
@@ -243,7 +242,7 @@ const readSiteConfig = async <T>({
         const cachedResponse = await edgeCache.match(edgeCacheKey);
 
         if (cachedResponse) {
-          const result = validate(await cachedResponse.json());
+          const result = await validate(await cachedResponse.json());
 
           if (result.value) {
             return { source: "r2" as const, value: result.value };
@@ -261,7 +260,7 @@ const readSiteConfig = async <T>({
         return { source: "static" as const, value: fallback };
       }
 
-      const result = validate(await object.json());
+      const result = await validate(await object.json());
 
       if (!result.value) {
         logSiteConfigFallback(label, result.issues ?? ["document is invalid"]);
@@ -670,71 +669,56 @@ const createSiteProjectData = (
     return album ? galleryProjectFromAlbum(album) : undefined;
   };
 
+  const summaries = [
+    ...listedAlbums.map((album) => projectSummaryFromAlbum(album, previews)),
+    ...Array.from(listedConfigProjectBySlug.values(), projectSummaryFromConfig),
+  ];
+  const summaryBySlug = new Map(summaries.map((summary) => [summary.slug, summary]));
   const getProjectSummaryBySlug = (slug: string): ProjectSummary | undefined => {
-    const configProject = listedConfigProjectBySlug.get(slug);
-
-    if (configProject) {
-      return projectSummaryFromConfig(configProject);
-    }
+    const summary = summaryBySlug.get(slug);
+    if (summary) return summary;
 
     const album = getAlbumBySlug(slug);
-
     return album ? projectSummaryFromAlbum(album, previews) : undefined;
   };
 
-  const listedProjects = [
-    ...listedAlbums.map((album) => projectSummaryFromAlbum(album, previews)),
-    ...projects
-      .filter((project) => project.listed !== false)
-      .map((project) => projectSummaryFromConfig(project)),
-  ].toSorted(compareProjectsBySortDate);
+  const listedProjects = summaries.toSorted(compareProjectsBySortDate);
   const listedWorkProjects = listedProjects.filter((project) => project.type !== "collection");
   const listedCollections = listedProjects.filter((project) => project.type === "collection");
-  const collectionProjectBySlug = new Map(
-    collectionProjects.map((project) => [project.slug, project]),
-  );
-
-  const getCollectionProjectSlugs = (collectionSlug: string) =>
-    collectionProjectBySlug.get(collectionSlug)?.groups.flatMap((group) => group.projectSlugs);
-
-  const getProjectCollectionContexts = (projectSlug: string): ProjectCollectionContext[] =>
-    listedCollections.flatMap((collection) => {
-      const projectSlugs = getCollectionProjectSlugs(collection.slug);
-
-      if (!projectSlugs) {
-        return [];
-      }
-
-      const index = projectSlugs.indexOf(projectSlug);
-
-      if (index === -1) {
-        return [];
-      }
-
-      return [
-        {
-          collection,
-          index,
-          next: projectSlugs[index + 1]
-            ? getProjectSummaryBySlug(projectSlugs[index + 1])
-            : undefined,
-          previous: projectSlugs[index - 1]
-            ? getProjectSummaryBySlug(projectSlugs[index - 1])
-            : undefined,
-          total: projectSlugs.length,
-        },
-      ];
-    });
+  const collectionMembers = listedCollections.flatMap((collection) => {
+    const project = listedConfigProjectBySlug.get(collection.slug);
+    return project?.type === "collection"
+      ? [{ collection, slugs: project.groups.flatMap((group) => group.projectSlugs) }]
+      : [];
+  });
 
   const getPrimaryProjectCollectionContext = (
     projectSlug: string,
     preferredCollectionSlug?: string | null,
-  ) => {
-    const contexts = getProjectCollectionContexts(projectSlug);
+  ): ProjectCollectionContext | undefined => {
+    let first: ProjectCollectionContext | undefined;
 
-    return (
-      contexts.find((context) => context.collection.slug === preferredCollectionSlug) ?? contexts[0]
-    );
+    for (const { collection, slugs } of collectionMembers) {
+      if (first && collection.slug !== preferredCollectionSlug) continue;
+
+      const index = slugs.indexOf(projectSlug);
+      if (index === -1) continue;
+
+      const next = slugs[index + 1];
+      const previous = slugs[index - 1];
+      const context = {
+        collection,
+        index,
+        next: next ? getProjectSummaryBySlug(next) : undefined,
+        previous: previous ? getProjectSummaryBySlug(previous) : undefined,
+        total: slugs.length,
+      };
+
+      if (!preferredCollectionSlug || collection.slug === preferredCollectionSlug) return context;
+      first = context;
+    }
+
+    return first;
   };
 
   const getCollectionProjectGroups = (project: CollectionProject) =>
@@ -745,12 +729,6 @@ const createSiteProjectData = (
         .filter((summary): summary is ProjectSummary => Boolean(summary)),
     }));
 
-  const getCollectionGalleryProjectSummaries = (project: CollectionProject) =>
-    project.groups
-      .flatMap((group) => group.projectSlugs)
-      .map((projectSlug) => getProjectSummaryBySlug(projectSlug))
-      .filter((summary): summary is ProjectSummary => summary?.type === "gallery");
-
   const primaryCollectionTitleByProjectSlug = Object.fromEntries(
     listedWorkProjects.flatMap((project) => {
       const context = getPrimaryProjectCollectionContext(project.slug);
@@ -760,11 +738,10 @@ const createSiteProjectData = (
   );
 
   return {
-    getCollectionGalleryProjectSummaries,
+    albumPreviews: previews,
     getCollectionProjectGroups,
     getPrimaryProjectCollectionContext,
     getProjectBySlug,
-    getProjectCollectionContexts,
     getProjectSummaryBySlug,
     listedCollections,
     listedProjects,
@@ -777,14 +754,16 @@ const collectionProjectsFromDocument = (
   collections: CollectionDocument[],
   previews: AlbumPreviewMap,
 ): CollectionProject[] => {
-  const staticProjectData = createSiteProjectData(previews, staticCollectionProjects);
-
   return collections.flatMap((collection) => {
-    const cover = coverFromDocument(
-      collection.cover,
-      previews,
-      staticProjectData.getProjectSummaryBySlug,
-    );
+    const cover = coverFromDocument(collection.cover, previews, (slug) => {
+      const project = staticNonCollectionProjects.find(
+        (candidate) => candidate.slug === slug && candidate.listed !== false,
+      );
+      if (project) return projectSummaryFromConfig(project);
+
+      const album = getAlbumBySlug(slug);
+      return album ? projectSummaryFromAlbum(album, previews) : undefined;
+    });
 
     if (!cover) {
       return [];
@@ -808,49 +787,26 @@ const collectionProjectsFromDocument = (
   });
 };
 
-const loadCollectionProjects = async (
-  bucket: R2Bucket | undefined,
-  previews: AlbumPreviewMap,
-): Promise<CollectionProject[]> => {
-  const { source, value } = await readSiteConfig({
-    bucket,
-    fallback: {
-      collections: staticCollectionProjects.map((project) => ({
-        cover: {
-          alt: project.cover.alt,
-          height: project.cover.height,
-          src: project.cover.src,
-          type: "image" as const,
-          width: project.cover.width,
-        },
-        date: project.date,
-        dateDisplay: project.dateDisplay,
-        description: project.description,
-        groups: project.groups,
-        listed: project.listed,
-        location: project.location,
-        slug: project.slug,
-        sortDate: project.sortDate,
-        title: project.title,
-      })),
-      generatedAt: new Date(0).toISOString(),
-      schemaVersion,
-    },
-    key: siteConfigKeys.collections,
-    label: "collections",
-    validate: (document) => validateCollections(document, previews),
-  });
-
-  return source === "r2"
-    ? collectionProjectsFromDocument(value.collections, previews)
-    : staticCollectionProjects;
-};
-
 export const loadSiteProjects = async (bucket: R2Bucket | undefined): Promise<SiteProjectData> => {
-  const previews = await loadAlbumPreviews(bucket);
-  const collections = await loadCollectionProjects(bucket, previews);
+  const previews = loadAlbumPreviews(bucket);
+  const [albumPreviews, { value }] = await Promise.all([
+    previews,
+    readSiteConfig<CollectionsDocument | undefined>({
+      bucket,
+      fallback: undefined,
+      key: siteConfigKeys.collections,
+      label: "collections",
+      // Start both reads together; collection covers are validated against the resolved previews.
+      validate: async (document) => validateCollections(document, await previews),
+    }),
+  ]);
 
-  return createSiteProjectData(previews, collections);
+  return createSiteProjectData(
+    albumPreviews,
+    value
+      ? collectionProjectsFromDocument(value.collections, albumPreviews)
+      : staticCollectionProjects,
+  );
 };
 
 const validateCarousels = (value: unknown): ValidationResult<CarouselsDocument> => {
@@ -1014,6 +970,7 @@ const resolveCarouselImage = (
 
 export const loadSiteCarousels = async (
   bucket: R2Bucket | undefined,
+  siteProjects: Promise<SiteProjectData>,
 ): Promise<Record<string, CarouselConfig>> => {
   const config = readSiteConfig<CarouselsDocument>({
     bucket,
@@ -1026,11 +983,7 @@ export const loadSiteCarousels = async (
     label: "carousels",
     validate: validateCarousels,
   });
-  const [previews, projects, { source, value }] = await Promise.all([
-    loadAlbumPreviews(bucket),
-    loadSiteProjects(bucket),
-    config,
-  ]);
+  const [projects, { source, value }] = await Promise.all([siteProjects, config]);
 
   if (source === "static") {
     return staticCarousels;
@@ -1042,7 +995,7 @@ export const loadSiteCarousels = async (
       {
         description: carousel.description,
         images: carousel.images.flatMap((image) => {
-          const resolvedImage = resolveCarouselImage(image, previews, projects);
+          const resolvedImage = resolveCarouselImage(image, projects.albumPreviews, projects);
 
           return resolvedImage ? [resolvedImage] : [];
         }),

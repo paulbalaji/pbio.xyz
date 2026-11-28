@@ -9,18 +9,12 @@ import {
   thumbnailSrc,
   thumbnailSrcset,
 } from "@shared/images/local";
-import {
-  loadAlbumPreviews,
-  loadSiteCarousels,
-  loadSiteProjects,
-} from "@shared/site-config/runtime";
+import { loadSiteCarousels, loadSiteProjects } from "@shared/site-config/runtime";
 
 const bucket = siteEnv.PHOTO_BUCKET;
-const [albumPreviews, siteProjects, carousels] = await Promise.all([
-  loadAlbumPreviews(bucket),
-  loadSiteProjects(bucket),
-  loadSiteCarousels(bucket),
-]);
+const projects = loadSiteProjects(bucket);
+const [siteProjects, carousels] = await Promise.all([projects, loadSiteCarousels(bucket, projects)]);
+const { albumPreviews } = siteProjects;
 const featured = carousels.featured;
 const projectsPreview = socialImage(albumPreviews.singapore.cover);
 // The track renders the set twice (the second copy is aria-hidden) so the marquee loops seamlessly.

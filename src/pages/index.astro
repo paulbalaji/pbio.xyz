@@ -12,12 +12,10 @@ import {
   thumbnailSrc,
   thumbnailSrcset,
 } from "@shared/images/local";
-import { loadAlbumPreviews, loadSiteProjects } from "@shared/site-config/runtime";
+import { loadSiteProjects } from "@shared/site-config/runtime";
 
-const [albumPreviews, siteProjects] = await Promise.all([
-  loadAlbumPreviews(siteEnv.PHOTO_BUCKET),
-  loadSiteProjects(siteEnv.PHOTO_BUCKET),
-]);
+const siteProjects = await loadSiteProjects(siteEnv.PHOTO_BUCKET);
+const { albumPreviews } = siteProjects;
 
 const homePhoto = (image: { src: string }) => ({
   src: thumbnailSrc(image.src),

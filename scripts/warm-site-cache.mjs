@@ -1,4 +1,5 @@
 import { glob } from "node:fs/promises";
+import { photoSrcset, storedPreviewSrcset, thumbnailSrcset } from "../shared/images/local.ts";
 
 const origin = process.env.SITE_WARM_ORIGIN ?? "https://pbio.xyz";
 const concurrency = Number(process.env.SITE_WARM_CONCURRENCY ?? 4);
@@ -228,6 +229,19 @@ const pageResults = await runPool(pagePaths, async (path) => {
 
     for (const assetPath of discoveredAssets) {
       assetPaths.add(assetPath);
+    }
+
+    if (includeAllGalleryImages) {
+      for (const [, rawSrc] of html.matchAll(/\bdata-lightbox-src="([^"]+)"/g)) {
+        const src = decodeHtmlAttribute(rawSrc);
+
+        for (const srcset of [thumbnailSrcset(src), photoSrcset(src), storedPreviewSrcset(src)]) {
+          for (const candidate of srcset?.split(", ") ?? []) {
+            const assetPath = cacheableAssetPath(candidate.split(" ")[0]);
+            if (assetPath) assetPaths.add(assetPath);
+          }
+        }
+      }
     }
   }
 

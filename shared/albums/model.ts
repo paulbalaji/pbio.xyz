@@ -1,10 +1,6 @@
-import { listedAlbums, type AlbumConfig } from "@config/albums";
+import type { AlbumConfig } from "@config/albums";
 import { formatDateLabel } from "@config/dates";
 import { type AlbumManifest, loadAlbumManifest } from "./manifest";
-
-export type AlbumSummary = AlbumConfig & {
-  locked: boolean;
-};
 
 export type AlbumSection = {
   title: string;
@@ -48,13 +44,6 @@ const getAlbumSections = (
     },
   ];
 };
-
-export const albumSummary = (album: AlbumConfig): AlbumSummary => ({
-  ...album,
-  locked: album.visibility === "password",
-});
-
-export const listListedAlbums = () => listedAlbums.map(albumSummary);
 
 export const getAlbumView = async (album: AlbumConfig, bucket?: R2Bucket): Promise<AlbumView> => {
   const manifest = await loadAlbumManifest(bucket, album);
