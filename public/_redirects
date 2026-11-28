@@ -1,0 +1,5 @@
+/albums /projects#projects 301
+/collections /projects#collections 301
+/photography /projects 301
+/portfolio /projects 301
+/album/* /project/:splat 301

@@ -1,0 +1,11 @@
+{
+  "name": "@pbio/www-redirect",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.0-beta.v.3",
+    "cf": "1.0.0-beta.19",
+    "vite": "8.3.5"
+  },
+  "packageManager": "pnpm@12.14.0"
+}

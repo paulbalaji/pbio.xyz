@@ -1,0 +1,359 @@
+---
+import "@styles/global.css";
+import { profileImage } from "@shared/images/local";
+
+type Props = {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  imageHeight?: number;
+  imageWidth?: number;
+  reportVitals?: boolean;
+  robots?: string;
+  /** Emit og:/twitter: preview tags. Defaults to true only for indexable pages. */
+  socialPreview?: boolean;
+  tone?: "home" | "photo" | "album" | "project" | "about";
+  type?: "profile" | "website" | "article";
+};
+
+const {
+  title = "Hey 👋 - Paul Balaji",
+  description = "Photos and projects by Paul Balaji.",
+  image = profileImage(384),
+  imageAlt = "Paul Balaji",
+  imageHeight = 384,
+  imageWidth = 384,
+  reportVitals = true,
+  robots,
+  socialPreview,
+  tone = "home",
+  type = "website",
+} = Astro.props;
+
+const siteOrigin = "https://pbio.xyz";
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin);
+const imageUrl = new URL(image, canonicalUrl);
+const logoUrl = new URL(profileImage(192));
+const siteName = "Paul Balaji";
+// Quiet pages (noindex) should not advertise a canonical URL; social previews are opt-in for them
+// (e.g. link-only albums that are meant to unfurl when shared).
+const indexable = !/\bnoindex\b/i.test(robots ?? "");
+const emitSocialPreview = socialPreview ?? indexable;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {robots && <meta name="robots" content={robots} />}
+    <link
+      rel="preload"
+      href="/fonts/manrope-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="192x192" href={logoUrl.toString()} />
+    <meta name="theme-color" content="#f7f9fc" />
+    <meta name="generator" content={Astro.generator} />
+    {indexable && <link rel="canonical" href={canonicalUrl.toString()} />}
+    {
+      emitSocialPreview && (
+        <>
+          <meta property="og:site_name" content={siteName} />
+          <meta property="og:type" content={type} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonicalUrl.toString()} />
+          <meta property="og:logo" content={logoUrl.toString()} />
+          <meta property="og:image" content={imageUrl.toString()} />
+          <meta property="og:image:secure_url" content={imageUrl.toString()} />
+          <meta property="og:image:alt" content={imageAlt} />
+          <meta property="og:image:width" content={String(imageWidth)} />
+          <meta property="og:image:height" content={String(imageHeight)} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:site" content="@thepaulbalaji" />
+          <meta name="twitter:creator" content="@thepaulbalaji" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={imageUrl.toString()} />
+          <meta name="twitter:image:alt" content={imageAlt} />
+        </>
+      )
+    }
+    <title>{title}</title>
+  </head>
+  <body class={`tone-${tone}`} data-vitals-disabled={reportVitals ? undefined : ""}>
+    <div class="page-shell">
+      <a class="skip-link" href="#content">Skip to content</a>
+      <header class="site-header glass-rail">
+        <a class="brand" href="/" aria-label="Paul Balaji home">
+          <strong>Paul Balaji</strong>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="/projects">Projects</a>
+          <a href="/tracker">Tracker</a>
+          <a href="/about">About</a>
+        </nav>
+      </header>
+      <div id="content">
+        <slot />
+      </div>
+      <footer class="site-footer">
+        <div class="social-links" aria-label="Social links">
+          <a href="https://twitter.com/thepaulbalaji" rel="me noopener noreferrer">Twitter</a>
+          <a href="https://instagram.com/thepaulbalaji" rel="me noopener noreferrer">Instagram</a>
+          <a href="https://www.linkedin.com/in/paulbalaji" rel="me noopener noreferrer">LinkedIn</a>
+          <a href="https://github.com/paulbalaji" rel="me noopener noreferrer">GitHub</a>
+        </div>
+      </footer>
+    </div>
+    <script>
+      import type { Metric } from "web-vitals";
+
+      const decodeImage = async (image: HTMLImageElement) => {
+        await image.decode();
+
+        if (image.naturalWidth === 0) {
+          throw new Error("Image decoded without intrinsic dimensions");
+        }
+      };
+
+      const loadImageFallback = async (image: HTMLImageElement) => {
+        const fallback = image.dataset.imageFallback;
+
+        if (!fallback) {
+          throw new Error("No image fallback is available");
+        }
+
+        image.srcset = "";
+        image.src = fallback;
+        await decodeImage(image);
+      };
+
+      const settleImage = (image: HTMLImageElement) => {
+        image.removeAttribute("data-deferred-src");
+        image.removeAttribute("data-deferred-srcset");
+        image.removeAttribute("data-image-fallback");
+        image.removeAttribute("data-image-failed");
+        image.removeAttribute("data-image-reveal");
+      };
+
+      const loadDeferredImage = async (image: HTMLImageElement) => {
+        const src = image.dataset.deferredSrc;
+
+        if (!src || image.dataset.imageLoading === "true") {
+          return;
+        }
+
+        const fallbackSrc = image.currentSrc || image.src;
+        const srcset = image.dataset.deferredSrcset;
+
+        image.dataset.imageLoading = "true";
+        image.setAttribute("aria-busy", "true");
+
+        try {
+          if (srcset) {
+            image.srcset = srcset;
+          }
+
+          image.src = src;
+          await decodeImage(image);
+          settleImage(image);
+        } catch {
+          try {
+            await loadImageFallback(image);
+            settleImage(image);
+          } catch {
+            image.srcset = "";
+            image.src = fallbackSrc;
+            image.dataset.imageFailed = "true";
+          }
+        } finally {
+          image.removeAttribute("data-image-loading");
+          image.removeAttribute("aria-busy");
+        }
+      };
+
+      const revealImmediateImage = async (image: HTMLImageElement) => {
+        if (image.dataset.deferredSrc || image.dataset.imageLoading === "true") {
+          return;
+        }
+
+        image.dataset.imageLoading = "true";
+        image.setAttribute("aria-busy", "true");
+
+        try {
+          await decodeImage(image);
+          settleImage(image);
+        } catch {
+          try {
+            await loadImageFallback(image);
+            settleImage(image);
+          } catch {
+            image.dataset.imageFailed = "true";
+          }
+        } finally {
+          image.removeAttribute("data-image-loading");
+          image.removeAttribute("aria-busy");
+        }
+      };
+
+      let deferredImageObserver: IntersectionObserver | undefined;
+      const registerDeferredImages = (root: Document | HTMLElement) => {
+        const images = Array.from(root.querySelectorAll<HTMLImageElement>("[data-deferred-src]"));
+
+        for (const image of images) {
+          if (deferredImageObserver) {
+            deferredImageObserver.observe(image);
+          } else {
+            void loadDeferredImage(image);
+          }
+        }
+      };
+
+      const registerImmediateImages = (root: Document | HTMLElement) => {
+        const images = Array.from(
+          root.querySelectorAll<HTMLImageElement>("[data-image-reveal]:not([data-deferred-src])"),
+        );
+
+        for (const image of images) {
+          void revealImmediateImage(image);
+        }
+      };
+
+      if ("IntersectionObserver" in window) {
+        deferredImageObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) {
+                continue;
+              }
+
+              deferredImageObserver?.unobserve(entry.target);
+              void loadDeferredImage(entry.target as HTMLImageElement);
+            }
+          },
+          {
+            rootMargin: window.matchMedia("(max-width: 700px)").matches
+              ? "360px 520px"
+              : "640px 760px",
+          },
+        );
+
+        const mutationObserver = new MutationObserver((mutations) => {
+          for (const mutation of mutations) {
+            for (const node of mutation.addedNodes) {
+              if (!(node instanceof HTMLElement)) {
+                continue;
+              }
+
+              if (node.matches("[data-deferred-src]")) {
+                deferredImageObserver?.observe(node);
+              }
+
+              if (
+                node instanceof HTMLImageElement &&
+                node.matches("[data-image-reveal]:not([data-deferred-src])")
+              ) {
+                void revealImmediateImage(node);
+              }
+
+              registerDeferredImages(node);
+              registerImmediateImages(node);
+            }
+          }
+        });
+
+        mutationObserver.observe(document.body, { childList: true, subtree: true });
+      }
+
+      registerDeferredImages(document);
+      registerImmediateImages(document);
+
+      // Ambient animations (featured carousel, home photo wall) pause while offscreen or while the
+      // tab is hidden. CSS keys `animation-play-state` off these classes.
+      const motionRoots = Array.from(document.querySelectorAll<HTMLElement>("[data-motion-root]"));
+      const syncHiddenTab = () => {
+        document.documentElement.classList.toggle("motion-hidden", document.hidden);
+      };
+
+      if (motionRoots.length > 0) {
+        syncHiddenTab();
+        document.addEventListener("visibilitychange", syncHiddenTab);
+
+        if ("IntersectionObserver" in window) {
+          const motionObserver = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+              entry.target.classList.toggle("is-offscreen", !entry.isIntersecting);
+            }
+          });
+
+          for (const root of motionRoots) {
+            motionObserver.observe(root);
+          }
+        }
+      }
+
+      const reportWebVital = (metric: Metric) => {
+        if (navigator.doNotTrack === "1") {
+          return;
+        }
+
+        const payload = JSON.stringify({
+          delta: metric.delta,
+          id: metric.id,
+          metric: metric.name,
+          navigationType: metric.navigationType,
+          rating: metric.rating,
+          route: window.location.pathname.startsWith("/project/") ? "/project" : window.location.pathname,
+          value: metric.value,
+          viewport: window.matchMedia("(max-width: 700px)").matches
+            ? "mobile"
+            : window.matchMedia("(max-width: 1100px)").matches
+              ? "tablet"
+              : "desktop",
+        });
+
+        navigator.sendBeacon("/api/vitals", new Blob([payload], { type: "application/json" }));
+      };
+
+      const startWebVitals = async () => {
+        const { onCLS, onINP, onLCP } = await import("web-vitals");
+
+        onCLS(reportWebVital);
+        onINP(reportWebVital);
+        onLCP(reportWebVital);
+      };
+
+      const scheduleWebVitals = () => {
+        if (document.body.hasAttribute("data-vitals-disabled")) {
+          return;
+        }
+
+        const requestIdle = (
+          window as unknown as {
+            requestIdleCallback?: (callback: () => void, options: { timeout: number }) => number;
+          }
+        ).requestIdleCallback;
+
+        if (requestIdle) {
+          requestIdle(() => void startWebVitals(), { timeout: 3_000 });
+          return;
+        }
+
+        window.setTimeout(() => void startWebVitals(), 1_000);
+      };
+
+      if (document.readyState === "complete") {
+        scheduleWebVitals();
+      } else {
+        window.addEventListener("load", scheduleWebVitals, { once: true });
+      }
+    </script>
+  </body>
+</html>

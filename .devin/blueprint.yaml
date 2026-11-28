@@ -1,0 +1,47 @@
+# Git-backed Devin setup. Credentials are configured separately for this repository.
+initialize: |
+  set -eo pipefail
+  . "$HOME/.nvm/nvm.sh"
+  nvm install
+  nvm use
+  npm install --global "$(node -p 'JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).packageManager')"
+  printf 'PATH=%s\n' "$PATH" >> "$ENVRC"
+maintenance: |
+  set -eo pipefail
+  . "$HOME/.nvm/nvm.sh"
+  nvm use
+  pbio_package_manager="$(node -p 'JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).packageManager')"
+  if [ "pnpm@$(pnpm --version)" != "$pbio_package_manager" ]; then
+    npm install --global "$pbio_package_manager"
+  fi
+  printf 'PATH=%s\n' "$PATH" >> "$ENVRC"
+  pnpm install --frozen-lockfile
+  pnpm exec playwright install --with-deps chromium webkit
+knowledge:
+  - name: lint
+    contents: |
+      pnpm artifacts:check
+      pnpm lint
+      pnpm format:check
+  - name: test
+    contents: |
+      pnpm tracker:test
+      pnpm images:cache:test
+      pnpm cloudflare:test
+      pnpm deployment:test
+  - name: build
+    contents: pnpm build
+  - name: dev
+    contents: |
+      pnpm dev
+      pnpm preview
+      Use Devin preview tooling for the printed port. Read AGENTS.md and DEVELOPMENT.md before runtime/deployment work, plus RUNBOOK.md and the project publishing skill before album/gallery uploads. Use the provided checkout. Keep generated output out of Git.
+  - name: deploy
+    contents: |
+      main is protected: branch, scoped checks, PR, merge, then verify Depot CI production deployment and probes. Depot owns ordinary rollout; no local computer login is needed. Do not bypass bot challenges or disable Bot Fight Mode. Keep rollback resources and the photo-gallery-weur bucket private. Read DEVELOPMENT.md for ordered auxiliary Worker rollout, curation uploads and verification.
+      Use this repository's scoped CLOUDFLARE_API_TOKEN for authorized R2 operations. Keep secret values out of Git, logs, browser assets and snapshots. Album secret bindings stay on Cloudflare. New photo ingest requires the source exports. Preserve the original photographs.
+  - name: scoped-r2-access
+    contents: |
+      The Devin Cloudflare token has object read/write access only to photo-gallery-weur. Use the R2 S3-compatible API for direct object operations; Cloudflare's REST object API and current cf r2 objects commands return 403 with bucket-scoped tokens. Do not broaden permissions or borrow another token to bypass this.
+      S3 endpoint: https://<account-id>.r2.cloudflarestorage.com; region: auto; bucket: photo-gallery-weur. Set R2_ACCESS_KEY_ID to the scoped token ID and supply CLOUDFLARE_ACCOUNT_ID through the credentials environment; derive the secret access key in process memory as the SHA-256 hex digest of this repo's CLOUDFLARE_API_TOKEN. Update the token ID when rotating the credential. Never print or persist either secret, including in ENVRC, credentials files or snapshot contents.
+      The poster, album and site-config upload scripts select the S3 transport when R2_ACCESS_KEY_ID is set. Depot uses its separate deploy credentials. Read https://developers.cloudflare.com/r2/platform/troubleshooting/#object-level-api-tokens-fail-against-the-rest-api and https://developers.cloudflare.com/r2/api/tokens/.

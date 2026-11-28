@@ -1,0 +1,308 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import ProjectCardGrid from "@components/ProjectCardGrid.astro";
+import { siteEnv } from "../lib/cloudflare-env";
+import {
+  placeholderImage,
+  socialImage,
+  storedPreviewSrc,
+  thumbnailSrc,
+  thumbnailSrcset,
+} from "@shared/images/local";
+import {
+  loadAlbumPreviews,
+  loadSiteCarousels,
+  loadSiteProjects,
+} from "@shared/site-config/runtime";
+
+const bucket = siteEnv.PHOTO_BUCKET;
+const [albumPreviews, siteProjects, carousels] = await Promise.all([
+  loadAlbumPreviews(bucket),
+  loadSiteProjects(bucket),
+  loadSiteCarousels(bucket),
+]);
+const featured = carousels.featured;
+const projectsPreview = socialImage(albumPreviews.singapore.cover);
+// The track renders the set twice (the second copy is aria-hidden) so the marquee loops seamlessly.
+const featuredItems = [
+  ...featured.images.map((image) => ({ duplicate: false, image })),
+  ...featured.images.map((image) => ({ duplicate: true, image })),
+];
+---
+
+<BaseLayout
+  tone="photo"
+  title="Projects - Paul Balaji"
+  description="Photos and projects by Paul Balaji."
+  image={projectsPreview.src}
+  imageAlt="Singapore photograph."
+  imageWidth={projectsPreview.width}
+  imageHeight={projectsPreview.height}
+>
+  <main>
+    <section class="section featured-carousel-section" aria-label="Featured photographs">
+      <div class="featured-carousel" data-motion-root>
+        <div class="featured-track" style={`--featured-count: ${featured.images.length}`}>
+          {
+            featuredItems.map(({ duplicate, image }, index) => {
+              const isImmediate = !duplicate && index < 2;
+              const imageElement = (
+                <>
+                  <img
+                    src={isImmediate ? thumbnailSrc(image.src) : placeholderImage}
+                    srcset={isImmediate ? thumbnailSrcset(image.src) : undefined}
+                    data-deferred-src={isImmediate ? undefined : thumbnailSrc(image.src)}
+                    data-deferred-srcset={isImmediate ? undefined : thumbnailSrcset(image.src)}
+                    data-image-fallback={storedPreviewSrc(image.src, 900)}
+                    data-image-reveal
+                    sizes="(min-width: 900px) 34vw, 82vw"
+                    alt={duplicate ? "" : image.alt}
+                    loading={isImmediate ? "eager" : "lazy"}
+                    decoding="async"
+                    fetchpriority={!duplicate && index === 0 ? "high" : "low"}
+                    draggable="false"
+                  />
+                  <span>{image.label}</span>
+                </>
+              );
+
+              return duplicate ? (
+                <div class="featured-slide" aria-hidden="true">
+                  {imageElement}
+                </div>
+              ) : (
+                <a class="featured-slide" href={image.href ?? "#"} draggable="false">
+                  {imageElement}
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+
+    <script>
+      const carousel = document.querySelector<HTMLElement>(".featured-carousel");
+      const track = document.querySelector<HTMLElement>(".featured-track");
+      const getAnimationTime = (animation: Animation | undefined) =>
+        typeof animation?.currentTime === "number" ? animation.currentTime : 0;
+      const wrapTime = (time: number, duration: number) => {
+        const wrapped = time % duration;
+
+        return wrapped < 0 ? wrapped + duration : wrapped;
+      };
+
+      if (carousel && track) {
+        const DRAG_THRESHOLD = 4;
+        const CLICK_SUPPRESS_THRESHOLD = 8;
+        const HOVER_PLAYBACK_RATE = 0.28;
+        const NORMAL_PLAYBACK_RATE = 1;
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const coarsePointer = window.matchMedia("(hover: none), (pointer: coarse)");
+        let activePointerId: number | undefined;
+        let startX = 0;
+        let startAnimationTime = 0;
+        let dragDeltaX = 0;
+        let didDrag = false;
+        let isHoverSlowed = false;
+        let suppressNextClick = false;
+
+        const getDuration = () => {
+          const computed = getComputedStyle(track).animationDuration;
+          const value = Number.parseFloat(computed);
+
+          return Number.isFinite(value) ? value * (computed.includes("ms") ? 1 : 1000) : 0;
+        };
+
+        const getCycleDistance = () => {
+          const gap = Number.parseFloat(getComputedStyle(track).gap) || 0;
+
+          return track.scrollWidth / 2 + gap / 2;
+        };
+
+        const getFeaturedAnimation = () =>
+          track
+            .getAnimations()
+            .find((animation) => (animation as CSSAnimation).animationName === "featured-scroll");
+
+        const setDragOffset = (deltaX: number) => {
+          track.style.setProperty("--featured-drag-offset", `${deltaX}px`);
+        };
+
+        const setAnimationPlaybackRate = (rate: number) => {
+          const animation = getFeaturedAnimation();
+
+          if (!animation) {
+            return;
+          }
+
+          if (typeof animation.updatePlaybackRate === "function") {
+            animation.updatePlaybackRate(rate);
+          } else {
+            animation.playbackRate = rate;
+          }
+        };
+
+        const syncHoverPlaybackRate = () => {
+          if (prefersReducedMotion.matches) {
+            return;
+          }
+
+          setAnimationPlaybackRate(isHoverSlowed ? HOVER_PLAYBACK_RATE : NORMAL_PLAYBACK_RATE);
+        };
+
+        const shiftByDrag = (deltaX: number) => {
+          const animation = getFeaturedAnimation();
+          const cycleDistance = getCycleDistance();
+          const duration = getDuration();
+
+          if (!animation || !cycleDistance || !duration) {
+            return;
+          }
+
+          animation.currentTime = wrapTime(
+            startAnimationTime + (-deltaX / cycleDistance) * duration,
+            duration,
+          );
+        };
+
+        // Pausing is left to the `.is-dragging` class (CSS animation-play-state) rather than
+        // Animation.pause()/play(): calling those makes the CSS play state sticky, which would
+        // stop the offscreen/hidden-tab pause from working after the first drag.
+        const finishDrag = (event: PointerEvent) => {
+          if (activePointerId !== event.pointerId) {
+            return;
+          }
+
+          const shouldSuppressClick = Math.abs(dragDeltaX) > CLICK_SUPPRESS_THRESHOLD;
+
+          if (didDrag) {
+            shiftByDrag(dragDeltaX);
+          }
+
+          setDragOffset(0);
+          carousel.classList.remove("is-dragging");
+          syncHoverPlaybackRate();
+
+          if (carousel.hasPointerCapture(event.pointerId)) {
+            carousel.releasePointerCapture(event.pointerId);
+          }
+
+          activePointerId = undefined;
+          didDrag = false;
+          dragDeltaX = 0;
+
+          if (shouldSuppressClick) {
+            suppressNextClick = true;
+            window.setTimeout(() => {
+              suppressNextClick = false;
+            }, 0);
+          }
+        };
+
+        carousel.addEventListener("pointerdown", (event) => {
+          if (
+            prefersReducedMotion.matches ||
+            coarsePointer.matches ||
+            (event.pointerType === "mouse" && event.button !== 0)
+          ) {
+            return;
+          }
+
+          activePointerId = event.pointerId;
+          startX = event.clientX;
+          startAnimationTime = getAnimationTime(getFeaturedAnimation());
+          dragDeltaX = 0;
+          didDrag = false;
+          setDragOffset(0);
+          carousel.classList.add("is-dragging");
+        });
+
+        carousel.addEventListener("pointermove", (event) => {
+          if (activePointerId !== event.pointerId) {
+            return;
+          }
+
+          dragDeltaX = event.clientX - startX;
+
+          if (Math.abs(dragDeltaX) > DRAG_THRESHOLD) {
+            // Capture only once this is a real drag: capturing on pointerdown would retarget the
+            // click of a plain tap to the carousel and stop slide links from navigating.
+            if (!carousel.hasPointerCapture(event.pointerId)) {
+              carousel.setPointerCapture(event.pointerId);
+            }
+
+            didDrag = true;
+            setDragOffset(dragDeltaX);
+            event.preventDefault();
+          }
+        });
+
+        carousel.addEventListener("pointerup", finishDrag);
+        carousel.addEventListener("pointercancel", finishDrag);
+        carousel.addEventListener("dragstart", (event) => {
+          event.preventDefault();
+        });
+        carousel.addEventListener("pointerenter", (event) => {
+          if (event.pointerType !== "mouse") {
+            return;
+          }
+
+          isHoverSlowed = true;
+          syncHoverPlaybackRate();
+        });
+        carousel.addEventListener("pointerleave", (event) => {
+          if (event.pointerType !== "mouse") {
+            return;
+          }
+
+          isHoverSlowed = false;
+          syncHoverPlaybackRate();
+        });
+        carousel.addEventListener(
+          "click",
+          (event) => {
+            if (!suppressNextClick) {
+              return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            suppressNextClick = false;
+          },
+          true,
+        );
+      }
+    </script>
+
+    <section id="collections" class="section sets-section" aria-labelledby="collections-title">
+      <div class="sets-inner">
+        <div class="section-header section-header-single">
+          <h2 id="collections-title">Collections</h2>
+        </div>
+        <ProjectCardGrid
+          projects={siteProjects.listedCollections}
+          collectionTitleByProjectSlug={siteProjects.primaryCollectionTitleByProjectSlug}
+          eagerCount={1}
+          prioritizeFirst
+        />
+      </div>
+    </section>
+
+    <section id="projects" class="section sets-section" aria-labelledby="projects-title">
+      <div class="sets-inner">
+        <div class="section-header section-header-single">
+          <h2 id="projects-title">Projects</h2>
+        </div>
+        <ProjectCardGrid
+          projects={siteProjects.listedWorkProjects}
+          collectionTitleByProjectSlug={siteProjects.primaryCollectionTitleByProjectSlug}
+          eagerCount={0}
+          progressive
+          initialCount={18}
+          batchSize={18}
+        />
+      </div>
+    </section>
+  </main>
+</BaseLayout>

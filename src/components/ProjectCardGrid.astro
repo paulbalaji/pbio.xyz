@@ -1,0 +1,159 @@
+---
+import ProjectCard from "@components/ProjectCard.astro";
+import {
+  getPrimaryProjectCollectionContext,
+  getProjectSummaryBySlug,
+  type ProjectSummary,
+} from "@config/projects";
+
+type Props = {
+  projects: ProjectSummary[];
+  unlockedProjectSlugs?: Set<string>;
+  gridClass?: string;
+  collectionSlug?: string;
+  collectionTitle?: string;
+  collectionTitleByProjectSlug?: Record<string, string | undefined>;
+  eagerCount?: number;
+  prioritizeFirst?: boolean;
+  progressive?: boolean;
+  initialCount?: number;
+  batchSize?: number;
+};
+
+const {
+  projects,
+  unlockedProjectSlugs = new Set<string>(),
+  gridClass = "",
+  collectionSlug,
+  collectionTitle,
+  collectionTitleByProjectSlug = {},
+  eagerCount = 2,
+  prioritizeFirst = false,
+  progressive = false,
+  initialCount = 18,
+  batchSize = 18,
+} = Astro.props;
+
+const shouldShowLock = (project: ProjectSummary) =>
+  project.locked && !unlockedProjectSlugs.has(project.slug);
+
+const projectHref = (project: ProjectSummary) => {
+  if (!collectionSlug) {
+    return project.href;
+  }
+
+  const url = new URL(project.href, "https://pbio.xyz");
+  url.searchParams.set("collection", collectionSlug);
+
+  return `${url.pathname}${url.search}`;
+};
+
+const projectCollectionTitle = (project: ProjectSummary) => {
+  if (collectionSlug) {
+    return collectionTitle ?? getProjectSummaryBySlug(collectionSlug)?.title;
+  }
+
+  return (
+    collectionTitleByProjectSlug[project.slug] ??
+    getPrimaryProjectCollectionContext(project.slug)?.collection.title
+  );
+};
+
+const initialProjects = progressive ? projects.slice(0, initialCount) : projects;
+const remainingProjects = progressive ? projects.slice(initialCount) : [];
+const projectBatches = Array.from(
+  { length: Math.ceil(remainingProjects.length / batchSize) },
+  (_value, index) => remainingProjects.slice(index * batchSize, (index + 1) * batchSize),
+);
+const gridId = `project-grid-${collectionSlug ?? projects[0]?.slug ?? "empty"}`;
+---
+
+<div
+  id={gridId}
+  class={`albums-grid project-list-grid ${gridClass}`.trim()}
+  data-progressive-grid={projectBatches.length > 0 ? "true" : undefined}
+>
+  {
+    initialProjects.map((project, projectIndex) => (
+      <ProjectCard
+        project={project}
+        href={projectHref(project)}
+        collectionTitle={projectCollectionTitle(project)}
+        highPriority={prioritizeFirst && projectIndex === 0}
+        immediate={projectIndex < eagerCount}
+        showLock={shouldShowLock(project)}
+      />
+    ))
+  }
+  {
+    projectBatches.map((batch) => (
+      <template data-project-batch>
+        {batch.map((project) => (
+          <ProjectCard
+            project={project}
+            href={projectHref(project)}
+            collectionTitle={projectCollectionTitle(project)}
+            showLock={shouldShowLock(project)}
+          />
+        ))}
+      </template>
+    ))
+  }
+</div>
+{
+  projectBatches.length > 0 && (
+    <div class="project-grid-more">
+      <button class="button secondary" type="button" data-project-grid-load={gridId}>
+        Load more projects
+      </button>
+    </div>
+  )
+}
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-project-grid-load]")) {
+    if (button.dataset.progressiveReady === "true") {
+      continue;
+    }
+
+    button.dataset.progressiveReady = "true";
+    const gridId = button.dataset.projectGridLoad;
+    const grid = gridId ? document.getElementById(gridId) : undefined;
+
+    if (!grid) {
+      button.remove();
+      continue;
+    }
+
+    const appendBatch = () => {
+      const template = grid.querySelector<HTMLTemplateElement>("template[data-project-batch]");
+
+      if (!template) {
+        button.remove();
+        return;
+      }
+
+      grid.appendChild(template.content.cloneNode(true));
+      template.remove();
+
+      if (!grid.querySelector("template[data-project-batch]")) {
+        button.remove();
+      }
+    };
+
+    button.addEventListener("click", appendBatch);
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            appendBatch();
+          }
+        },
+        { rootMargin: "760px 0px" },
+      );
+
+      observer.observe(button);
+    }
+  }
+</script>

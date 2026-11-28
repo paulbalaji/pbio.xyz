@@ -1,0 +1,57 @@
+---
+import AccessIcon from "@components/AccessIcon.astro";
+import { projectMeta, type ProjectSummary } from "@config/projects";
+import {
+  placeholderImage,
+  storedPreviewSrc,
+  thumbnailSrc,
+  thumbnailSrcset,
+} from "@shared/images/local";
+
+type Props = {
+  collectionTitle?: string;
+  href: string;
+  immediate?: boolean;
+  highPriority?: boolean;
+  project: ProjectSummary;
+  showLock?: boolean;
+};
+
+const {
+  collectionTitle,
+  highPriority = false,
+  href,
+  immediate = false,
+  project,
+  showLock = false,
+} = Astro.props;
+---
+
+<a class="album-card project-card" href={href}>
+  <img
+    src={immediate ? thumbnailSrc(project.cover) : placeholderImage}
+    srcset={immediate ? thumbnailSrcset(project.cover) : undefined}
+    data-deferred-src={immediate ? undefined : thumbnailSrc(project.cover)}
+    data-deferred-srcset={immediate ? undefined : thumbnailSrcset(project.cover)}
+    data-image-fallback={storedPreviewSrc(project.cover, 900)}
+    data-image-reveal
+    sizes="(min-width: 1280px) 28vw, (min-width: 720px) 50vw, calc(100vw - 36px)"
+    alt={project.coverAlt}
+    width={project.coverWidth}
+    height={project.coverHeight}
+    loading={immediate ? "eager" : "lazy"}
+    decoding="async"
+    fetchpriority={highPriority ? "high" : immediate ? "auto" : "low"}
+  />
+  {
+    showLock && (
+      <span class="access-indicator" aria-label="Password protected" role="img">
+        <AccessIcon />
+      </span>
+    )
+  }
+  <div class="album-card-body">
+    <span class="album-meta">{projectMeta(project, { collectionTitle })}</span>
+    <h3>{project.title}</h3>
+  </div>
+</a>

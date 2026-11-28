@@ -1,0 +1,130 @@
+---
+import TrackerKindIcon from "@components/TrackerKindIcon.astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { trackerCollection } from "@config/tracker/collection";
+import { trackerPosterImage } from "@shared/tracker/posters";
+import { buildTrackerPage, todayIso } from "../lib/tracker";
+import { trackerIslandId, trackerDeckSizes, scoreHtml, coverHue, formatRating } from "../lib/tracker-render";
+import "@styles/tracker.css";
+
+export const prerender = true;
+const { cards, counts, inProgressCount, favourites, featured, island } = buildTrackerPage(
+  trackerCollection,
+  { today: todayIso() },
+  (id) => trackerPosterImage(id),
+);
+// The client parses this once for the modal and filters. Escape "<" so titles can never close
+// the script element.
+const islandJson = JSON.stringify(island).replace(/</g, "\\u003c");
+// The resting fan plus, when it drifts, the first cover to enter (hidden until the script runs), so
+// that cover's image is fetched with the page rather than after the script.
+const deckCovers = favourites.slice(0, featured.length + 1);
+// One Tab stop for the fan: the middle cover, which sits on top; arrow keys move between covers.
+const rovingIndex = Math.floor((featured.length - 1) / 2);
+// Six columns on desktop: the first row is above the fold there and holds the LCP image.
+const eagerCards = 6;
+---
+
+<BaseLayout tone="photo" title="Tracker - Paul Balaji" description="Films, TV and games I've spent time with. A personal collection." robots="noindex">
+  <main class="tracker-page">
+    <TrackerKindIcon sprite />
+    <section class="tracker-hero" aria-labelledby="tracker-title">
+      <div class="tracker-intro">
+        <p class="tracker-eyebrow"><span></span> Away from the camera</p>
+        <h1 id="tracker-title">Tracker</h1>
+        <p class="tracker-description">Films, TV and games I've spent time with.<br />A little record of time well spent.</p>
+        <div class="tracker-stats" aria-label="Collection totals">
+          <span><strong data-count="film">{counts.film}</strong> films</span>
+          <span><strong data-count="tv">{counts.tv}</strong> shows</span>
+          <span><strong data-count="game">{counts.game}</strong> games</span>
+        </div>
+      </div>
+      <div class="tracker-favourites">
+        <div class="cover-stack" role="group" aria-label="Favourite titles" aria-describedby="deck-hint" style={`--deck-count: ${featured.length}`}>
+          <span class="tracker-sr-only" id="deck-hint">Use the left and right arrow keys to move between favourites.</span>
+          {deckCovers.map(({ entry }, index) => {
+            const poster = trackerPosterImage(entry.id, trackerDeckSizes);
+            const entering = index === featured.length;
+            return (
+              <button type="button" class="stack-cover" data-featured-entry={entry.id} tabindex={index === rovingIndex ? 0 : -1} hidden={entering} style={`--deck-index: ${index}; --deck-offset: ${index - (featured.length - 1) / 2}`} aria-label={`Explore favourite: ${entry.title}`}>
+                {poster && <img src={poster.src} srcset={poster.srcset} sizes={poster.sizes} width={poster.width} height={poster.height} alt="" fetchpriority={index === rovingIndex ? "high" : undefined} />}
+              </button>
+            );
+          })}
+          <p class="stack-empty" hidden={favourites.length > 0}>Your favourites will appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tracker-collection" aria-labelledby="collection-title">
+      <div class="collection-heading">
+        <h2 id="collection-title">The collection</h2>
+      </div>
+      <div class="tracker-toolbar">
+        <div class="kind-filters" role="group" aria-label="Filter collection">
+          <span class="kind-filter-indicator" aria-hidden="true"></span>
+          <button type="button" data-kind="all" aria-pressed="true">Everything <span>{cards.length}</span></button>
+          <button type="button" data-kind="film" aria-pressed="false">Films <span>{counts.film}</span></button>
+          <button type="button" data-kind="tv" aria-pressed="false">TV <span>{counts.tv}</span></button>
+          <button type="button" data-kind="game" aria-pressed="false">Games <span>{counts.game}</span></button>
+          <button type="button" data-kind="progress" aria-pressed="false">In progress <span>{inProgressCount}</span></button>
+        </div>
+        <div class="tracker-display-options" role="group" aria-label="Filter favourites and ratings">
+          <button class="rating-filter" type="button" aria-pressed="false" id="favourites-only"><svg class="rating-filter-icon" aria-hidden="true"><use href="#tracker-icon-star" /></svg> Favs</button>
+          <button class="rating-filter" type="button" aria-pressed="false" id="high-rated"><svg class="rating-filter-icon" aria-hidden="true"><use href="#tracker-icon-spark" /></svg> Rated 9+</button>
+        </div>
+        <label class="tracker-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
+          <span class="tracker-sr-only">Search the collection</span>
+          <input type="search" id="tracker-search" placeholder="Find a title…" autocomplete="off" />
+        </label>
+      </div>
+      <div class="tracker-options">
+        <p id="tracker-results" role="status" aria-live="polite">{cards.length} tracked</p>
+      </div>
+      <div class="tracker-grid" id="tracker-grid">
+        {cards.map(({ entry, favourite, kindLabel, year, history, rating, ratingTitle, poster }, index) => {
+          const titleBreak = entry.title.lastIndexOf(" ");
+          // content-visibility skips offscreen card text, and Chromium then can't compute a name from
+          // it, so spell out the same fields (title, favourite, year, kind, history, rating).
+          const label = [entry.title, favourite && "Favourite", year, kindLabel, history, rating === undefined ? "Unrated" : `${formatRating(rating)} out of 10`].filter(Boolean).join(", ");
+          return (
+            <button type="button" class="tracker-card" aria-label={label} data-favourite={favourite || undefined} data-entry={entry.id} data-type={entry.kind}>
+              <span class="tracker-cover" style={`--poster-hue: ${coverHue(entry.id)}`}>
+                <span class="cover-fallback" data-kind-label={kindLabel} aria-hidden="true">{entry.title}</span>
+                {poster && <img src={poster.src} srcset={poster.srcset} sizes={poster.sizes} alt="" width={poster.width} height={poster.height} loading={index < eagerCards ? undefined : "lazy"} fetchpriority={index === 0 ? "high" : undefined} decoding="async" />}
+              </span>
+              <span class="tracker-card-copy">
+                <span class="tracker-card-title">{favourite ? <>{entry.title.slice(0, titleBreak + 1)}<span class="tracker-card-title-tail">{entry.title.slice(titleBreak + 1)}<svg class="tracker-card-favourite" role="img" aria-label="Favourite"><use href="#tracker-icon-star" /></svg></span></> : entry.title}</span>
+                {year && <span class="tracker-card-year">{year}</span>}
+                <span class="tracker-card-meta"><TrackerKindIcon kind={entry.kind} /><span class="tracker-history">{history}</span></span>
+              </span>
+              <span class="tracker-score" title={ratingTitle} set:html={scoreHtml(rating)} />
+            </button>
+          );
+        })}
+      </div>
+      <div class="tracker-empty" id="tracker-empty" hidden><span aria-hidden="true">↳</span><h3>Nothing here just yet.</h3><p>Try another title or loosen the filters.</p><button type="button" id="clear-filters">Clear filters</button></div>
+      <div class="collection-footnote">
+        <span>Every story has a place here.</span>
+        <span>TV ratings average rated seasons, weighted by episodes. Season data from <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVmaze</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer license">CC BY-SA 4.0</a>.</span>
+      </div>
+    </section>
+    <dialog id="tracker-dialog" aria-labelledby="detail-title">
+      <span class="tracker-rim detail-rim" aria-hidden="true"><span></span></span>
+      <form method="dialog" class="detail-close-form">
+        <button type="submit" class="detail-close" aria-label="Close details">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#tracker-icon-close" /></svg>
+        </button>
+      </form>
+      <div class="detail-shell">
+        <div id="tracker-detail"></div>
+      </div>
+    </dialog>
+    <script is:inline type="application/json" id={trackerIslandId} set:html={islandJson} />
+  </main>
+</BaseLayout>
+
+<script>
+  import "../scripts/tracker";
+</script>

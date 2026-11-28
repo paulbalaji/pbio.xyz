@@ -1,0 +1,15 @@
+---
+import type { ProjectCollectionContext } from "@config/projects";
+
+type Props = {
+  context: ProjectCollectionContext;
+};
+
+const { context } = Astro.props;
+---
+
+<nav class="collection-context-nav" aria-label={`${context.collection.title} navigation`}>
+  <a class="button secondary collection-context-overview" href={context.collection.href}>
+    {context.collection.title}
+  </a>
+</nav>

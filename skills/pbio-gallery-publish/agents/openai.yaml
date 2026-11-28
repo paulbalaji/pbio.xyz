@@ -1,0 +1,4 @@
+interface:
+  display_name: "pbio Gallery Publish"
+  short_description: "Publish pbio.xyz photo gallery exports end to end."
+  default_prompt: "Publish a pbio.xyz gallery export through R2, Pages, standalone Workers, and production verification."

@@ -1,0 +1,2483 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import ProjectCardGrid from "@components/ProjectCardGrid.astro";
+import { siteEnv } from "../../lib/cloudflare-env";
+import {
+  getAlbumPasswordHash,
+  getConfiguredAlbumPreview,
+  getRuntimeAlbumBySlug,
+} from "@shared/albums/config";
+import { formatDateLabel } from "@config/dates";
+import {
+  projectMeta,
+  type ProjectCollectionContext,
+  type ProjectSummary,
+} from "@config/projects";
+import { getAlbumView, type AlbumView } from "@shared/albums/model";
+import { getUnlockedAlbumSlugs } from "@shared/auth/album-access";
+import { verifyAlbumSession } from "@shared/auth/album-session";
+import {
+  albumSocialPreviewImage,
+  photoSrcset,
+  socialImage,
+  storedPreviewSrc,
+  storedPreviewSrcset,
+  thumbnailSrc,
+  thumbnailSrcset,
+  transformedImageSrc,
+} from "@shared/images/local";
+import { loadAlbumPreviews, loadSiteProjects } from "@shared/site-config/runtime";
+
+type LightboxItem = AlbumView["sections"][number]["images"][number] & {
+  projectSlug?: string;
+  projectTitle?: string;
+};
+
+const slug = Astro.params.slug ?? "";
+const bucket = siteEnv.PHOTO_BUCKET;
+const [albumPreviews, siteProjects] = await Promise.all([
+  loadAlbumPreviews(bucket),
+  loadSiteProjects(bucket),
+]);
+const albumConfig = getRuntimeAlbumBySlug(slug, siteEnv);
+const project = siteProjects.getProjectBySlug(slug) ??
+  (albumConfig?.listed === false
+    ? { albumSlug: slug, slug, source: "album", type: "gallery" } as const
+    : undefined);
+const collectionSlug = Astro.url.searchParams.get("collection");
+
+if (!project) {
+  return Astro.redirect("/");
+}
+
+const placeholderImage = "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
+const eagerImageCount = 2;
+const authFailed = Astro.url.searchParams.get("auth") === "failed";
+let album: AlbumView | undefined;
+let needsPassword = false;
+let hasPasswordConfigured = false;
+let pageTitle = "";
+// `pageDescription` feeds the meta/social description and may fall back to a generated sentence;
+// only an authored description is shown on the page itself.
+let pageDescription = "";
+let visibleDescription = "";
+let pageImage = "";
+let pageImageAlt = "";
+let pageImageWidth = 1280;
+let pageImageHeight = 720;
+let pageRobots: string | undefined;
+let kicker = "";
+let kickerCollection: { href: string; title: string } | undefined;
+let lightboxImages: LightboxItem[] = [];
+let collectionGroups: { title?: string; projects: ProjectSummary[] }[] = [];
+let unlockedCollectionProjectSlugs = new Set<string>();
+let collectionContext: ProjectCollectionContext | undefined =
+  project.type === "collection"
+    ? undefined
+    : siteProjects.getPrimaryProjectCollectionContext(project.slug, collectionSlug);
+
+if (project.type === "gallery") {
+  if (!albumConfig) {
+    return Astro.redirect("/");
+  }
+
+  const isPasswordAlbum = albumConfig.visibility === "password";
+  const passwordHash = getAlbumPasswordHash(albumConfig, siteEnv);
+  hasPasswordConfigured = Boolean(passwordHash);
+  const hasAlbumSession =
+    isPasswordAlbum && hasPasswordConfigured
+      ? await verifyAlbumSession(
+          albumConfig.slug,
+          passwordHash,
+          Astro.request,
+          siteEnv,
+        )
+      : false;
+
+  needsPassword = isPasswordAlbum && !hasAlbumSession;
+  album = needsPassword
+    ? { ...albumConfig, sections: [] }
+    : await getAlbumView(albumConfig, bucket);
+
+  const coverImage = albumConfig.listed === false
+    ? getConfiguredAlbumPreview(albumConfig, siteEnv)?.cover
+    : albumConfig.imageSlug ? albumPreviews[albumConfig.imageSlug]?.cover : undefined;
+  const requiresPublicSocialPreview = albumConfig.visibility !== "public";
+  const projectPreview = coverImage
+    ? requiresPublicSocialPreview
+      ? albumSocialPreviewImage(coverImage)
+      : socialImage(coverImage)
+    : requiresPublicSocialPreview
+      ? albumSocialPreviewImage({
+          src: album.cover,
+          width: pageImageWidth,
+          height: pageImageHeight,
+        })
+      : undefined;
+
+  pageTitle = album.title;
+  visibleDescription = album.description.trim();
+  pageDescription = visibleDescription || `${album.title} photo gallery by Paul Balaji.`;
+  pageImage = projectPreview?.src ?? album.cover;
+  pageImageAlt = coverImage?.alt ?? `${album.title} photograph`;
+  pageImageWidth = projectPreview?.width ?? 1280;
+  pageImageHeight = projectPreview?.height ?? 720;
+  pageRobots = albumConfig.listed === false ? "noindex, nofollow, noarchive" : undefined;
+  kickerCollection = collectionContext?.collection;
+  kicker = [
+    collectionContext ? undefined : album.location && album.location !== album.title ? album.location : undefined,
+    formatDateLabel(album.date, album.dateDisplay ?? "month"),
+  ]
+    .filter(Boolean)
+    .join(" / ");
+  lightboxImages = album.sections.flatMap((section) => section.images);
+} else {
+  pageTitle = project.title;
+  visibleDescription = project.description.trim();
+  pageDescription =
+    visibleDescription ||
+    (project.type === "collection"
+      ? `${project.title} photographs by Paul Balaji.`
+      : `${project.title} by Paul Balaji.`);
+  pageImage = project.cover.src;
+  pageImageAlt = project.cover.alt;
+  pageImageWidth = project.cover.width;
+  pageImageHeight = project.cover.height;
+  kicker = projectMeta(
+    {
+      date: project.date,
+      dateDisplay: project.dateDisplay ?? "month",
+      location: project.location,
+      title: project.title,
+    },
+    {
+      collectionTitle: collectionContext?.collection.title,
+      dateStyle: "exact",
+      includeLocation: true,
+    },
+  );
+
+  if (project.type === "collection") {
+    collectionGroups = siteProjects.getCollectionProjectGroups(project);
+    unlockedCollectionProjectSlugs = await getUnlockedAlbumSlugs(
+      collectionGroups
+        .flatMap((group) => group.projects)
+        .filter((projectSummary) => projectSummary.locked)
+        .map((projectSummary) => projectSummary.slug),
+      Astro.request,
+      siteEnv,
+    );
+
+    const collectionGalleryProjects = siteProjects
+      .getCollectionGalleryProjectSummaries(project)
+      .filter(
+        (projectSummary) =>
+          !projectSummary.locked || unlockedCollectionProjectSlugs.has(projectSummary.slug),
+      );
+
+    for (const galleryProject of collectionGalleryProjects) {
+      const collectionAlbumConfig = getRuntimeAlbumBySlug(galleryProject.slug, siteEnv);
+
+      if (!collectionAlbumConfig || collectionAlbumConfig.visibility === "password") {
+        continue;
+      }
+
+      // Load gallery manifests sequentially so collection pages do not fan out R2 reads at once.
+      // eslint-disable-next-line no-await-in-loop
+      const collectionAlbum = await getAlbumView(collectionAlbumConfig, bucket);
+
+      lightboxImages.push(
+        ...collectionAlbum.sections
+          .flatMap((section) => section.images)
+          .map((image) =>
+            Object.assign(image, {
+              projectSlug: galleryProject.slug,
+              projectTitle: galleryProject.title,
+            }),
+          ),
+      );
+    }
+  }
+}
+
+const imageIndexes = new Map(lightboxImages.map((image, index) => [image.src, index]));
+const shouldShowSectionTitle = (title: string) =>
+  Boolean(
+    album &&
+      album.sections.length > 1 &&
+      title !== formatDateLabel(album.date, album.dateDisplay ?? "month"),
+  );
+const collectionRedirectPath =
+  project.type === "gallery" && collectionContext
+    ? `/project/${project.slug}?collection=${collectionContext.collection.slug}`
+    : `/project/${project.type === "gallery" ? project.albumSlug : slug}`;
+
+const getPhotoShapeClass = (image: { width: number; height: number }) => {
+  const ratio = image.width / image.height;
+
+  if (ratio >= 1.65) {
+    return "photo--wide";
+  }
+
+  if (ratio <= 0.78) {
+    return "photo--portrait";
+  }
+
+  if (ratio <= 1.18) {
+    return "photo--square";
+  }
+
+  return "photo--landscape";
+};
+
+const getPhotoLayoutClass = (shapeClass: string) => ["photo", shapeClass, "photo--lazy"].join(" ");
+
+const getPhotoSizes = (shapeClass: string) => {
+  if (shapeClass === "photo--portrait") {
+    return "(min-width: 1180px) 260px, (min-width: 700px) 34vw, 100vw";
+  }
+
+  return "(min-width: 1180px) 560px, (min-width: 700px) 48vw, 100vw";
+};
+
+const getPhotoStyle = (image: { width: number; height: number }) => {
+  const ratio = image.width / image.height;
+
+  return [
+    `--photo-ratio: ${image.width} / ${image.height}`,
+    `--photo-ratio-value: ${ratio.toFixed(5)}`,
+    `--photo-width: calc(var(--photo-row-height) * ${ratio.toFixed(5)})`,
+    `--photo-fit-height: min(var(--photo-row-height), calc(var(--photo-available-width) / ${ratio.toFixed(5)}))`,
+  ].join("; ");
+};
+---
+
+<BaseLayout
+  tone="project"
+  title={`${pageTitle} - Paul Balaji`}
+  description={pageDescription}
+  image={pageImage}
+  imageAlt={pageImageAlt}
+  imageWidth={pageImageWidth}
+  imageHeight={pageImageHeight}
+  robots={pageRobots}
+  reportVitals={!albumConfig || (albumConfig.visibility === "public" && albumConfig.listed !== false)}
+  socialPreview
+  type="article"
+>
+  <main>
+    <section class={`album-hero project-hero project-hero-${project.type}`}>
+      {
+        (kicker || kickerCollection) && (
+          <p class="kicker">
+            {kickerCollection && (
+              <a class="kicker-link" href={kickerCollection.href}>
+                {kickerCollection.title}
+              </a>
+            )}
+            {kickerCollection && kicker && <span class="kicker-separator"> / </span>}
+            {kicker}
+          </p>
+        )
+      }
+      <h1>{pageTitle}</h1>
+      {visibleDescription && <p>{visibleDescription}</p>}
+      {
+        project.type === "gallery" &&
+          album &&
+          needsPassword && (
+            <form class="album-auth glass-rail" method="post" action={`/api/projects/${album.slug}/auth`}>
+              <input type="hidden" name="redirectTo" value={collectionRedirectPath} />
+              <label for="album-password">Password</label>
+              <div class="album-auth-row">
+                <input
+                  id="album-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  disabled={!hasPasswordConfigured}
+                />
+                <button class="button primary" type="submit" disabled={!hasPasswordConfigured}>
+                  Unlock
+                </button>
+              </div>
+              {authFailed && <p class="album-auth-error">Wrong password.</p>}
+              {!hasPasswordConfigured && <p class="album-auth-error">No password set yet.</p>}
+            </form>
+          )
+      }
+      {
+        lightboxImages.length > 0 && !needsPassword && (
+          <div class="gallery-controls glass-rail" data-gallery-controls>
+            <div class="gallery-controls-panel">
+              <button class="button album-playback-button" type="button" data-slideshow-open>
+                Play slideshow
+              </button>
+              <button class="button album-playback-button" type="button" data-slideshow-shuffle>
+                Shuffle slideshow
+              </button>
+              <button
+                class="button album-playback-button"
+                type="button"
+                data-mosaic-fullscreen
+                hidden
+              >
+                Fullscreen mosaic
+              </button>
+            </div>
+          </div>
+        )
+      }
+    </section>
+
+    {
+      project.type === "gallery" && album && !needsPassword && (
+        <section class="section">
+          <div class="album-body">
+            {album.sections.map((section) => (
+              <section
+                class="section-gallery"
+                aria-label={`${album.title}${section.title ? ` - ${section.title}` : ""}`}
+              >
+                {shouldShowSectionTitle(section.title) && <h2>{section.title}</h2>}
+                <div class="photo-grid">
+                  {section.images.map((image) => {
+                    const imageIndex = imageIndexes.get(image.src) ?? 0;
+                    const isEager = imageIndex < eagerImageCount;
+                    const shapeClass = getPhotoShapeClass(image);
+                    const layoutClass = getPhotoLayoutClass(shapeClass);
+
+                    return (
+                      <figure
+                        class={`${layoutClass}${isEager ? " photo--loading" : ""}`}
+                        style={getPhotoStyle(image)}
+                      >
+                        <button
+                          class="photo-trigger"
+                          type="button"
+                          aria-label={`Open ${image.alt}`}
+                          data-lightbox-trigger
+                          data-lightbox-src={image.src}
+                          data-lightbox-srcset={photoSrcset(image.src)}
+                          data-lightbox-preview={storedPreviewSrc(image.src, 1400)}
+                          data-lightbox-thumbset={storedPreviewSrcset(image.src)}
+                          data-lightbox-alt={image.alt}
+                          data-lightbox-ratio={image.width / image.height}
+                        >
+                          <img
+                            src={isEager ? thumbnailSrc(image.src) : placeholderImage}
+                            srcset={isEager ? thumbnailSrcset(image.src) : undefined}
+                            data-lazy-src={isEager ? undefined : thumbnailSrc(image.src)}
+                            data-lazy-srcset={isEager ? undefined : thumbnailSrcset(image.src)}
+                            data-lazy-mobile-src={
+                              isEager ? undefined : transformedImageSrc(image.src, 480, 78)
+                            }
+                            data-lazy-fallback={storedPreviewSrc(image.src, 900)}
+                            alt={image.alt}
+                            width={image.width}
+                            height={image.height}
+                            loading={isEager ? "eager" : "lazy"}
+                            sizes={getPhotoSizes(shapeClass)}
+                            decoding="async"
+                            fetchpriority={imageIndex === 0 ? "high" : "low"}
+                          />
+                        </button>
+                      </figure>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      project.type === "media" && (
+        <section class="section project-content-section" aria-label={`${project.title} video`}>
+          <div class="project-media-shell">
+            <div class="project-embed">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${project.media.videoId}`}
+                title={project.media.title}
+                loading="lazy"
+                allow="clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              />
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      project.type === "blog" && (
+        <section class="section project-content-section">
+          <article class="project-copy">
+            {project.body.map((block) => {
+              if (block.type === "heading") {
+                return <h2>{block.text}</h2>;
+              }
+
+              if (block.type === "list") {
+                return (
+                  <ul>
+                    {block.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                );
+              }
+
+              return <p>{block.text}</p>;
+            })}
+          </article>
+        </section>
+      )
+    }
+
+    {
+      project.type === "collection" && (
+        <section class="section project-content-section">
+          <div class="collection-body">
+            {collectionGroups.map((group) => (
+              <section class="collection-group" aria-label={group.title ?? project.title}>
+                {group.title && <h2>{group.title}</h2>}
+                <ProjectCardGrid
+                  projects={group.projects}
+                  unlockedProjectSlugs={unlockedCollectionProjectSlugs}
+                  gridClass="collection-grid"
+                  collectionSlug={project.slug}
+                  collectionTitle={project.title}
+                />
+              </section>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      lightboxImages.length > 0 && !needsPassword && (
+        <dialog class="lightbox" aria-label={`${pageTitle} photograph viewer`} data-lightbox-dialog>
+          {project.type === "collection" && (
+            <div class="lightbox-items" hidden>
+              {lightboxImages.map((image) => (
+                <span
+                  data-lightbox-item
+                  data-lightbox-src={image.src}
+                  data-lightbox-srcset={photoSrcset(image.src)}
+                  data-lightbox-preview={storedPreviewSrc(image.src, 1400)}
+                  data-lightbox-thumbset={storedPreviewSrcset(image.src)}
+                  data-lightbox-alt={image.alt}
+                  data-lightbox-ratio={image.width / image.height}
+                  data-lightbox-project-slug={image.projectSlug}
+                  data-lightbox-project-title={image.projectTitle}
+                />
+              ))}
+            </div>
+          )}
+          <div class="lightbox-frame" data-lightbox-frame tabindex="-1">
+            <img src={placeholderImage} data-lightbox-image alt="" />
+            <div class="mosaic-wall" data-mosaic-wall aria-hidden="true">
+              {Array.from({ length: 9 }, (_, index) => (
+                <div class="mosaic-tile" data-mosaic-tile data-mosaic-tile-index={index}>
+                  <img src={placeholderImage} alt="" data-mosaic-layer="0" />
+                  <img src={placeholderImage} alt="" data-mosaic-layer="1" />
+                </div>
+              ))}
+            </div>
+            <div class="lightbox-controls" aria-label="Photograph controls">
+              <button type="button" aria-label="Previous photograph" data-lightbox-prev>
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button class="lightbox-play" type="button" aria-label="Play slideshow" data-lightbox-play>
+                <span aria-hidden="true" data-lightbox-play-icon>▶</span>
+              </button>
+              <button type="button" aria-label="Next photograph" data-lightbox-next>
+                <span aria-hidden="true">›</span>
+              </button>
+              <button
+                class="lightbox-fullscreen-button"
+                type="button"
+                aria-label="Enter fullscreen slideshow"
+                data-lightbox-fullscreen
+                hidden
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />
+                </svg>
+              </button>
+              <button
+                class="lightbox-mosaic-button"
+                type="button"
+                aria-label="Enter fullscreen mosaic"
+                data-lightbox-mosaic
+                hidden
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="4" />
+                  <rect x="14" y="11" width="7" height="10" />
+                  <rect x="3" y="14" width="7" height="7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </dialog>
+      )
+    }
+  </main>
+  {
+    lightboxImages.length > 0 && !needsPassword && (
+      <script>
+        const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");
+        const lightboxImage = document.querySelector<HTMLImageElement>("[data-lightbox-image]");
+        const lightboxFrame = document.querySelector<HTMLDivElement>("[data-lightbox-frame]");
+        const previousButton = document.querySelector<HTMLButtonElement>("[data-lightbox-prev]");
+        const nextButton = document.querySelector<HTMLButtonElement>("[data-lightbox-next]");
+        const playButton = document.querySelector<HTMLButtonElement>("[data-lightbox-play]");
+        const playIcon = document.querySelector<HTMLElement>("[data-lightbox-play-icon]");
+        const fullscreenButton =
+          document.querySelector<HTMLButtonElement>("[data-lightbox-fullscreen]");
+        const mosaicButton = document.querySelector<HTMLButtonElement>("[data-lightbox-mosaic]");
+        const mosaicWall = document.querySelector<HTMLElement>("[data-mosaic-wall]");
+        const mosaicTiles = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-mosaic-tile]"),
+        );
+        const slideshowOpenButton = document.querySelector<HTMLButtonElement>("[data-slideshow-open]");
+        const slideshowShuffleButton =
+          document.querySelector<HTMLButtonElement>("[data-slideshow-shuffle]");
+        const mosaicFullscreenButton =
+          document.querySelector<HTMLButtonElement>("[data-mosaic-fullscreen]");
+        const lightboxItems = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-lightbox-item], [data-lightbox-trigger]"),
+        );
+        const triggers = Array.from(document.querySelectorAll<HTMLElement>("[data-lightbox-trigger]"));
+        const lazyImages = Array.from(document.querySelectorAll<HTMLImageElement>("[data-lazy-src]"));
+        const gridImages = Array.from(document.querySelectorAll<HTMLImageElement>(".photo img"));
+        type NetworkConnection = {
+          effectiveType?: string;
+          saveData?: boolean;
+        };
+        const getNetworkConnection = () =>
+          (
+            navigator as Navigator & {
+              connection?: NetworkConnection;
+            }
+          ).connection;
+        const shouldLimitLightboxPreloading = () => {
+          const connection = getNetworkConnection();
+
+          return connection?.saveData || connection?.effectiveType === "2g";
+        };
+
+        const preloadPreview = async (item: HTMLElement) => {
+          const src = item.dataset.lightboxPreview ?? item.dataset.lightboxSrc;
+
+          if (!src) {
+            return false;
+          }
+
+          const image = new Image();
+          image.decoding = "async";
+          image.fetchPriority = "high";
+          image.srcset = item.dataset.lightboxThumbset ?? "";
+          image.src = src;
+
+          try {
+            await image.decode();
+            return image.naturalWidth > 0;
+          } catch {
+            return false;
+          }
+        };
+
+        const markGridImageSettled = (image: HTMLImageElement) => {
+          const photo = image.closest(".photo");
+
+          photo?.classList.remove("photo--lazy", "photo--queued", "photo--loading");
+          photo?.classList.add("photo--loaded");
+          photo?.dispatchEvent(new Event("photo:settled"));
+        };
+
+        gridImages.forEach((image) => {
+          const markLoadedImage = () => {
+            if (image.dataset.lazySrc) {
+              return;
+            }
+
+            markGridImageSettled(image);
+          };
+
+          image.addEventListener("load", markLoadedImage);
+          const handleImageError = () => {
+            if (image.dataset.imageLoading === "true") {
+              return;
+            }
+
+            const fallback = image.dataset.lazyFallback;
+
+            if (!fallback || image.dataset.fallbackAttempted) {
+              image.closest(".photo")?.classList.add("photo--failed");
+              markGridImageSettled(image);
+              return;
+            }
+
+            image.dataset.fallbackAttempted = "true";
+            image.srcset = "";
+            image.src = fallback;
+          };
+
+          image.addEventListener("error", handleImageError);
+
+          if (!image.dataset.lazySrc && image.complete) {
+            if (image.naturalWidth > 0) {
+              markGridImageSettled(image);
+            } else {
+              handleImageError();
+            }
+          }
+        });
+
+        const loadLazyImage = async (image: HTMLImageElement) => {
+          const src = image.dataset.lazySrc;
+
+          if (!src || image.dataset.imageLoading === "true") {
+            return;
+          }
+
+          const placeholderSrc = image.currentSrc || image.src;
+          const srcset = image.dataset.lazySrcset;
+          const mobileSrc = window.matchMedia("(max-width: 700px)").matches
+            ? image.dataset.lazyMobileSrc
+            : undefined;
+
+          image.dataset.imageLoading = "true";
+          image.setAttribute("aria-busy", "true");
+          image.closest(".photo")?.classList.add("photo--loading");
+
+          try {
+            if (mobileSrc) {
+              image.srcset = "";
+            } else if (srcset) {
+              image.srcset = srcset;
+            }
+
+            image.src = mobileSrc ?? src;
+            await image.decode();
+
+            if (image.naturalWidth === 0) {
+              throw new Error("Image decoded without intrinsic dimensions");
+            }
+
+            image.removeAttribute("data-lazy-src");
+            image.removeAttribute("data-lazy-srcset");
+            image.removeAttribute("data-lazy-mobile-src");
+            image.removeAttribute("data-lazy-fallback");
+            markGridImageSettled(image);
+          } catch {
+            const fallback = image.dataset.lazyFallback;
+
+            try {
+              if (!fallback) {
+                throw new Error("No image fallback is available");
+              }
+
+              image.srcset = "";
+              image.src = fallback;
+              await image.decode();
+
+              if (image.naturalWidth === 0) {
+                throw new Error("Fallback decoded without intrinsic dimensions");
+              }
+
+              image.removeAttribute("data-lazy-src");
+              image.removeAttribute("data-lazy-srcset");
+              image.removeAttribute("data-lazy-mobile-src");
+              image.removeAttribute("data-lazy-fallback");
+              markGridImageSettled(image);
+            } catch {
+              image.srcset = "";
+              image.src = placeholderSrc;
+              const photo = image.closest(".photo");
+
+              photo?.classList.remove("photo--lazy", "photo--queued", "photo--loading");
+              photo?.classList.add("photo--failed");
+            }
+          } finally {
+            image.removeAttribute("data-image-loading");
+            image.removeAttribute("aria-busy");
+          }
+        };
+
+        const waitForEagerImages = () => {
+          const eagerImages = gridImages.filter((image) => !image.dataset.lazySrc);
+          const eagerImagesSettled = Promise.all(
+            eagerImages.map(
+              (image) =>
+                new Promise<void>((resolve) => {
+                  const photo = image.closest(".photo");
+
+                  if (!photo?.classList.contains("photo--loading")) {
+                    resolve();
+                    return;
+                  }
+
+                  photo.addEventListener("photo:settled", () => resolve(), { once: true });
+                }),
+            ),
+          );
+
+          return Promise.race([
+            eagerImagesSettled,
+            new Promise<void>((resolve) => window.setTimeout(resolve, 2500)),
+          ]);
+        };
+
+        const startLazyLoading = async () => {
+          await waitForEagerImages();
+          const connection = getNetworkConnection();
+          const isMobile = window.matchMedia("(max-width: 700px)").matches;
+          const isBandwidthLimited =
+            connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType ?? "");
+          const isModerateConnection = connection?.effectiveType === "3g";
+          const loadProfile = isBandwidthLimited
+            ? { lookahead: 0, maxConcurrent: 1, rootMargin: "64px 0px" }
+            : isModerateConnection
+              ? { lookahead: 3, maxConcurrent: 2, rootMargin: "20% 0px 110% 0px" }
+              : isMobile
+                ? { lookahead: 5, maxConcurrent: 3, rootMargin: "40% 0px 180% 0px" }
+                : { lookahead: 2, maxConcurrent: 2, rootMargin: "320px 0px" };
+          const gridIndexByImage = new Map(
+            gridImages.map((image, index) => [image, index] as const),
+          );
+          const pendingIndexes = new Set<number>();
+          const intersectingIndexes = new Set<number>();
+          let activeLoads = 0;
+          let lazyObserver: IntersectionObserver | undefined;
+
+          const pumpLazyQueue = () => {
+            while (activeLoads < loadProfile.maxConcurrent && pendingIndexes.size > 0) {
+              const nextIndex = pendingIndexes.values().next().value;
+
+              if (nextIndex === undefined) {
+                return;
+              }
+
+              const image = gridImages[nextIndex];
+
+              pendingIndexes.delete(nextIndex);
+
+              if (!image?.dataset.lazySrc || image.dataset.imageLoading === "true") {
+                continue;
+              }
+
+              lazyObserver?.unobserve(image);
+              intersectingIndexes.delete(nextIndex);
+              image.closest(".photo")?.classList.remove("photo--queued");
+              activeLoads += 1;
+              void loadLazyImage(image).finally(() => {
+                activeLoads -= 1;
+                pumpLazyQueue();
+              });
+            }
+          };
+
+          const queueImageIndex = (index: number) => {
+            const image = gridImages[index];
+
+            if (!image?.dataset.lazySrc || image.dataset.imageLoading === "true") {
+              return;
+            }
+
+            pendingIndexes.add(index);
+            image.closest(".photo")?.classList.add("photo--queued");
+          };
+
+          const queueLookahead = (anchorIndex: number) => {
+            const boundedAnchorIndex = Math.max(0, Math.min(gridImages.length - 1, anchorIndex));
+
+            for (let offset = 0; offset <= loadProfile.lookahead; offset += 1) {
+              queueImageIndex(boundedAnchorIndex + offset);
+            }
+
+            pumpLazyQueue();
+          };
+
+          const distanceFromViewport = (index: number) => {
+            const bounds = gridImages[index].getBoundingClientRect();
+
+            return Math.max(0, -bounds.bottom, bounds.top - window.innerHeight);
+          };
+
+          if ("IntersectionObserver" in window) {
+            lazyObserver = new IntersectionObserver(
+              (entries) => {
+                for (const entry of entries) {
+                  const index = gridIndexByImage.get(entry.target as HTMLImageElement);
+
+                  if (index === undefined) {
+                    continue;
+                  }
+
+                  if (entry.isIntersecting) {
+                    intersectingIndexes.add(index);
+                  } else {
+                    intersectingIndexes.delete(index);
+                  }
+                }
+
+                // Observer callbacks contain only changed intersections. Keep the full visible
+                // set so a new row cannot strand images already inside the loading margin.
+                const visibleIndexes = [...intersectingIndexes].toSorted(
+                  (left, right) => distanceFromViewport(left) - distanceFromViewport(right),
+                );
+
+                for (const index of pendingIndexes) {
+                  gridImages[index].closest(".photo")?.classList.remove("photo--queued");
+                }
+
+                pendingIndexes.clear();
+                visibleIndexes.forEach(queueImageIndex);
+
+                if (visibleIndexes[0] !== undefined) {
+                  queueLookahead(visibleIndexes[0]);
+                } else {
+                  pumpLazyQueue();
+                }
+              },
+              {
+                rootMargin: loadProfile.rootMargin,
+              },
+            );
+
+            lazyImages.forEach((image) => lazyObserver?.observe(image));
+          } else {
+            lazyImages.forEach((image) => {
+              const index = gridIndexByImage.get(image);
+
+              if (index !== undefined) {
+                queueImageIndex(index);
+              }
+            });
+
+            pumpLazyQueue();
+          }
+
+          if (!isBandwidthLimited) {
+            queueLookahead(Math.min(2, Math.max(0, gridImages.length - 1)));
+          }
+        };
+
+        void startLazyLoading();
+
+        type MosaicProfile = {
+          key: "compact" | "portrait" | "standard" | "wide";
+          columns: number;
+          rows: number;
+          seedOffset: number;
+        };
+        type MosaicRectangle = {
+          column: number;
+          row: number;
+          columnSpan: number;
+          rowSpan: number;
+        };
+
+        const getMosaicProfile = (): MosaicProfile => {
+          if (window.matchMedia("(min-aspect-ratio: 2/1)").matches) {
+            return { key: "wide", columns: 9, rows: 3, seedOffset: 900 };
+          }
+
+          if (window.matchMedia("(max-width: 700px)").matches) {
+            return { key: "compact", columns: 3, rows: 4, seedOffset: 300 };
+          }
+
+          if (window.matchMedia("(orientation: portrait)").matches) {
+            return { key: "portrait", columns: 4, rows: 6, seedOffset: 600 };
+          }
+
+          return { key: "standard", columns: 6, rows: 4, seedOffset: 0 };
+        };
+
+        const createMosaicRandom = (initialSeed: number) => {
+          let seed = initialSeed;
+
+          return () => {
+            seed = (seed * 1_664_525 + 1_013_904_223) >>> 0;
+            return seed / 2 ** 32;
+          };
+        };
+
+        if (
+          dialog &&
+          lightboxImage &&
+          lightboxFrame &&
+          previousButton &&
+          nextButton &&
+          playButton &&
+          playIcon &&
+          fullscreenButton &&
+          mosaicButton &&
+          mosaicWall &&
+          mosaicTiles.length > 0 &&
+          lightboxItems.length > 0
+        ) {
+          let activeIndex = 0;
+          let imageLoadId = 0;
+          let slideshowTimer: number | undefined;
+          let slideshowPlaying = false;
+          let slideshowOrder: number[] | undefined;
+          let mosaicActive = false;
+          let mosaicReady = false;
+          let mosaicSessionId = 0;
+          let mosaicSwapTimer: number | undefined;
+          let mosaicShapeTimer: number | undefined;
+          let mosaicResizeTimer: number | undefined;
+          let mosaicTileCursor = 0;
+          let mosaicShapeCursor = 0;
+          const mosaicRecentIndexes: number[] = [];
+          const mosaicVisibleIndexes = new Set<number>();
+          const mosaicCurrentIndexes = new Map<number, number>();
+          const mosaicPreparedIndexes = new Map<number, number>();
+          const mosaicLayerIndexes = new Map<number, number>();
+          const mosaicImageCache = new Map<
+            string,
+            { image: HTMLImageElement; ready: Promise<boolean> }
+          >();
+          const preloadedImages = new Map<
+            string,
+            { image: HTMLImageElement; ready: Promise<boolean> }
+          >();
+          const maxPreloadedImages = 8;
+          const maxMosaicCachedImages = 18;
+          const slideshowLoadBudget = 1800;
+          const mosaicSwapInterval = 1800;
+          const mosaicShapeInterval = 7200;
+          const mosaicTileRatios = [1, 2, 1, 0.5, 1, 1, 1, 0.5, 1];
+          const mosaicShapeLayouts = [
+            {
+              columns: [1, 1, 1, 1, 1, 1],
+              rows: [1, 1, 1, 1],
+              mobileColumns: [1, 1, 1],
+              mobileRows: [1, 1, 1, 1],
+              portraitColumns: [1, 1, 1, 1],
+              portraitRows: [1, 1, 1, 1, 1, 1],
+              wideColumns: [1, 1, 1, 1, 1, 1, 1, 1, 1],
+              wideRows: [1, 1, 1],
+            },
+            {
+              columns: [1.185, 0.989, 1.241, 0.825, 1.079, 0.681],
+              rows: [0.826, 0.764, 1.355, 1.056],
+              mobileColumns: [1.038, 0.904, 1.057],
+              mobileRows: [0.7, 0.741, 1.237, 1.322],
+              portraitColumns: [0.67, 0.869, 1.315, 1.146],
+              portraitRows: [1.04, 1.15, 0.802, 0.936, 1.148, 0.924],
+              wideColumns: [0.847, 0.828, 1.263, 0.645, 1.355, 1.041, 1.166, 0.725, 1.129],
+              wideRows: [1.24, 1.033, 0.727],
+            },
+            {
+              columns: [1.083, 0.963, 0.994, 1.065, 0.833, 1.062],
+              rows: [0.733, 1.236, 1.271, 0.761],
+              mobileColumns: [1.106, 1.024, 0.87],
+              mobileRows: [1.115, 1.184, 0.985, 0.717],
+              portraitColumns: [1.066, 1.303, 0.971, 0.66],
+              portraitRows: [0.791, 1.141, 1.024, 1.091, 1.193, 0.76],
+              wideColumns: [1.246, 1.115, 0.857, 1.038, 0.884, 0.792, 1.167, 0.744, 1.157],
+              wideRows: [0.747, 1.107, 1.146],
+            },
+            {
+              columns: [0.796, 0.809, 1.308, 1.265, 0.665, 1.158],
+              rows: [1.013, 1.159, 0.715, 1.112],
+              mobileColumns: [1.048, 0.912, 1.04],
+              mobileRows: [0.944, 1.022, 1.113, 0.921],
+              portraitColumns: [1.359, 0.647, 0.763, 1.231],
+              portraitRows: [1.309, 0.728, 1.301, 0.652, 1.028, 0.982],
+              wideColumns: [1.242, 1.235, 1.173, 0.685, 0.734, 1.011, 0.661, 0.949, 1.311],
+              wideRows: [1.014, 0.704, 1.282],
+            },
+            {
+              columns: [1.055, 1.303, 0.654, 0.856, 0.903, 1.229],
+              rows: [1.135, 0.67, 1.263, 0.932],
+              mobileColumns: [1.23, 0.884, 0.886],
+              mobileRows: [1.185, 0.759, 1.095, 0.96],
+              portraitColumns: [1.237, 1.232, 0.89, 0.641],
+              portraitRows: [1.112, 1.163, 0.752, 0.725, 0.962, 1.287],
+              wideColumns: [0.898, 1.213, 1.373, 0.937, 1.023, 0.663, 0.708, 1.282, 0.904],
+              wideRows: [0.912, 0.772, 1.316],
+            },
+          ];
+          const mosaicTopologySeeds = [
+            260_814, 260_927, 261_040, 261_153, 261_266, 261_379, 261_492, 261_605,
+            261_718, 261_831,
+          ];
+          const mosaicTopologyTileCounts = [9, 7, 8, 9, 7, 8, 9, 8, 7, 9];
+          const mosaicPlaceholder = lightboxImage.src;
+          const mosaicMotionReduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          const supportsFullscreen =
+            document.fullscreenEnabled && typeof lightboxFrame.requestFullscreen === "function";
+
+          const createMosaicTopology = (
+            profile: MosaicProfile,
+            compositionIndex: number,
+            seedAttempt = 0,
+          ): MosaicRectangle[] => {
+            const random = createMosaicRandom(
+              mosaicTopologySeeds[compositionIndex % mosaicTopologySeeds.length] +
+                profile.seedOffset +
+                seedAttempt * 104_729,
+            );
+            const targetCount = mosaicTopologyTileCounts[
+              compositionIndex % mosaicTopologyTileCounts.length
+            ];
+            const rectangles: MosaicRectangle[] = [
+              {
+                column: 1,
+                row: 1,
+                columnSpan: profile.columns,
+                rowSpan: profile.rows,
+              },
+            ];
+
+            while (rectangles.length < targetCount) {
+              const candidates = rectangles
+                .map((rectangle, index) => ({
+                  area: rectangle.columnSpan * rectangle.rowSpan,
+                  index,
+                  rectangle,
+                }))
+                .filter(
+                  ({ rectangle }) => rectangle.columnSpan > 1 || rectangle.rowSpan > 1,
+                )
+                .toSorted((left, right) => right.area - left.area);
+              const largestArea = candidates[0]?.area ?? 0;
+              const balancedCandidates = candidates.filter(
+                ({ area }) => area >= largestArea * 0.8,
+              );
+              const candidate =
+                balancedCandidates[Math.floor(random() * balancedCandidates.length)];
+
+              if (!candidate) {
+                break;
+              }
+
+              const { rectangle } = candidate;
+              const splitVertically =
+                rectangle.columnSpan === 1
+                  ? false
+                  : rectangle.rowSpan === 1
+                    ? true
+                    : rectangle.columnSpan / rectangle.rowSpan > 1.25
+                      ? true
+                      : rectangle.rowSpan / rectangle.columnSpan > 1.25
+                        ? false
+                        : random() > 0.5;
+              const splitSize = splitVertically
+                ? rectangle.columnSpan
+                : rectangle.rowSpan;
+              let splitAt = Math.floor(splitSize / 2);
+
+              if (splitSize >= 5 && random() > 0.65) {
+                splitAt += random() > 0.5 ? 1 : -1;
+              }
+
+              splitAt = Math.max(1, Math.min(splitSize - 1, splitAt));
+
+              const firstRectangle = splitVertically
+                ? { ...rectangle, columnSpan: splitAt }
+                : { ...rectangle, rowSpan: splitAt };
+              const secondRectangle = splitVertically
+                ? {
+                    ...rectangle,
+                    column: rectangle.column + splitAt,
+                    columnSpan: rectangle.columnSpan - splitAt,
+                  }
+                : {
+                    ...rectangle,
+                    row: rectangle.row + splitAt,
+                    rowSpan: rectangle.rowSpan - splitAt,
+                  };
+
+              rectangles.splice(candidate.index, 1, firstRectangle, secondRectangle);
+            }
+
+            return rectangles.toSorted(
+              (left, right) => left.row - right.row || left.column - right.column,
+            );
+          };
+
+          fullscreenButton.hidden = !supportsFullscreen;
+          mosaicButton.hidden = !supportsFullscreen;
+
+          if (mosaicFullscreenButton) {
+            mosaicFullscreenButton.hidden = !supportsFullscreen;
+          }
+
+          const updatePlayButton = () => {
+            playIcon.textContent = slideshowPlaying ? "⏸" : "▶";
+            const slideshowKind = slideshowOrder ? "shuffled slideshow" : "slideshow";
+            playButton.setAttribute(
+              "aria-label",
+              slideshowPlaying ? `Pause ${slideshowKind}` : `Play ${slideshowKind}`,
+            );
+          };
+
+          const getOrderedIndex = (index: number, offset: number) => {
+            if (!slideshowOrder) {
+              return (index + offset + lightboxItems.length) % lightboxItems.length;
+            }
+
+            const orderIndex = slideshowOrder.indexOf(index);
+
+            if (orderIndex < 0) {
+              slideshowOrder = undefined;
+              return (index + offset + lightboxItems.length) % lightboxItems.length;
+            }
+
+            return slideshowOrder[
+              (orderIndex + offset + slideshowOrder.length) % slideshowOrder.length
+            ];
+          };
+
+          const getAdjacentIndex = (direction: -1 | 1) =>
+            getOrderedIndex(activeIndex, direction);
+
+          const createShuffledOrder = () => {
+            const order = lightboxItems.map((_, index) => index);
+
+            for (let index = order.length - 1; index > 0; index -= 1) {
+              const swapIndex = Math.floor(Math.random() * (index + 1));
+              [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
+            }
+
+            return order;
+          };
+
+          const stopSlideshow = () => {
+            slideshowPlaying = false;
+
+            if (slideshowTimer !== undefined) {
+              window.clearTimeout(slideshowTimer);
+              slideshowTimer = undefined;
+            }
+
+            playButton.classList.remove("is-progressing");
+            playButton.classList.remove("is-playing");
+            updatePlayButton();
+          };
+
+          const queueSlideshowAdvance = () => {
+            if (!slideshowPlaying || lightboxItems.length < 2) {
+              return;
+            }
+
+            if (slideshowTimer !== undefined) {
+              window.clearTimeout(slideshowTimer);
+            }
+
+            playButton.classList.remove("is-progressing");
+            void playButton.offsetWidth;
+            playButton.classList.add("is-progressing");
+
+            slideshowTimer = window.setTimeout(() => {
+              setImage(getAdjacentIndex(1));
+            }, 5000);
+          };
+
+          const startSlideshow = () => {
+            if (lightboxItems.length < 2) {
+              return;
+            }
+
+            if (mosaicActive) {
+              stopMosaic();
+            }
+
+            slideshowPlaying = true;
+            playButton.classList.add("is-playing");
+            preloadAdjacentImages();
+
+            if (lightboxImage.getAttribute("aria-busy") !== "true") {
+              queueSlideshowAdvance();
+            }
+
+            updatePlayButton();
+          };
+
+          const isDialog = typeof dialog.showModal === "function";
+          const isFullscreen = () => document.fullscreenElement === lightboxFrame;
+
+          // A modal dialog does not stop the page behind it scrolling (wheel, or touch drags on
+          // iOS), so lock the root while the viewer is open, as the tracker modal does.
+          let pageScrollLocked = false;
+          let previousRootOverflow = "";
+
+          const openDialog = () => {
+            if (!pageScrollLocked) {
+              previousRootOverflow = document.documentElement.style.overflow;
+              document.documentElement.style.overflow = "hidden";
+              pageScrollLocked = true;
+            }
+
+            if (isDialog) {
+              dialog.showModal();
+            } else {
+              dialog.setAttribute("open", "");
+            }
+
+            playButton.focus();
+          };
+
+          const finishClose = () => {
+            if (isDialog) {
+              dialog.close();
+            } else {
+              dialog.removeAttribute("open");
+            }
+
+            if (pageScrollLocked) {
+              document.documentElement.style.overflow = previousRootOverflow;
+              pageScrollLocked = false;
+            }
+          };
+
+          const closeDialog = () => {
+            stopSlideshow();
+            stopMosaic();
+
+            if (isFullscreen()) {
+              void document.exitFullscreen().finally(finishClose);
+              return;
+            }
+
+            finishClose();
+          };
+
+          const enterFullscreenSlideshow = async () => {
+            if (!supportsFullscreen || isFullscreen()) {
+              return;
+            }
+
+            if (mosaicActive) {
+              stopMosaic();
+            }
+
+            if (!slideshowPlaying) {
+              startSlideshow();
+            }
+
+            try {
+              await lightboxFrame.requestFullscreen({ navigationUI: "hide" });
+            } catch {
+              fullscreenButton.focus();
+            }
+          };
+
+          const toggleFullscreenSlideshow = () => {
+            if (isFullscreen()) {
+              return document.exitFullscreen();
+            }
+
+            return enterFullscreenSlideshow();
+          };
+
+          const enterFullscreenMosaic = async () => {
+            if (!supportsFullscreen) {
+              return;
+            }
+
+            startMosaic();
+
+            if (isFullscreen()) {
+              return;
+            }
+
+            try {
+              await lightboxFrame.requestFullscreen({ navigationUI: "hide" });
+            } catch {
+              stopMosaic();
+              mosaicButton.focus();
+            }
+          };
+
+          const toggleFullscreenMosaic = () => {
+            if (mosaicActive) {
+              closeDialog();
+              return Promise.resolve();
+            }
+
+            return enterFullscreenMosaic();
+          };
+
+          const trimPreloadedImages = () => {
+            while (preloadedImages.size > maxPreloadedImages) {
+              const oldestSrc = preloadedImages.keys().next().value;
+
+              if (!oldestSrc) {
+                return;
+              }
+
+              preloadedImages.delete(oldestSrc);
+            }
+          };
+
+          const preloadOriginal = (
+            trigger: HTMLElement,
+            fetchPriority: "high" | "low" = "low",
+          ) => {
+            const src = trigger.dataset.lightboxSrc;
+
+            if (!src) {
+              return Promise.resolve(false);
+            }
+
+            const cachedImage = preloadedImages.get(src);
+
+            if (cachedImage) {
+              cachedImage.image.fetchPriority = fetchPriority;
+              preloadedImages.delete(src);
+              preloadedImages.set(src, cachedImage);
+              return cachedImage.ready;
+            }
+
+            const image = new Image();
+            image.fetchPriority = fetchPriority;
+            const ready = new Promise<boolean>((resolve) => {
+              image.addEventListener("load", () => {
+                void image
+                  .decode()
+                  .catch(() => undefined)
+                  .then(() => resolve(true));
+              });
+              image.addEventListener("error", () => {
+                preloadedImages.delete(src);
+                resolve(false);
+              });
+            });
+
+            preloadedImages.set(src, { image, ready });
+            trimPreloadedImages();
+            image.srcset = trigger.dataset.lightboxSrcset ?? "";
+            image.src = src;
+
+            return ready;
+          };
+
+          const preloadAdjacentImages = () => {
+            if (lightboxItems.length < 2) {
+              return;
+            }
+
+            const offsets = slideshowPlaying ? [1] : [1, -1];
+
+            offsets.forEach((offset) => {
+              const preloadIndex = getOrderedIndex(activeIndex, offset);
+              void preloadOriginal(lightboxItems[preloadIndex]);
+            });
+          };
+
+          const loadSlideshowImage = async (item: HTMLElement) => {
+            let budgetTimer: number | undefined;
+            const budgetExpired = new Promise<boolean>((resolve) => {
+              budgetTimer = window.setTimeout(() => resolve(false), slideshowLoadBudget);
+            });
+            const loaded = await Promise.race([
+              preloadOriginal(item, "high"),
+              budgetExpired,
+            ]);
+
+            if (budgetTimer !== undefined) {
+              window.clearTimeout(budgetTimer);
+            }
+
+            return loaded;
+          };
+
+          const getMosaicTiles = () => mosaicTiles.filter((tile) => !tile.hidden);
+
+          const trimMosaicImageCache = () => {
+            while (mosaicImageCache.size > maxMosaicCachedImages) {
+              const oldestSrc = mosaicImageCache.keys().next().value;
+
+              if (!oldestSrc) {
+                return;
+              }
+
+              mosaicImageCache.delete(oldestSrc);
+            }
+          };
+
+          const preloadMosaicImage = (
+            itemIndex: number,
+            fetchPriority: "high" | "low" = "low",
+          ) => {
+            const item = lightboxItems[itemIndex];
+            const src = item.dataset.lightboxPreview ?? item.dataset.lightboxSrc;
+
+            if (!src) {
+              return Promise.resolve(false);
+            }
+
+            const cachedImage = mosaicImageCache.get(src);
+
+            if (cachedImage) {
+              cachedImage.image.fetchPriority = fetchPriority;
+              mosaicImageCache.delete(src);
+              mosaicImageCache.set(src, cachedImage);
+              return cachedImage.ready;
+            }
+
+            const image = new Image();
+            image.fetchPriority = fetchPriority;
+            image.sizes = shouldLimitLightboxPreloading() ? "22vw" : "34vw";
+            const ready = new Promise<boolean>((resolve) => {
+              image.addEventListener("load", () => {
+                void image
+                  .decode()
+                  .catch(() => undefined)
+                  .then(() => resolve(true));
+              });
+              image.addEventListener("error", () => {
+                mosaicImageCache.delete(src);
+                resolve(false);
+              });
+            });
+
+            mosaicImageCache.set(src, { image, ready });
+            trimMosaicImageCache();
+            image.srcset = item.dataset.lightboxThumbset ?? "";
+            image.src = src;
+
+            return ready;
+          };
+
+          const getMosaicCandidate = (tileIndex: number) => {
+            const tileRect = mosaicTiles[tileIndex]?.getBoundingClientRect();
+            const targetRatio =
+              tileRect && tileRect.width > 0 && tileRect.height > 0
+                ? tileRect.width / tileRect.height
+                : (mosaicTileRatios[tileIndex] ?? 1);
+            const blockedIndexes = new Set([
+              ...mosaicVisibleIndexes,
+              ...mosaicPreparedIndexes.values(),
+            ]);
+            const recentIndexes = new Set(mosaicRecentIndexes);
+            const scoreCandidates = (allowRecent: boolean) =>
+              lightboxItems
+                .map((item, itemIndex) => {
+                  const ratio = Number(item.dataset.lightboxRatio) || 1;
+                  const ratioDistance = Math.abs(Math.log(ratio / targetRatio));
+
+                  return {
+                    itemIndex,
+                    ratioDistance,
+                    score: ratioDistance + Math.random() * 0.035,
+                  };
+                })
+                .filter(
+                  ({ itemIndex }) =>
+                    !blockedIndexes.has(itemIndex) &&
+                    (allowRecent || !recentIndexes.has(itemIndex)),
+                )
+                .toSorted((left, right) => left.score - right.score);
+            const candidatesWithoutRecents = scoreCandidates(false);
+            const candidates =
+              candidatesWithoutRecents.length > 0
+                ? candidatesWithoutRecents
+                : scoreCandidates(true);
+            const bestRatioDistance = candidates[0]?.ratioDistance ?? 0;
+            const shortlist = candidates
+              .filter(
+                ({ ratioDistance }) =>
+                  ratioDistance <= bestRatioDistance + 0.12 && ratioDistance <= 0.32,
+              )
+              .slice(0, 4);
+            const framingMatches = shortlist.length > 0 ? shortlist : candidates.slice(0, 1);
+
+            return framingMatches[Math.floor(Math.random() * framingMatches.length)]?.itemIndex;
+          };
+
+          const rememberMosaicImage = (itemIndex: number) => {
+            mosaicRecentIndexes.push(itemIndex);
+
+            const recentLimit = Math.min(
+              36,
+              Math.max(lightboxItems.length - getMosaicTiles().length, 9),
+            );
+
+            while (mosaicRecentIndexes.length > recentLimit) {
+              mosaicRecentIndexes.shift();
+            }
+          };
+
+          const prepareMosaicTile = async (
+            tileIndex: number,
+            sessionId: number,
+            fetchPriority: "high" | "low" = "low",
+          ) => {
+            if (!mosaicActive || sessionId !== mosaicSessionId) {
+              return undefined;
+            }
+
+            const itemIndex = getMosaicCandidate(tileIndex);
+
+            if (itemIndex === undefined) {
+              return undefined;
+            }
+
+            mosaicPreparedIndexes.set(tileIndex, itemIndex);
+            const loaded = await preloadMosaicImage(itemIndex, fetchPriority);
+
+            if (!loaded || !mosaicActive || sessionId !== mosaicSessionId) {
+              if (mosaicPreparedIndexes.get(tileIndex) === itemIndex) {
+                mosaicPreparedIndexes.delete(tileIndex);
+              }
+
+              return undefined;
+            }
+
+            return itemIndex;
+          };
+
+          const prepareInitialMosaicTile = async (
+            tileIndex: number,
+            sessionId: number,
+            fetchPriority: "high" | "low",
+            attemptsRemaining = 2,
+          ): Promise<number | undefined> => {
+            const itemIndex = await prepareMosaicTile(tileIndex, sessionId, fetchPriority);
+
+            if (itemIndex === undefined && attemptsRemaining > 1) {
+              return prepareInitialMosaicTile(
+                tileIndex,
+                sessionId,
+                fetchPriority,
+                attemptsRemaining - 1,
+              );
+            }
+
+            return itemIndex;
+          };
+
+          const showMosaicImage = async (
+            tile: HTMLElement,
+            itemIndex: number,
+            sessionId: number,
+            initial = false,
+          ) => {
+            const tileIndex = Number(tile.dataset.mosaicTileIndex);
+            const activeLayerIndex = mosaicLayerIndexes.get(tileIndex) ?? 1;
+            const nextLayerIndex = activeLayerIndex === 0 ? 1 : 0;
+            const nextLayer = tile.querySelector<HTMLImageElement>(
+              `[data-mosaic-layer="${nextLayerIndex}"]`,
+            );
+            const activeLayer = tile.querySelector<HTMLImageElement>(
+              `[data-mosaic-layer="${activeLayerIndex}"]`,
+            );
+            const item = lightboxItems[itemIndex];
+
+            if (!nextLayer) {
+              return;
+            }
+
+            nextLayer.classList.remove("is-active");
+            nextLayer.style.transitionDelay = initial ? `${tileIndex * 70}ms` : "0ms";
+            nextLayer.sizes = shouldLimitLightboxPreloading() ? "22vw" : "34vw";
+            nextLayer.srcset = item.dataset.lightboxThumbset ?? "";
+            nextLayer.src = item.dataset.lightboxPreview ?? item.dataset.lightboxSrc ?? "";
+            await nextLayer.decode().catch(() => undefined);
+
+            if (!mosaicActive || sessionId !== mosaicSessionId) {
+              return;
+            }
+
+            await new Promise<void>((resolve) => {
+              window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()));
+            });
+
+            if (!mosaicActive || sessionId !== mosaicSessionId) {
+              return;
+            }
+
+            const previousItemIndex = mosaicCurrentIndexes.get(tileIndex);
+
+            activeLayer?.classList.remove("is-active");
+            nextLayer.classList.add("is-active");
+            mosaicLayerIndexes.set(tileIndex, nextLayerIndex);
+            mosaicCurrentIndexes.set(tileIndex, itemIndex);
+            mosaicVisibleIndexes.add(itemIndex);
+            mosaicPreparedIndexes.delete(tileIndex);
+            rememberMosaicImage(itemIndex);
+
+            if (previousItemIndex !== undefined) {
+              mosaicVisibleIndexes.delete(previousItemIndex);
+            }
+          };
+
+          const scheduleMosaicSwap = (sessionId: number) => {
+            if (mosaicMotionReduced || !mosaicActive || sessionId !== mosaicSessionId) {
+              return;
+            }
+
+            mosaicSwapTimer = window.setTimeout(async () => {
+              const activeTiles = getMosaicTiles();
+              const tile = activeTiles[(mosaicTileCursor * 5) % activeTiles.length];
+              const tileIndex = Number(tile?.dataset.mosaicTileIndex);
+              mosaicTileCursor += 1;
+
+              if (tile && Number.isInteger(tileIndex)) {
+                const preparedItemIndex =
+                  mosaicPreparedIndexes.get(tileIndex) ??
+                  (await prepareMosaicTile(tileIndex, sessionId, "high"));
+
+                if (preparedItemIndex !== undefined) {
+                  await showMosaicImage(tile, preparedItemIndex, sessionId);
+                  void prepareMosaicTile(tileIndex, sessionId);
+                }
+              }
+
+              scheduleMosaicSwap(sessionId);
+            }, mosaicSwapInterval);
+          };
+
+          const applyMosaicShape = (shapeIndex: number) => {
+            const shape = mosaicShapeLayouts[shapeIndex % mosaicShapeLayouts.length];
+
+            if (!shape) {
+              return;
+            }
+
+            const columns = shape.columns.map((track) => `${track}fr`).join(" ");
+            const rows = shape.rows.map((track) => `${track}fr`).join(" ");
+            const mobileColumns = shape.mobileColumns
+              .map((track) => `${track}fr`)
+              .join(" ");
+            const mobileRows = shape.mobileRows.map((track) => `${track}fr`).join(" ");
+            const portraitColumns = shape.portraitColumns
+              .map((track) => `${track}fr`)
+              .join(" ");
+            const portraitRows = shape.portraitRows
+              .map((track) => `${track}fr`)
+              .join(" ");
+            const wideColumns = shape.wideColumns.map((track) => `${track}fr`).join(" ");
+            const wideRows = shape.wideRows.map((track) => `${track}fr`).join(" ");
+
+            mosaicWall.style.setProperty("--mosaic-columns", columns);
+            mosaicWall.style.setProperty("--mosaic-rows", rows);
+            mosaicWall.style.setProperty(
+              "--mosaic-mobile-columns",
+              mobileColumns,
+            );
+            mosaicWall.style.setProperty("--mosaic-mobile-rows", mobileRows);
+            mosaicWall.style.setProperty("--mosaic-portrait-columns", portraitColumns);
+            mosaicWall.style.setProperty("--mosaic-portrait-rows", portraitRows);
+            mosaicWall.style.setProperty("--mosaic-wide-columns", wideColumns);
+            mosaicWall.style.setProperty("--mosaic-wide-rows", wideRows);
+          };
+
+          const applyMosaicTopology = (compositionIndex: number, markEntering = false) => {
+            const profile = getMosaicProfile();
+            const enteringTiles: HTMLElement[] = [];
+            const computedWallStyle = window.getComputedStyle(mosaicWall);
+            const columnTracks = computedWallStyle.gridTemplateColumns
+              .split(" ")
+              .map(Number.parseFloat)
+              .filter(Number.isFinite);
+            const rowTracks = computedWallStyle.gridTemplateRows
+              .split(" ")
+              .map(Number.parseFloat)
+              .filter(Number.isFinite);
+            const columnGap = Number.parseFloat(computedWallStyle.columnGap) || 0;
+            const rowGap = Number.parseFloat(computedWallStyle.rowGap) || 0;
+            const rectangleRatio = (rectangle: MosaicRectangle) => {
+              if (
+                columnTracks.length !== profile.columns ||
+                rowTracks.length !== profile.rows
+              ) {
+                return rectangle.columnSpan / rectangle.rowSpan;
+              }
+
+              const width =
+                columnTracks
+                  .slice(
+                    rectangle.column - 1,
+                    rectangle.column - 1 + rectangle.columnSpan,
+                  )
+                  .reduce((total, track) => total + track, 0) +
+                columnGap * (rectangle.columnSpan - 1);
+              const height =
+                rowTracks
+                  .slice(rectangle.row - 1, rectangle.row - 1 + rectangle.rowSpan)
+                  .reduce((total, track) => total + track, 0) +
+                rowGap * (rectangle.rowSpan - 1);
+
+              return height > 0 ? width / height : 1;
+            };
+            const availablePhotoRatios = lightboxItems.map(
+              (item) => Number(item.dataset.lightboxRatio) || 1,
+            );
+            const ultrawidePhotoRatios = availablePhotoRatios.filter((ratio) => ratio >= 2.05);
+            const featureUltrawide =
+              ultrawidePhotoRatios.length > 0 && compositionIndex % 3 === 0;
+            const topologyScore = (candidateRectangles: MosaicRectangle[]) => {
+              const framingScore = candidateRectangles.reduce((total, rectangle) => {
+                const ratio = rectangleRatio(rectangle);
+                const nearestPhotoDistance = availablePhotoRatios.reduce(
+                  (nearest, photoRatio) =>
+                    Math.min(nearest, Math.abs(Math.log(photoRatio / ratio))),
+                  Number.POSITIVE_INFINITY,
+                );
+
+                return total + nearestPhotoDistance ** 2;
+              }, 0);
+
+              if (!featureUltrawide) {
+                return framingScore;
+              }
+
+              const ultrawideImpactScore = candidateRectangles.reduce(
+                (bestRectangleScore, rectangle) => {
+                  const ratio = rectangleRatio(rectangle);
+                  const nearestUltrawideDistance = ultrawidePhotoRatios.reduce(
+                    (nearest, photoRatio) =>
+                      Math.min(nearest, Math.abs(Math.log(photoRatio / ratio))),
+                    Number.POSITIVE_INFINITY,
+                  );
+                  const widthCoverage = rectangle.columnSpan / profile.columns;
+
+                  return Math.min(
+                    bestRectangleScore,
+                    nearestUltrawideDistance ** 2 * 2 - widthCoverage * 0.24,
+                  );
+                },
+                Number.POSITIVE_INFINITY,
+              );
+
+              return framingScore + ultrawideImpactScore;
+            };
+            const topologyCandidates = Array.from({ length: 12 }, (_, seedAttempt) =>
+              createMosaicTopology(profile, compositionIndex, seedAttempt),
+            );
+            const rectangles = topologyCandidates.toSorted(
+              (left, right) => topologyScore(left) - topologyScore(right),
+            )[0];
+
+            if (!rectangles) {
+              return enteringTiles;
+            }
+
+            const availableRectangles = rectangles.map((rectangle) => ({
+              rectangle,
+              ratio: rectangleRatio(rectangle),
+            }));
+            const assignedRectangles = new Map<number, MosaicRectangle>();
+            const ratioAwareTiles = mosaicTiles
+              .slice(0, rectangles.length)
+              .map((_, tileIndex) => {
+                const itemIndex =
+                  mosaicCurrentIndexes.get(tileIndex) ??
+                  mosaicPreparedIndexes.get(tileIndex);
+                const ratio =
+                  itemIndex === undefined
+                    ? undefined
+                    : Number(lightboxItems[itemIndex]?.dataset.lightboxRatio) || 1;
+
+                return { ratio, tileIndex };
+              })
+              .filter(
+                (tile): tile is { ratio: number; tileIndex: number } =>
+                  tile.ratio !== undefined,
+              );
+
+            while (ratioAwareTiles.length > 0 && availableRectangles.length > 0) {
+              let bestTileIndex = 0;
+              let bestRectangleIndex = 0;
+              let bestDistance = Number.POSITIVE_INFINITY;
+
+              ratioAwareTiles.forEach((tile, tileIndex) => {
+                availableRectangles.forEach((candidate, rectangleIndex) => {
+                  const distance = Math.abs(Math.log(tile.ratio / candidate.ratio));
+
+                  if (distance < bestDistance) {
+                    bestDistance = distance;
+                    bestTileIndex = tileIndex;
+                    bestRectangleIndex = rectangleIndex;
+                  }
+                });
+              });
+
+              const [tile] = ratioAwareTiles.splice(bestTileIndex, 1);
+              const [candidate] = availableRectangles.splice(bestRectangleIndex, 1);
+
+              if (tile && candidate) {
+                assignedRectangles.set(tile.tileIndex, candidate.rectangle);
+              }
+            }
+
+            mosaicTiles.slice(0, rectangles.length).forEach((_, tileIndex) => {
+              if (!assignedRectangles.has(tileIndex)) {
+                const candidate = availableRectangles.shift();
+
+                if (candidate) {
+                  assignedRectangles.set(tileIndex, candidate.rectangle);
+                }
+              }
+            });
+
+            mosaicWall.dataset.mosaicProfile = profile.key;
+            mosaicWall.dataset.mosaicComposition = String(
+              compositionIndex % mosaicTopologySeeds.length,
+            );
+
+            mosaicTiles.forEach((tile, tileIndex) => {
+              const rectangle = assignedRectangles.get(tileIndex);
+
+              if (!rectangle) {
+                tile.hidden = true;
+                return;
+              }
+
+              if (markEntering && tile.hidden) {
+                tile.classList.add("is-entering");
+                enteringTiles.push(tile);
+              }
+
+              tile.hidden = false;
+              tile.style.gridColumn = `${rectangle.column} / span ${rectangle.columnSpan}`;
+              tile.style.gridRow = `${rectangle.row} / span ${rectangle.rowSpan}`;
+            });
+
+            return enteringTiles;
+          };
+
+          const animateMosaicComposition = async (
+            compositionIndex: number,
+            sessionId: number,
+          ) => {
+            if (!mosaicActive || sessionId !== mosaicSessionId) {
+              return;
+            }
+
+            const nextTileCount =
+              mosaicTopologyTileCounts[compositionIndex % mosaicTopologyTileCounts.length];
+            const exitingTiles = getMosaicTiles().filter(
+              (tile) => Number(tile.dataset.mosaicTileIndex) >= nextTileCount,
+            );
+
+            await Promise.all(
+              exitingTiles.map((tile) =>
+                tile
+                  .animate(
+                    [
+                      { opacity: 1, transform: "scale(1)" },
+                      { opacity: 0, transform: "scale(0.985)" },
+                    ],
+                    { duration: 180, easing: "ease-in", fill: "forwards" },
+                  )
+                  .finished.catch(() => undefined),
+              ),
+            );
+
+            if (!mosaicActive || sessionId !== mosaicSessionId) {
+              return;
+            }
+
+            exitingTiles.forEach((tile) => tile.getAnimations().forEach((animation) => animation.cancel()));
+            const movingTiles = getMosaicTiles().filter((tile) => !exitingTiles.includes(tile));
+            const beforeRects = new Map(
+              movingTiles.map((tile) => [tile, tile.getBoundingClientRect()]),
+            );
+
+            mosaicWall.classList.add("is-recomposing");
+            applyMosaicShape(compositionIndex);
+            const enteringTiles = applyMosaicTopology(compositionIndex, true);
+            void mosaicWall.offsetWidth;
+            const afterRects = new Map(
+              movingTiles.map((tile) => [tile, tile.getBoundingClientRect()]),
+            );
+            mosaicWall.classList.remove("is-recomposing");
+
+            movingTiles.forEach((tile) => {
+              const before = beforeRects.get(tile);
+              const after = afterRects.get(tile);
+
+              if (!before || !after || after.width === 0 || after.height === 0) {
+                return;
+              }
+
+              const translateX = before.left - after.left;
+              const translateY = before.top - after.top;
+              const scaleX = before.width / after.width;
+              const scaleY = before.height / after.height;
+
+              tile.getAnimations().forEach((animation) => animation.cancel());
+              tile.animate(
+                [
+                  {
+                    opacity: 0.94,
+                    transform: `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`,
+                    transformOrigin: "top left",
+                  },
+                  { opacity: 1, transform: "none", transformOrigin: "top left" },
+                ],
+                { duration: 1200, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+              );
+            });
+
+            await syncMosaicTiles(sessionId);
+            enteringTiles.forEach((tile) => tile.classList.remove("is-entering"));
+          };
+
+          const scheduleMosaicShape = (sessionId: number) => {
+            if (mosaicMotionReduced || !mosaicActive || sessionId !== mosaicSessionId) {
+              return;
+            }
+
+            mosaicShapeTimer = window.setTimeout(async () => {
+              if (!mosaicActive || sessionId !== mosaicSessionId) {
+                return;
+              }
+
+              mosaicShapeCursor = (mosaicShapeCursor + 1) % mosaicTopologySeeds.length;
+              await animateMosaicComposition(mosaicShapeCursor, sessionId);
+              scheduleMosaicShape(sessionId);
+            }, mosaicShapeInterval);
+          };
+
+          const syncMosaicTiles = async (sessionId: number) => {
+            if (!mosaicActive || sessionId !== mosaicSessionId) {
+              return;
+            }
+
+            const activeTiles = getMosaicTiles();
+            const activeTileIndexes = new Set(
+              activeTiles.map((tile) => Number(tile.dataset.mosaicTileIndex)),
+            );
+
+            mosaicCurrentIndexes.forEach((itemIndex, tileIndex) => {
+              if (activeTileIndexes.has(tileIndex)) {
+                mosaicVisibleIndexes.add(itemIndex);
+              } else {
+                mosaicVisibleIndexes.delete(itemIndex);
+              }
+            });
+
+            await Promise.all(
+              activeTiles.map(async (tile) => {
+                const tileIndex = Number(tile.dataset.mosaicTileIndex);
+
+                if (mosaicCurrentIndexes.has(tileIndex)) {
+                  return;
+                }
+
+                const itemIndex = await prepareInitialMosaicTile(
+                  tileIndex,
+                  sessionId,
+                  "high",
+                );
+
+                if (itemIndex !== undefined) {
+                  await showMosaicImage(tile, itemIndex, sessionId);
+                }
+              }),
+            );
+
+            if (!mosaicMotionReduced && mosaicActive && sessionId === mosaicSessionId) {
+              activeTiles.forEach((tile) => {
+                const tileIndex = Number(tile.dataset.mosaicTileIndex);
+
+                if (!mosaicPreparedIndexes.has(tileIndex)) {
+                  void prepareMosaicTile(tileIndex, sessionId);
+                }
+              });
+            }
+          };
+
+          window.addEventListener("resize", () => {
+            if (!mosaicActive || !mosaicReady) {
+              return;
+            }
+
+            if (mosaicResizeTimer !== undefined) {
+              window.clearTimeout(mosaicResizeTimer);
+            }
+
+            const sessionId = mosaicSessionId;
+            mosaicResizeTimer = window.setTimeout(() => {
+              mosaicResizeTimer = undefined;
+              mosaicWall.classList.add("is-recomposing");
+              applyMosaicShape(mosaicShapeCursor);
+              applyMosaicTopology(mosaicShapeCursor);
+              void mosaicWall.offsetWidth;
+              mosaicWall.classList.remove("is-recomposing");
+              void syncMosaicTiles(sessionId);
+            }, 180);
+          });
+
+          const stopMosaic = () => {
+            mosaicActive = false;
+            mosaicReady = false;
+            mosaicSessionId += 1;
+
+            if (mosaicSwapTimer !== undefined) {
+              window.clearTimeout(mosaicSwapTimer);
+              mosaicSwapTimer = undefined;
+            }
+
+            if (mosaicShapeTimer !== undefined) {
+              window.clearTimeout(mosaicShapeTimer);
+              mosaicShapeTimer = undefined;
+            }
+
+            if (mosaicResizeTimer !== undefined) {
+              window.clearTimeout(mosaicResizeTimer);
+              mosaicResizeTimer = undefined;
+            }
+
+            lightboxFrame.classList.remove("is-mosaic");
+            mosaicWall.setAttribute("aria-hidden", "true");
+            mosaicWall.style.removeProperty("--mosaic-columns");
+            mosaicWall.style.removeProperty("--mosaic-rows");
+            mosaicWall.style.removeProperty("--mosaic-mobile-columns");
+            mosaicWall.style.removeProperty("--mosaic-mobile-rows");
+            mosaicWall.style.removeProperty("--mosaic-portrait-columns");
+            mosaicWall.style.removeProperty("--mosaic-portrait-rows");
+            mosaicWall.style.removeProperty("--mosaic-wide-columns");
+            mosaicWall.style.removeProperty("--mosaic-wide-rows");
+            mosaicWall.classList.remove("is-recomposing");
+            delete mosaicWall.dataset.mosaicProfile;
+            delete mosaicWall.dataset.mosaicComposition;
+            mosaicButton.setAttribute("aria-label", "Enter fullscreen mosaic");
+            mosaicRecentIndexes.length = 0;
+            mosaicVisibleIndexes.clear();
+            mosaicCurrentIndexes.clear();
+            mosaicPreparedIndexes.clear();
+            mosaicLayerIndexes.clear();
+            mosaicImageCache.clear();
+            mosaicTiles.forEach((tile) => {
+              tile.getAnimations().forEach((animation) => animation.cancel());
+              tile.classList.remove("is-entering");
+              tile.hidden = false;
+              tile.style.removeProperty("grid-column");
+              tile.style.removeProperty("grid-row");
+              tile.querySelectorAll<HTMLImageElement>("[data-mosaic-layer]").forEach((layer) => {
+                layer.classList.remove("is-active");
+                layer.removeAttribute("srcset");
+                layer.src = mosaicPlaceholder;
+              });
+            });
+          };
+
+          const startMosaic = () => {
+            if (mosaicActive) {
+              return;
+            }
+
+            stopSlideshow();
+            mosaicActive = true;
+            mosaicReady = false;
+            mosaicSessionId += 1;
+            mosaicTileCursor = 0;
+            mosaicShapeCursor = 0;
+            const sessionId = mosaicSessionId;
+
+            lightboxFrame.classList.add("is-mosaic");
+            mosaicWall.setAttribute("aria-hidden", "false");
+            applyMosaicShape(mosaicShapeCursor);
+            applyMosaicTopology(mosaicShapeCursor);
+            const activeTiles = getMosaicTiles();
+            mosaicButton.setAttribute("aria-label", "Exit fullscreen mosaic");
+
+            void Promise.all(
+              activeTiles.map(async (tile, orderIndex) => {
+                const tileIndex = Number(tile.dataset.mosaicTileIndex);
+                const itemIndex = await prepareInitialMosaicTile(
+                  tileIndex,
+                  sessionId,
+                  orderIndex < 3 ? "high" : "low",
+                );
+
+                if (itemIndex !== undefined) {
+                  await showMosaicImage(tile, itemIndex, sessionId, true);
+                }
+              }),
+            ).then(async () => {
+              mosaicReady = true;
+              await syncMosaicTiles(sessionId);
+
+              if (!mosaicActive || sessionId !== mosaicSessionId) {
+                return;
+              }
+
+              scheduleMosaicSwap(sessionId);
+              scheduleMosaicShape(sessionId);
+            });
+          };
+
+          const setImage = (index: number) => {
+            activeIndex = (index + lightboxItems.length) % lightboxItems.length;
+            const lightboxItem = lightboxItems[activeIndex];
+            const nextLoadId = imageLoadId + 1;
+            imageLoadId = nextLoadId;
+
+            if (slideshowTimer !== undefined) {
+              window.clearTimeout(slideshowTimer);
+              slideshowTimer = undefined;
+            }
+
+            const previewSrc =
+              lightboxItem.dataset.lightboxPreview ?? lightboxItem.dataset.lightboxSrc ?? "";
+            const previewSrcset =
+              lightboxItem.dataset.lightboxThumbset ?? lightboxItem.dataset.lightboxSrcset ?? "";
+            const canHoldCurrentImage =
+              dialog.hasAttribute("open") && lightboxImage.dataset.ready === "true";
+            let fullImageApplied = false;
+
+            lightboxImage.fetchPriority = "high";
+            lightboxImage.setAttribute("aria-busy", "true");
+
+            if (!canHoldCurrentImage) {
+              lightboxImage.dataset.ready = "false";
+              lightboxImage.classList.add("is-loading");
+              lightboxImage.classList.add("is-failed");
+            }
+
+            let previewReady = canHoldCurrentImage ? undefined : preloadPreview(lightboxItem);
+
+            if (previewReady) {
+              void previewReady.then((loaded) => {
+                if (
+                  !loaded ||
+                  fullImageApplied ||
+                  imageLoadId !== nextLoadId ||
+                  !dialog.hasAttribute("open")
+                ) {
+                  return;
+                }
+
+                lightboxImage.setAttribute("src", previewSrc);
+                lightboxImage.setAttribute("srcset", previewSrcset);
+                lightboxImage.setAttribute("alt", lightboxItem.dataset.lightboxAlt ?? "");
+                lightboxImage.dataset.ready = "true";
+                lightboxImage.classList.remove("is-failed");
+              });
+            }
+
+            const swapFullImage = () => {
+              if (imageLoadId !== nextLoadId || !dialog.hasAttribute("open")) {
+                return;
+              }
+
+              fullImageApplied = true;
+              lightboxImage.setAttribute("src", lightboxItem.dataset.lightboxSrc ?? "");
+              lightboxImage.setAttribute("srcset", lightboxItem.dataset.lightboxSrcset ?? "");
+              lightboxImage.setAttribute("alt", lightboxItem.dataset.lightboxAlt ?? "");
+              lightboxImage.setAttribute("aria-busy", "false");
+              lightboxImage.dataset.ready = "true";
+              lightboxImage.classList.remove("is-loading");
+              lightboxImage.classList.remove("is-failed");
+              preloadAdjacentImages();
+              queueSlideshowAdvance();
+            };
+
+            void loadSlideshowImage(lightboxItem).then(async (loaded) => {
+              if (loaded) {
+                swapFullImage();
+                return;
+              }
+
+              previewReady ??= preloadPreview(lightboxItem);
+              const previewLoaded = await previewReady;
+
+              if (imageLoadId === nextLoadId && dialog.hasAttribute("open") && previewLoaded) {
+                lightboxImage.setAttribute("src", previewSrc);
+                lightboxImage.setAttribute("srcset", previewSrcset);
+                lightboxImage.setAttribute("alt", lightboxItem.dataset.lightboxAlt ?? "");
+                lightboxImage.setAttribute("aria-busy", "false");
+                lightboxImage.dataset.ready = "true";
+                lightboxImage.classList.remove("is-loading");
+                lightboxImage.classList.remove("is-failed");
+                preloadAdjacentImages();
+                queueSlideshowAdvance();
+                return;
+              }
+
+              if (imageLoadId === nextLoadId && dialog.hasAttribute("open")) {
+                lightboxImage.setAttribute("aria-busy", "false");
+
+                if (!canHoldCurrentImage) {
+                  lightboxImage.removeAttribute("src");
+                  lightboxImage.removeAttribute("srcset");
+                  lightboxImage.setAttribute("alt", "");
+                  lightboxImage.dataset.ready = "false";
+                  lightboxImage.classList.add("is-failed");
+                }
+
+                lightboxImage.classList.remove("is-loading");
+                queueSlideshowAdvance();
+              }
+            });
+
+            const hasMultipleImages = lightboxItems.length > 1;
+            previousButton.toggleAttribute("disabled", !hasMultipleImages);
+            nextButton.toggleAttribute("disabled", !hasMultipleImages);
+            playButton.toggleAttribute("disabled", !hasMultipleImages);
+          };
+
+          const hoverPreloadTimers = new WeakMap<HTMLElement, number>();
+
+          triggers.forEach((trigger, index) => {
+            trigger.addEventListener("click", () => {
+              const hoverTimer = hoverPreloadTimers.get(trigger);
+
+              if (hoverTimer !== undefined) {
+                window.clearTimeout(hoverTimer);
+                hoverPreloadTimers.delete(trigger);
+              }
+
+              slideshowOrder = undefined;
+              setImage(index);
+              openDialog();
+            });
+            trigger.addEventListener("pointerenter", () => {
+              if (shouldLimitLightboxPreloading()) {
+                return;
+              }
+
+              const hoverTimer = window.setTimeout(() => {
+                hoverPreloadTimers.delete(trigger);
+                void preloadOriginal(trigger);
+              }, 100);
+
+              hoverPreloadTimers.set(trigger, hoverTimer);
+            });
+            trigger.addEventListener("pointerleave", () => {
+              const hoverTimer = hoverPreloadTimers.get(trigger);
+
+              if (hoverTimer !== undefined) {
+                window.clearTimeout(hoverTimer);
+                hoverPreloadTimers.delete(trigger);
+              }
+            });
+            trigger.addEventListener("focus", () => preloadOriginal(trigger));
+          });
+
+          const openFullscreenSlideshow = () => {
+            if (!supportsFullscreen) {
+              return;
+            }
+
+            slideshowOrder = undefined;
+            setImage(0);
+            openDialog();
+            startSlideshow();
+            void enterFullscreenSlideshow();
+          };
+
+          const openFullscreenMosaic = () => {
+            if (!supportsFullscreen) {
+              return;
+            }
+
+            slideshowOrder = undefined;
+            setImage(0);
+            openDialog();
+            void enterFullscreenMosaic();
+          };
+
+          previousButton.addEventListener("click", () => setImage(getAdjacentIndex(-1)));
+          nextButton.addEventListener("click", () => setImage(getAdjacentIndex(1)));
+          playButton.addEventListener("click", () => {
+            if (slideshowPlaying) {
+              stopSlideshow();
+            } else {
+              startSlideshow();
+            }
+          });
+          fullscreenButton.addEventListener("click", () => {
+            void toggleFullscreenSlideshow();
+          });
+          mosaicButton.addEventListener("click", () => {
+            void toggleFullscreenMosaic();
+          });
+          slideshowOpenButton?.addEventListener("click", () => {
+            slideshowOrder = undefined;
+            setImage(0);
+            openDialog();
+            startSlideshow();
+          });
+          slideshowShuffleButton?.addEventListener("click", () => {
+            slideshowOrder = createShuffledOrder();
+            setImage(slideshowOrder[0]);
+            openDialog();
+            startSlideshow();
+          });
+          mosaicFullscreenButton?.addEventListener("click", () => {
+            openFullscreenMosaic();
+          });
+
+          document.addEventListener("fullscreenchange", () => {
+            const fullscreen = isFullscreen();
+            const wasMosaic = mosaicActive;
+
+            lightboxFrame.classList.toggle("is-fullscreen", fullscreen);
+
+            if (!fullscreen && wasMosaic) {
+              stopMosaic();
+              closeDialog();
+              return;
+            }
+
+            fullscreenButton.setAttribute(
+              "aria-label",
+              fullscreen ? "Exit fullscreen slideshow" : "Enter fullscreen slideshow",
+            );
+
+            if (fullscreen) {
+              lightboxFrame.focus();
+            } else if (dialog.hasAttribute("open")) {
+              (wasMosaic ? mosaicButton : fullscreenButton).focus();
+            }
+          });
+
+          dialog.addEventListener("click", (event) => {
+            if (isFullscreen() && event.target === lightboxFrame) {
+              return;
+            }
+
+            if (event.target === dialog || event.target === lightboxFrame) {
+              closeDialog();
+            }
+          });
+
+          dialog.addEventListener("cancel", (event) => {
+            if (isFullscreen()) {
+              event.preventDefault();
+
+              if (mosaicActive) {
+                closeDialog();
+              }
+
+              return;
+            }
+
+            closeDialog();
+          });
+
+          document.addEventListener("keydown", (event) => {
+            const shortcutKey = event.key.toLowerCase();
+            const shortcutModified = event.metaKey || event.ctrlKey || event.altKey;
+            const shortcutTarget = event.target;
+            const typing =
+              shortcutTarget instanceof HTMLElement &&
+              shortcutTarget.matches("input, textarea, select, [contenteditable='true']");
+
+            if (!dialog.hasAttribute("open")) {
+              if (typing || shortcutModified) {
+                return;
+              }
+
+              if (shortcutKey === "f") {
+                event.preventDefault();
+                openFullscreenSlideshow();
+              }
+
+              if (shortcutKey === "m") {
+                event.preventDefault();
+                openFullscreenMosaic();
+              }
+
+              return;
+            }
+
+            if (event.key === "ArrowLeft") {
+              if (!mosaicActive) {
+                setImage(getAdjacentIndex(-1));
+              }
+            }
+
+            if (event.key === "ArrowRight") {
+              if (!mosaicActive) {
+                setImage(getAdjacentIndex(1));
+              }
+            }
+
+            if (shortcutKey === "m" && !shortcutModified) {
+              event.preventDefault();
+              void toggleFullscreenMosaic();
+            }
+
+            if (shortcutKey === "f" && !shortcutModified) {
+              event.preventDefault();
+
+              if (mosaicActive) {
+                closeDialog();
+              } else {
+                void toggleFullscreenSlideshow();
+              }
+            }
+
+            if (event.key === "Escape") {
+              if (isFullscreen()) {
+                event.preventDefault();
+
+                if (mosaicActive) {
+                  closeDialog();
+                } else {
+                  void document.exitFullscreen();
+                }
+
+                return;
+              }
+
+              event.preventDefault();
+              closeDialog();
+            }
+          });
+
+          let touchStartX = 0;
+          let touchStartY = 0;
+
+          dialog.addEventListener(
+            "touchstart",
+            (event: TouchEvent) => {
+              const touch = event.changedTouches[0];
+
+              touchStartX = touch.clientX;
+              touchStartY = touch.clientY;
+            },
+            { passive: true },
+          );
+
+          dialog.addEventListener(
+            "touchend",
+            (event: TouchEvent) => {
+              const touch = event.changedTouches[0];
+              const deltaX = touch.clientX - touchStartX;
+              const deltaY = touch.clientY - touchStartY;
+
+              if (
+                mosaicActive ||
+                Math.abs(deltaX) < 48 ||
+                Math.abs(deltaX) < Math.abs(deltaY) * 1.4
+              ) {
+                return;
+              }
+
+              setImage(getAdjacentIndex(deltaX < 0 ? 1 : -1));
+            },
+            { passive: true },
+          );
+
+          updatePlayButton();
+        }
+      </script>
+    )
+  }
+</BaseLayout>

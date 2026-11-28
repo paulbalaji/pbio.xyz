@@ -1,0 +1,2836 @@
+{
+  "13-reasons-why": {
+    "tvmaze": 7194,
+    "url": "https://www.tvmaze.com/shows/7194/13-reasons-why",
+    "premieredOn": "2017-03-31",
+    "endedOn": "2020-06-05",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2017-03-31",
+        "episodes": 13
+      },
+      {
+        "number": 2,
+        "premieredOn": "2018-05-18",
+        "episodes": 13
+      },
+      {
+        "number": 3,
+        "premieredOn": "2019-08-23",
+        "episodes": 13
+      },
+      {
+        "number": 4,
+        "premieredOn": "2020-06-05",
+        "episodes": 10
+      }
+    ]
+  },
+  "after-life": {
+    "tvmaze": 36673,
+    "url": "https://www.tvmaze.com/shows/36673/after-life",
+    "premieredOn": "2019-03-08",
+    "endedOn": "2022-01-14",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-03-08",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-04-24",
+        "episodes": 6
+      },
+      {
+        "number": 3,
+        "premieredOn": "2022-01-14",
+        "episodes": 6
+      }
+    ]
+  },
+  "agents-of-shield": {
+    "tvmaze": 31,
+    "url": "https://www.tvmaze.com/shows/31/marvels-agents-of-shield",
+    "premieredOn": "2013-09-24",
+    "endedOn": "2020-08-12",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2013-09-24",
+        "episodes": 22
+      },
+      {
+        "number": 2,
+        "premieredOn": "2014-09-23",
+        "episodes": 22
+      },
+      {
+        "number": 3,
+        "premieredOn": "2015-09-29",
+        "episodes": 22
+      },
+      {
+        "number": 4,
+        "premieredOn": "2016-09-20",
+        "episodes": 22
+      },
+      {
+        "number": 5,
+        "premieredOn": "2017-12-01",
+        "episodes": 22
+      },
+      {
+        "number": 6,
+        "premieredOn": "2019-05-10",
+        "episodes": 13
+      },
+      {
+        "number": 7,
+        "premieredOn": "2020-05-27",
+        "episodes": 13
+      }
+    ]
+  },
+  "ahsoka": {
+    "tvmaze": 52343,
+    "url": "https://www.tvmaze.com/shows/52343/ahsoka",
+    "premieredOn": "2023-08-22",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2023-08-22",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2027-01-20",
+        "episodes": 8
+      }
+    ]
+  },
+  "altered-carbon": {
+    "tvmaze": 12036,
+    "url": "https://www.tvmaze.com/shows/12036/altered-carbon",
+    "premieredOn": "2018-02-02",
+    "endedOn": "2020-03-19",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2018-02-02",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-02-27",
+        "episodes": 8
+      }
+    ]
+  },
+  "american-vandal": {
+    "tvmaze": 30955,
+    "url": "https://www.tvmaze.com/shows/30955/american-vandal",
+    "premieredOn": "2017-09-15",
+    "endedOn": "2018-09-14",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2017-09-15",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2018-09-14",
+        "episodes": 8
+      }
+    ]
+  },
+  "andor": {
+    "tvmaze": 52341,
+    "url": "https://www.tvmaze.com/shows/52341/andor",
+    "premieredOn": "2022-09-21",
+    "endedOn": "2025-05-13",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2022-09-21",
+        "episodes": 12
+      },
+      {
+        "number": 2,
+        "premieredOn": "2025-04-22",
+        "episodes": 12
+      }
+    ]
+  },
+  "bad-batch": {
+    "tvmaze": 49190,
+    "url": "https://www.tvmaze.com/shows/49190/star-wars-the-bad-batch",
+    "premieredOn": "2021-05-04",
+    "endedOn": "2024-05-01",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-05-04",
+        "episodes": 16
+      },
+      {
+        "number": 2,
+        "premieredOn": "2023-01-04",
+        "episodes": 16
+      },
+      {
+        "number": 3,
+        "premieredOn": "2024-02-21",
+        "episodes": 15
+      }
+    ]
+  },
+  "beef": {
+    "tvmaze": 54285,
+    "url": "https://www.tvmaze.com/shows/54285/beef",
+    "premieredOn": "2023-04-06",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2023-04-06",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2026-04-16",
+        "episodes": 8
+      }
+    ]
+  },
+  "better-call-saul": {
+    "tvmaze": 618,
+    "url": "https://www.tvmaze.com/shows/618/better-call-saul",
+    "premieredOn": "2015-02-08",
+    "endedOn": "2022-08-15",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2015-02-08",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2016-02-15",
+        "episodes": 10
+      },
+      {
+        "number": 3,
+        "premieredOn": "2017-04-10",
+        "episodes": 10
+      },
+      {
+        "number": 4,
+        "premieredOn": "2018-08-06",
+        "episodes": 10
+      },
+      {
+        "number": 5,
+        "premieredOn": "2020-02-23",
+        "episodes": 10
+      },
+      {
+        "number": 6,
+        "premieredOn": "2022-04-18",
+        "episodes": 13
+      }
+    ]
+  },
+  "black-mirror": {
+    "tvmaze": 305,
+    "url": "https://www.tvmaze.com/shows/305/black-mirror",
+    "premieredOn": "2011-12-04",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2011-12-04",
+        "episodes": 3
+      },
+      {
+        "number": 2,
+        "premieredOn": "2013-02-11",
+        "episodes": 3
+      },
+      {
+        "number": 3,
+        "premieredOn": "2016-10-21",
+        "episodes": 6
+      },
+      {
+        "number": 4,
+        "premieredOn": "2017-12-29",
+        "episodes": 6
+      },
+      {
+        "number": 5,
+        "premieredOn": "2019-06-05",
+        "episodes": 3
+      },
+      {
+        "number": 6,
+        "premieredOn": "2023-06-15",
+        "episodes": 5
+      },
+      {
+        "number": 7,
+        "premieredOn": "2025-04-10",
+        "episodes": 6
+      },
+      {
+        "number": 8
+      }
+    ]
+  },
+  "bodyguard": {
+    "tvmaze": 32490,
+    "url": "https://www.tvmaze.com/shows/32490/bodyguard",
+    "premieredOn": "2018-08-26",
+    "endedOn": "2018-09-23",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2018-08-26",
+        "episodes": 6
+      }
+    ]
+  },
+  "breaking-bad": {
+    "tvmaze": 169,
+    "overrides": {
+      "endedOn": "2013-09-29",
+      "status": "Ended"
+    },
+    "url": "https://www.tvmaze.com/shows/169/breaking-bad",
+    "premieredOn": "2008-01-20",
+    "endedOn": "2019-10-11",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2008-01-20",
+        "episodes": 7
+      },
+      {
+        "number": 2,
+        "premieredOn": "2009-03-08",
+        "episodes": 13
+      },
+      {
+        "number": 3,
+        "premieredOn": "2010-03-21",
+        "episodes": 13
+      },
+      {
+        "number": 4,
+        "premieredOn": "2011-07-17",
+        "episodes": 13
+      },
+      {
+        "number": 5,
+        "premieredOn": "2012-07-15",
+        "episodes": 16
+      }
+    ]
+  },
+  "broadchurch": {
+    "tvmaze": 306,
+    "url": "https://www.tvmaze.com/shows/306/broadchurch",
+    "premieredOn": "2013-03-04",
+    "endedOn": "2017-04-17",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2013-03-04",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2015-01-05",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2017-02-27",
+        "episodes": 8
+      }
+    ]
+  },
+  "brooklyn-nine-nine": {
+    "tvmaze": 49,
+    "url": "https://www.tvmaze.com/shows/49/brooklyn-nine-nine",
+    "premieredOn": "2013-09-17",
+    "endedOn": "2021-09-16",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2013-09-17",
+        "episodes": 22
+      },
+      {
+        "number": 2,
+        "premieredOn": "2014-09-28",
+        "episodes": 23
+      },
+      {
+        "number": 3,
+        "premieredOn": "2015-09-27",
+        "episodes": 23
+      },
+      {
+        "number": 4,
+        "premieredOn": "2016-09-20",
+        "episodes": 22
+      },
+      {
+        "number": 5,
+        "premieredOn": "2017-09-26",
+        "episodes": 22
+      },
+      {
+        "number": 6,
+        "premieredOn": "2019-01-10",
+        "episodes": 18
+      },
+      {
+        "number": 7,
+        "premieredOn": "2020-02-06",
+        "episodes": 13
+      },
+      {
+        "number": 8,
+        "premieredOn": "2021-08-12",
+        "episodes": 10
+      }
+    ]
+  },
+  "chernobyl": {
+    "tvmaze": 30770,
+    "url": "https://www.tvmaze.com/shows/30770/chernobyl",
+    "premieredOn": "2019-05-06",
+    "endedOn": "2019-06-03",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-05-06",
+        "episodes": 5
+      }
+    ]
+  },
+  "community": {
+    "tvmaze": 318,
+    "url": "https://www.tvmaze.com/shows/318/community",
+    "premieredOn": "2009-09-17",
+    "endedOn": "2015-06-02",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2009-09-17",
+        "episodes": 25
+      },
+      {
+        "number": 2,
+        "premieredOn": "2010-09-23",
+        "episodes": 24
+      },
+      {
+        "number": 3,
+        "premieredOn": "2011-09-22",
+        "episodes": 22
+      },
+      {
+        "number": 4,
+        "premieredOn": "2013-02-07",
+        "episodes": 13
+      },
+      {
+        "number": 5,
+        "premieredOn": "2014-01-02",
+        "episodes": 13
+      },
+      {
+        "number": 6,
+        "premieredOn": "2015-03-17",
+        "episodes": 13
+      }
+    ]
+  },
+  "dark": {
+    "tvmaze": 17861,
+    "url": "https://www.tvmaze.com/shows/17861/dark",
+    "premieredOn": "2017-12-01",
+    "endedOn": "2020-06-27",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2017-12-01",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2019-06-21",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2020-06-27",
+        "episodes": 8
+      }
+    ]
+  },
+  "disney-gallery-the-mandalorian": {
+    "tvmaze": 47250,
+    "url": "https://www.tvmaze.com/shows/47250/disney-gallery-the-mandalorian",
+    "premieredOn": "2020-05-04",
+    "endedOn": "2023-06-28",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2020-05-04",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-12-25",
+        "episodes": 2
+      },
+      {
+        "number": 3,
+        "premieredOn": "2023-06-28",
+        "episodes": 1
+      }
+    ]
+  },
+  "doctor-who-2005-2017": {
+    "tvmaze": null,
+    "source": {
+      "name": "Doctor Who",
+      "url": "https://www.doctorwho.tv/"
+    },
+    "premieredOn": "2005-03-26",
+    "endedOn": "2017-12-25",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2005-03-26",
+        "episodes": 13
+      },
+      {
+        "number": 2,
+        "premieredOn": "2006-04-15",
+        "episodes": 13
+      },
+      {
+        "number": 3,
+        "premieredOn": "2007-03-31",
+        "episodes": 13
+      },
+      {
+        "number": 4,
+        "premieredOn": "2008-04-05",
+        "episodes": 13
+      },
+      {
+        "number": 5,
+        "premieredOn": "2008-12-25",
+        "episodes": 5
+      },
+      {
+        "number": 6,
+        "premieredOn": "2010-04-03",
+        "episodes": 13
+      },
+      {
+        "number": 7,
+        "premieredOn": "2011-04-23",
+        "episodes": 13
+      },
+      {
+        "number": 8,
+        "premieredOn": "2012-09-01",
+        "episodes": 13
+      },
+      {
+        "number": 9,
+        "premieredOn": "2014-08-23",
+        "episodes": 12
+      },
+      {
+        "number": 10,
+        "premieredOn": "2015-09-19",
+        "episodes": 12
+      },
+      {
+        "number": 11,
+        "premieredOn": "2017-04-15",
+        "episodes": 12
+      }
+    ]
+  },
+  "doctor-who-2018-2021": {
+    "tvmaze": null,
+    "source": {
+      "name": "Doctor Who",
+      "url": "https://www.doctorwho.tv/"
+    },
+    "premieredOn": "2018-10-07",
+    "endedOn": "2021-12-05",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2018-10-07",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-01-01",
+        "episodes": 10
+      },
+      {
+        "number": 3,
+        "premieredOn": "2021-10-31",
+        "episodes": 6
+      }
+    ]
+  },
+  "doctor-who-2023-2025": {
+    "tvmaze": null,
+    "source": {
+      "name": "Doctor Who",
+      "url": "https://www.doctorwho.tv/"
+    },
+    "premieredOn": "2023-11-25",
+    "endedOn": "2025-05-31",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2023-11-25",
+        "episodes": 3
+      },
+      {
+        "number": 2,
+        "premieredOn": "2024-05-10",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2025-04-12",
+        "episodes": 8
+      }
+    ]
+  },
+  "drive-to-survive": {
+    "tvmaze": 41074,
+    "url": "https://www.tvmaze.com/shows/41074/formula-1-drive-to-survive",
+    "premieredOn": "2019-03-08",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-03-08",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-02-28",
+        "episodes": 10
+      },
+      {
+        "number": 3,
+        "premieredOn": "2021-03-19",
+        "episodes": 10
+      },
+      {
+        "number": 4,
+        "premieredOn": "2022-03-11",
+        "episodes": 10
+      },
+      {
+        "number": 5,
+        "premieredOn": "2023-02-24",
+        "episodes": 10
+      },
+      {
+        "number": 6,
+        "premieredOn": "2024-02-23",
+        "episodes": 10
+      },
+      {
+        "number": 7,
+        "premieredOn": "2025-03-07",
+        "episodes": 10
+      },
+      {
+        "number": 8,
+        "premieredOn": "2026-02-27",
+        "episodes": 8
+      },
+      {
+        "number": 9
+      }
+    ]
+  },
+  "fallout": {
+    "tvmaze": 49041,
+    "url": "https://www.tvmaze.com/shows/49041/fallout",
+    "premieredOn": "2024-04-10",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2024-04-10",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2025-12-16",
+        "episodes": 8
+      },
+      {
+        "number": 3
+      }
+    ]
+  },
+  "friends": {
+    "tvmaze": 431,
+    "url": "https://www.tvmaze.com/shows/431/friends",
+    "premieredOn": "1994-09-22",
+    "endedOn": "2004-05-06",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "1994-09-22",
+        "episodes": 24
+      },
+      {
+        "number": 2,
+        "premieredOn": "1995-09-21",
+        "episodes": 24
+      },
+      {
+        "number": 3,
+        "premieredOn": "1996-09-16",
+        "episodes": 25
+      },
+      {
+        "number": 4,
+        "premieredOn": "1997-09-25",
+        "episodes": 24
+      },
+      {
+        "number": 5,
+        "premieredOn": "1998-09-24",
+        "episodes": 24
+      },
+      {
+        "number": 6,
+        "premieredOn": "1999-09-23",
+        "episodes": 25
+      },
+      {
+        "number": 7,
+        "premieredOn": "2000-10-12",
+        "episodes": 24
+      },
+      {
+        "number": 8,
+        "premieredOn": "2001-09-27",
+        "episodes": 24
+      },
+      {
+        "number": 9,
+        "premieredOn": "2002-09-26",
+        "episodes": 24
+      },
+      {
+        "number": 10,
+        "premieredOn": "2003-09-25",
+        "episodes": 18
+      }
+    ]
+  },
+  "game-of-thrones": {
+    "tvmaze": 82,
+    "url": "https://www.tvmaze.com/shows/82/game-of-thrones",
+    "premieredOn": "2011-04-17",
+    "endedOn": "2019-05-19",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2011-04-17",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2012-04-01",
+        "episodes": 10
+      },
+      {
+        "number": 3,
+        "premieredOn": "2013-03-31",
+        "episodes": 10
+      },
+      {
+        "number": 4,
+        "premieredOn": "2014-04-06",
+        "episodes": 10
+      },
+      {
+        "number": 5,
+        "premieredOn": "2015-04-12",
+        "episodes": 10
+      },
+      {
+        "number": 6,
+        "premieredOn": "2016-04-24",
+        "episodes": 10
+      },
+      {
+        "number": 7,
+        "premieredOn": "2017-07-16",
+        "episodes": 7
+      },
+      {
+        "number": 8,
+        "premieredOn": "2019-04-14",
+        "episodes": 6
+      }
+    ]
+  },
+  "good-omens": {
+    "tvmaze": 28717,
+    "url": "https://www.tvmaze.com/shows/28717/good-omens",
+    "premieredOn": "2019-05-31",
+    "endedOn": "2026-05-13",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-05-31",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2023-07-28",
+        "episodes": 6
+      },
+      {
+        "number": 3,
+        "premieredOn": "2026-05-13",
+        "episodes": 1
+      }
+    ]
+  },
+  "hawkeye": {
+    "tvmaze": 43102,
+    "url": "https://www.tvmaze.com/shows/43102/hawkeye",
+    "premieredOn": "2021-11-24",
+    "endedOn": "2021-12-22",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-11-24",
+        "episodes": 6
+      }
+    ]
+  },
+  "high-school-musical-the-musical-the-series": {
+    "tvmaze": 39678,
+    "url": "https://www.tvmaze.com/shows/39678/high-school-musical-the-musical-the-series",
+    "premieredOn": "2019-11-12",
+    "endedOn": "2023-08-09",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-11-12",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2021-05-14",
+        "episodes": 12
+      },
+      {
+        "number": 3,
+        "premieredOn": "2022-07-27",
+        "episodes": 8
+      },
+      {
+        "number": 4,
+        "premieredOn": "2023-08-09",
+        "episodes": 8
+      }
+    ]
+  },
+  "house-of-the-dragon": {
+    "tvmaze": 44778,
+    "url": "https://www.tvmaze.com/shows/44778/house-of-the-dragon",
+    "premieredOn": "2022-08-21",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2022-08-21",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2024-06-16",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2026-06-21",
+        "episodes": 8
+      },
+      {
+        "number": 4
+      }
+    ]
+  },
+  "how-i-met-your-mother": {
+    "tvmaze": 171,
+    "url": "https://www.tvmaze.com/shows/171/how-i-met-your-mother",
+    "premieredOn": "2005-09-19",
+    "endedOn": "2014-03-31",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2005-09-19",
+        "episodes": 22
+      },
+      {
+        "number": 2,
+        "premieredOn": "2006-09-18",
+        "episodes": 22
+      },
+      {
+        "number": 3,
+        "premieredOn": "2007-09-24",
+        "episodes": 20
+      },
+      {
+        "number": 4,
+        "premieredOn": "2008-09-22",
+        "episodes": 24
+      },
+      {
+        "number": 5,
+        "premieredOn": "2009-09-21",
+        "episodes": 24
+      },
+      {
+        "number": 6,
+        "premieredOn": "2010-09-20",
+        "episodes": 24
+      },
+      {
+        "number": 7,
+        "premieredOn": "2011-09-19",
+        "episodes": 24
+      },
+      {
+        "number": 8,
+        "premieredOn": "2012-09-24",
+        "episodes": 24
+      },
+      {
+        "number": 9,
+        "premieredOn": "2013-09-23",
+        "episodes": 24
+      }
+    ]
+  },
+  "indian-matchmaking": {
+    "tvmaze": 49129,
+    "url": "https://www.tvmaze.com/shows/49129/indian-matchmaking",
+    "premieredOn": "2020-07-16",
+    "endedOn": "2023-04-21",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2020-07-16",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2022-08-10",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2023-04-21",
+        "episodes": 8
+      }
+    ]
+  },
+  "jeremy-clarkson-s-farm": {
+    "tvmaze": 55352,
+    "url": "https://www.tvmaze.com/shows/55352/clarksons-farm",
+    "premieredOn": "2021-06-11",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-06-11",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2023-02-10",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2024-05-03",
+        "episodes": 8
+      },
+      {
+        "number": 4,
+        "premieredOn": "2025-05-23",
+        "episodes": 8
+      },
+      {
+        "number": 5,
+        "premieredOn": "2026-06-03",
+        "episodes": 8
+      },
+      {
+        "number": 6
+      }
+    ]
+  },
+  "lanterns": {
+    "tvmaze": 44776,
+    "url": "https://www.tvmaze.com/shows/44776/lanterns",
+    "premieredOn": "2026-08-16",
+    "status": "To Be Determined",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2026-08-16",
+        "episodes": 8
+      }
+    ]
+  },
+  "legion": {
+    "tvmaze": 6393,
+    "url": "https://www.tvmaze.com/shows/6393/legion",
+    "premieredOn": "2017-02-08",
+    "endedOn": "2019-08-12",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2017-02-08",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2018-04-03",
+        "episodes": 11
+      },
+      {
+        "number": 3,
+        "premieredOn": "2019-06-24",
+        "episodes": 8
+      }
+    ]
+  },
+  "loki": {
+    "tvmaze": 41007,
+    "url": "https://www.tvmaze.com/shows/41007/loki",
+    "premieredOn": "2021-06-09",
+    "endedOn": "2023-11-09",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-06-09",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2023-10-05",
+        "episodes": 6
+      }
+    ]
+  },
+  "lol-last-one-laughing-uk": {
+    "tvmaze": 79937,
+    "url": "https://www.tvmaze.com/shows/79937/lol-last-one-laughing-uk",
+    "premieredOn": "2025-03-20",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2025-03-20",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2026-03-19",
+        "episodes": 6
+      },
+      {
+        "number": 3
+      }
+    ]
+  },
+  "mad-men": {
+    "tvmaze": 385,
+    "url": "https://www.tvmaze.com/shows/385/mad-men",
+    "premieredOn": "2007-07-19",
+    "endedOn": "2015-05-17",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2007-07-19",
+        "episodes": 13
+      },
+      {
+        "number": 2,
+        "premieredOn": "2008-07-27",
+        "episodes": 13
+      },
+      {
+        "number": 3,
+        "premieredOn": "2009-08-16",
+        "episodes": 13
+      },
+      {
+        "number": 4,
+        "premieredOn": "2010-07-25",
+        "episodes": 13
+      },
+      {
+        "number": 5,
+        "premieredOn": "2012-03-25",
+        "episodes": 13
+      },
+      {
+        "number": 6,
+        "premieredOn": "2013-04-07",
+        "episodes": 13
+      },
+      {
+        "number": 7,
+        "premieredOn": "2014-04-13",
+        "episodes": 14
+      }
+    ]
+  },
+  "man-like-mobeen": {
+    "tvmaze": 33567,
+    "url": "https://www.tvmaze.com/shows/33567/man-like-mobeen",
+    "premieredOn": "2017-12-17",
+    "endedOn": "2025-05-01",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2017-12-17",
+        "episodes": 4
+      },
+      {
+        "number": 2,
+        "premieredOn": "2019-02-07",
+        "episodes": 4
+      },
+      {
+        "number": 3,
+        "premieredOn": "2020-01-26",
+        "episodes": 5
+      },
+      {
+        "number": 4,
+        "premieredOn": "2023-06-08",
+        "episodes": 4
+      },
+      {
+        "number": 5,
+        "premieredOn": "2025-05-01",
+        "episodes": 6
+      }
+    ]
+  },
+  "maniac": {
+    "tvmaze": 14657,
+    "url": "https://www.tvmaze.com/shows/14657/maniac",
+    "premieredOn": "2018-09-21",
+    "endedOn": "2018-09-21",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2018-09-21",
+        "episodes": 10
+      }
+    ]
+  },
+  "missing-you": {
+    "tvmaze": 74209,
+    "url": "https://www.tvmaze.com/shows/74209",
+    "premieredOn": "2025-01-01",
+    "endedOn": "2025-01-01",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2025-01-01",
+        "episodes": 5
+      }
+    ]
+  },
+  "modern-family": {
+    "tvmaze": 80,
+    "url": "https://www.tvmaze.com/shows/80/modern-family",
+    "premieredOn": "2009-09-23",
+    "endedOn": "2020-04-08",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2009-09-23",
+        "episodes": 24
+      },
+      {
+        "number": 2,
+        "premieredOn": "2010-09-22",
+        "episodes": 24
+      },
+      {
+        "number": 3,
+        "premieredOn": "2011-09-21",
+        "episodes": 24
+      },
+      {
+        "number": 4,
+        "premieredOn": "2012-09-26",
+        "episodes": 24
+      },
+      {
+        "number": 5,
+        "premieredOn": "2013-09-25",
+        "episodes": 24
+      },
+      {
+        "number": 6,
+        "premieredOn": "2014-09-24",
+        "episodes": 24
+      },
+      {
+        "number": 7,
+        "premieredOn": "2015-09-23",
+        "episodes": 22
+      },
+      {
+        "number": 8,
+        "premieredOn": "2016-09-21",
+        "episodes": 22
+      },
+      {
+        "number": 9,
+        "premieredOn": "2017-09-27",
+        "episodes": 22
+      },
+      {
+        "number": 10,
+        "premieredOn": "2018-09-26",
+        "episodes": 22
+      },
+      {
+        "number": 11,
+        "premieredOn": "2019-09-25",
+        "episodes": 18
+      }
+    ]
+  },
+  "money-heist": {
+    "tvmaze": 27436,
+    "url": "https://www.tvmaze.com/shows/27436/la-casa-de-papel",
+    "premieredOn": "2017-05-02",
+    "endedOn": "2021-12-03",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2017-05-02",
+        "episodes": 15
+      },
+      {
+        "number": 3,
+        "premieredOn": "2019-07-19",
+        "episodes": 8
+      },
+      {
+        "number": 4,
+        "premieredOn": "2020-04-03",
+        "episodes": 8
+      },
+      {
+        "number": 5,
+        "premieredOn": "2021-09-03",
+        "episodes": 10
+      }
+    ]
+  },
+  "moon-knight": {
+    "tvmaze": 43518,
+    "url": "https://www.tvmaze.com/shows/43518/moon-knight",
+    "premieredOn": "2022-03-30",
+    "endedOn": "2022-05-04",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2022-03-30",
+        "episodes": 6
+      }
+    ]
+  },
+  "mr-bean": {
+    "tvmaze": 1719,
+    "url": "https://www.tvmaze.com/shows/1719/mr-bean",
+    "premieredOn": "1990-01-01",
+    "endedOn": "1995-11-15",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "1990-01-01",
+        "episodes": 15
+      }
+    ]
+  },
+  "mr-robot": {
+    "tvmaze": 1871,
+    "url": "https://www.tvmaze.com/shows/1871/mr-robot",
+    "premieredOn": "2015-06-24",
+    "endedOn": "2019-12-22",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2015-06-24",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2016-07-13",
+        "episodes": 12
+      },
+      {
+        "number": 3,
+        "premieredOn": "2017-10-11",
+        "episodes": 10
+      },
+      {
+        "number": 4,
+        "premieredOn": "2019-10-06",
+        "episodes": 13
+      }
+    ]
+  },
+  "mythic-quest": {
+    "tvmaze": 41530,
+    "url": "https://www.tvmaze.com/shows/41530/mythic-quest",
+    "premieredOn": "2020-02-07",
+    "endedOn": "2025-04-18",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2020-02-07",
+        "episodes": 9
+      },
+      {
+        "number": 2,
+        "premieredOn": "2021-05-07",
+        "episodes": 9
+      },
+      {
+        "number": 3,
+        "premieredOn": "2022-11-11",
+        "episodes": 10
+      },
+      {
+        "number": 4,
+        "premieredOn": "2025-01-29",
+        "episodes": 10
+      }
+    ]
+  },
+  "new-girl": {
+    "tvmaze": 58,
+    "url": "https://www.tvmaze.com/shows/58/new-girl",
+    "premieredOn": "2011-09-20",
+    "endedOn": "2018-05-15",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2011-09-20",
+        "episodes": 24
+      },
+      {
+        "number": 2,
+        "premieredOn": "2012-09-25",
+        "episodes": 25
+      },
+      {
+        "number": 3,
+        "premieredOn": "2013-09-17",
+        "episodes": 23
+      },
+      {
+        "number": 4,
+        "premieredOn": "2014-09-16",
+        "episodes": 22
+      },
+      {
+        "number": 5,
+        "premieredOn": "2016-01-05",
+        "episodes": 22
+      },
+      {
+        "number": 6,
+        "premieredOn": "2016-09-20",
+        "episodes": 22
+      },
+      {
+        "number": 7,
+        "premieredOn": "2018-04-10",
+        "episodes": 8
+      }
+    ]
+  },
+  "obi-wan-kenobi": {
+    "tvmaze": 52260,
+    "url": "https://www.tvmaze.com/shows/52260/obi-wan-kenobi",
+    "premieredOn": "2022-05-27",
+    "endedOn": "2022-06-22",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2022-05-27",
+        "episodes": 6
+      }
+    ]
+  },
+  "parks-and-recreation": {
+    "tvmaze": 174,
+    "url": "https://www.tvmaze.com/shows/174/parks-and-recreation",
+    "premieredOn": "2009-04-09",
+    "endedOn": "2015-02-24",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2009-04-09",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2009-09-17",
+        "episodes": 24
+      },
+      {
+        "number": 3,
+        "premieredOn": "2011-01-20",
+        "episodes": 16
+      },
+      {
+        "number": 4,
+        "premieredOn": "2011-09-22",
+        "episodes": 22
+      },
+      {
+        "number": 5,
+        "premieredOn": "2012-09-20",
+        "episodes": 22
+      },
+      {
+        "number": 6,
+        "premieredOn": "2013-09-26",
+        "episodes": 22
+      },
+      {
+        "number": 7,
+        "premieredOn": "2015-01-13",
+        "episodes": 13
+      }
+    ]
+  },
+  "peaky-blinders": {
+    "tvmaze": 269,
+    "url": "https://www.tvmaze.com/shows/269/peaky-blinders",
+    "premieredOn": "2013-09-12",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2013-09-12",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2014-10-02",
+        "episodes": 6
+      },
+      {
+        "number": 3,
+        "premieredOn": "2016-05-05",
+        "episodes": 6
+      },
+      {
+        "number": 4,
+        "premieredOn": "2017-11-15",
+        "episodes": 6
+      },
+      {
+        "number": 5,
+        "premieredOn": "2019-08-25",
+        "episodes": 6
+      },
+      {
+        "number": 6,
+        "premieredOn": "2022-02-27"
+      },
+      {
+        "number": 7,
+        "episodes": 6
+      },
+      {
+        "number": 8,
+        "episodes": 6
+      }
+    ]
+  },
+  "percy-jackson-and-the-olympians": {
+    "tvmaze": 48108,
+    "url": "https://www.tvmaze.com/shows/48108/percy-jackson-and-the-olympians",
+    "premieredOn": "2023-12-19",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2023-12-19",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2025-12-10",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2026-11-20",
+        "episodes": 8
+      }
+    ]
+  },
+  "pokemon-the-series-indigo-league": {
+    "tvmaze": 590,
+    "season": 1,
+    "url": "https://www.tvmaze.com/shows/590",
+    "premieredOn": "1997-04-01",
+    "endedOn": "1999-01-21",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "1997-04-01",
+        "episodes": 83
+      }
+    ]
+  },
+  "power-rangers-lightspeed-rescue": {
+    "tvmaze": 794,
+    "season": 8,
+    "url": "https://www.tvmaze.com/shows/794",
+    "premieredOn": "2000-02-12",
+    "endedOn": "2000-11-18",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2000-02-12",
+        "episodes": 40
+      }
+    ]
+  },
+  "power-rangers-mystic-force": {
+    "tvmaze": 794,
+    "season": 14,
+    "url": "https://www.tvmaze.com/shows/794",
+    "premieredOn": "2006-02-20",
+    "endedOn": "2006-11-04",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2006-02-20",
+        "episodes": 32
+      }
+    ]
+  },
+  "power-rangers-spd": {
+    "tvmaze": 794,
+    "season": 13,
+    "url": "https://www.tvmaze.com/shows/794",
+    "premieredOn": "2005-02-05",
+    "endedOn": "2006-02-02",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2005-02-05",
+        "episodes": 38
+      }
+    ]
+  },
+  "power-rangers-time-force": {
+    "tvmaze": 794,
+    "season": 9,
+    "url": "https://www.tvmaze.com/shows/794",
+    "premieredOn": "2001-02-03",
+    "endedOn": "2001-11-17",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2001-02-03",
+        "episodes": 40
+      }
+    ]
+  },
+  "romesh-and-tom-take-takeshi-s-castle": {
+    "tvmaze": null,
+    "source": {
+      "name": "Amazon",
+      "url": "https://www.aboutamazon.co.uk/news/entertainment/how-to-watch-takeshis-castle-prime-video"
+    },
+    "premieredOn": "2023-08-30",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2023-08-30"
+      }
+    ]
+  },
+  "severance": {
+    "tvmaze": 44933,
+    "url": "https://www.tvmaze.com/shows/44933/severance",
+    "premieredOn": "2022-02-18",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2022-02-18",
+        "episodes": 9
+      },
+      {
+        "number": 2,
+        "premieredOn": "2025-01-17",
+        "episodes": 10
+      },
+      {
+        "number": 3
+      }
+    ]
+  },
+  "sex-education": {
+    "tvmaze": 36795,
+    "url": "https://www.tvmaze.com/shows/36795/sex-education",
+    "premieredOn": "2019-01-11",
+    "endedOn": "2023-09-21",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-01-11",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-01-17",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2021-09-17",
+        "episodes": 8
+      },
+      {
+        "number": 4,
+        "premieredOn": "2023-09-21",
+        "episodes": 8
+      }
+    ]
+  },
+  "she-hulk-attorney-at-law": {
+    "tvmaze": 43517,
+    "url": "https://www.tvmaze.com/shows/43517/she-hulk-attorney-at-law",
+    "premieredOn": "2022-08-18",
+    "endedOn": "2022-10-13",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2022-08-18",
+        "episodes": 9
+      }
+    ]
+  },
+  "sherlock": {
+    "tvmaze": 335,
+    "url": "https://www.tvmaze.com/shows/335/sherlock",
+    "premieredOn": "2010-07-25",
+    "endedOn": "2017-01-15",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2010-07-25",
+        "episodes": 3
+      },
+      {
+        "number": 2,
+        "premieredOn": "2012-01-01",
+        "episodes": 3
+      },
+      {
+        "number": 3,
+        "premieredOn": "2014-01-01",
+        "episodes": 3
+      },
+      {
+        "number": 4,
+        "premieredOn": "2016-01-01",
+        "episodes": 3
+      }
+    ]
+  },
+  "slow-horses": {
+    "tvmaze": 45039,
+    "url": "https://www.tvmaze.com/shows/45039/slow-horses",
+    "premieredOn": "2022-04-01",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2022-04-01",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2022-12-02",
+        "episodes": 6
+      },
+      {
+        "number": 3,
+        "premieredOn": "2023-11-29",
+        "episodes": 6
+      },
+      {
+        "number": 4,
+        "premieredOn": "2024-09-04",
+        "episodes": 6
+      },
+      {
+        "number": 5,
+        "premieredOn": "2025-09-24",
+        "episodes": 6
+      },
+      {
+        "number": 6,
+        "premieredOn": "2026-09-16",
+        "episodes": 6
+      },
+      {
+        "number": 7,
+        "episodes": 6
+      },
+      {
+        "number": 8,
+        "episodes": 6
+      }
+    ]
+  },
+  "snowpiercer": {
+    "tvmaze": 23030,
+    "url": "https://www.tvmaze.com/shows/23030/snowpiercer",
+    "premieredOn": "2020-05-17",
+    "endedOn": "2024-09-22",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2020-05-17",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2021-01-25",
+        "episodes": 10
+      },
+      {
+        "number": 3,
+        "premieredOn": "2022-01-24",
+        "episodes": 10
+      },
+      {
+        "number": 4,
+        "premieredOn": "2024-07-21",
+        "episodes": 10
+      }
+    ]
+  },
+  "space-force": {
+    "tvmaze": 40445,
+    "url": "https://www.tvmaze.com/shows/40445/space-force",
+    "premieredOn": "2020-05-29",
+    "endedOn": "2022-02-18",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2020-05-29",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2022-02-18",
+        "episodes": 7
+      }
+    ]
+  },
+  "squid-game": {
+    "tvmaze": 43687,
+    "url": "https://www.tvmaze.com/shows/43687/squid-game",
+    "premieredOn": "2021-09-17",
+    "endedOn": "2025-06-27",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-09-17",
+        "episodes": 9
+      },
+      {
+        "number": 2,
+        "premieredOn": "2024-12-26",
+        "episodes": 7
+      },
+      {
+        "number": 3,
+        "premieredOn": "2025-06-27",
+        "episodes": 6
+      }
+    ]
+  },
+  "stay-close": {
+    "tvmaze": 48185,
+    "url": "https://www.tvmaze.com/shows/48185",
+    "premieredOn": "2021-12-31",
+    "endedOn": "2021-12-31",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-12-31",
+        "episodes": 8
+      }
+    ]
+  },
+  "stranger-things": {
+    "tvmaze": 2993,
+    "url": "https://www.tvmaze.com/shows/2993/stranger-things",
+    "premieredOn": "2016-07-15",
+    "endedOn": "2025-12-31",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2016-07-15",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2017-10-27",
+        "episodes": 9
+      },
+      {
+        "number": 3,
+        "premieredOn": "2019-07-04",
+        "episodes": 8
+      },
+      {
+        "number": 4,
+        "premieredOn": "2022-05-27",
+        "episodes": 9
+      },
+      {
+        "number": 5,
+        "premieredOn": "2025-11-26",
+        "episodes": 8
+      }
+    ]
+  },
+  "succession": {
+    "tvmaze": 23470,
+    "url": "https://www.tvmaze.com/shows/23470/succession",
+    "premieredOn": "2018-06-03",
+    "endedOn": "2023-05-28",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2018-06-03",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2019-08-11",
+        "episodes": 10
+      },
+      {
+        "number": 3,
+        "premieredOn": "2021-10-17",
+        "episodes": 9
+      },
+      {
+        "number": 4,
+        "premieredOn": "2023-03-26",
+        "episodes": 10
+      }
+    ]
+  },
+  "suits": {
+    "tvmaze": 172,
+    "url": "https://www.tvmaze.com/shows/172/suits",
+    "premieredOn": "2011-06-23",
+    "endedOn": "2019-09-25",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2011-06-23",
+        "episodes": 12
+      },
+      {
+        "number": 2,
+        "premieredOn": "2012-06-14",
+        "episodes": 16
+      },
+      {
+        "number": 3,
+        "premieredOn": "2013-07-16",
+        "episodes": 16
+      },
+      {
+        "number": 4,
+        "premieredOn": "2014-06-11",
+        "episodes": 16
+      },
+      {
+        "number": 5,
+        "premieredOn": "2015-06-24",
+        "episodes": 16
+      },
+      {
+        "number": 6,
+        "premieredOn": "2016-07-13",
+        "episodes": 16
+      },
+      {
+        "number": 7,
+        "premieredOn": "2017-07-12",
+        "episodes": 16
+      },
+      {
+        "number": 8,
+        "premieredOn": "2018-07-18",
+        "episodes": 16
+      },
+      {
+        "number": 9,
+        "premieredOn": "2019-07-17",
+        "episodes": 10
+      }
+    ]
+  },
+  "superstore": {
+    "tvmaze": 1864,
+    "url": "https://www.tvmaze.com/shows/1864/superstore",
+    "premieredOn": "2015-11-30",
+    "endedOn": "2021-03-25",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2015-11-30",
+        "episodes": 11
+      },
+      {
+        "number": 2,
+        "premieredOn": "2016-08-19",
+        "episodes": 22
+      },
+      {
+        "number": 3,
+        "premieredOn": "2017-09-28",
+        "episodes": 22
+      },
+      {
+        "number": 4,
+        "premieredOn": "2018-10-04",
+        "episodes": 22
+      },
+      {
+        "number": 5,
+        "premieredOn": "2019-09-26",
+        "episodes": 21
+      },
+      {
+        "number": 6,
+        "premieredOn": "2020-10-29",
+        "episodes": 15
+      }
+    ]
+  },
+  "ted-lasso": {
+    "tvmaze": 44458,
+    "url": "https://www.tvmaze.com/shows/44458/ted-lasso",
+    "premieredOn": "2020-08-14",
+    "status": "To Be Determined",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2020-08-14",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2021-07-23",
+        "episodes": 12
+      },
+      {
+        "number": 3,
+        "premieredOn": "2023-03-15",
+        "episodes": 12
+      },
+      {
+        "number": 4,
+        "premieredOn": "2026-08-05",
+        "episodes": 10
+      }
+    ]
+  },
+  "the-acolyte": {
+    "tvmaze": 52339,
+    "url": "https://www.tvmaze.com/shows/52339/the-acolyte",
+    "premieredOn": "2024-06-04",
+    "endedOn": "2024-07-16",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2024-06-04",
+        "episodes": 8
+      }
+    ]
+  },
+  "the-big-bang-theory": {
+    "tvmaze": 66,
+    "url": "https://www.tvmaze.com/shows/66/the-big-bang-theory",
+    "premieredOn": "2007-09-24",
+    "endedOn": "2019-05-16",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2007-09-24",
+        "episodes": 17
+      },
+      {
+        "number": 2,
+        "premieredOn": "2008-09-22",
+        "episodes": 23
+      },
+      {
+        "number": 3,
+        "premieredOn": "2009-09-21",
+        "episodes": 23
+      },
+      {
+        "number": 4,
+        "premieredOn": "2010-09-23",
+        "episodes": 24
+      },
+      {
+        "number": 5,
+        "premieredOn": "2011-09-22",
+        "episodes": 24
+      },
+      {
+        "number": 6,
+        "premieredOn": "2012-09-27",
+        "episodes": 24
+      },
+      {
+        "number": 7,
+        "premieredOn": "2013-09-26",
+        "episodes": 24
+      },
+      {
+        "number": 8,
+        "premieredOn": "2014-09-22",
+        "episodes": 24
+      },
+      {
+        "number": 9,
+        "premieredOn": "2015-09-21",
+        "episodes": 24
+      },
+      {
+        "number": 10,
+        "premieredOn": "2016-09-19",
+        "episodes": 24
+      },
+      {
+        "number": 11,
+        "premieredOn": "2017-09-25",
+        "episodes": 24
+      },
+      {
+        "number": 12,
+        "premieredOn": "2018-09-24",
+        "episodes": 24
+      }
+    ]
+  },
+  "the-book-of-boba-fett": {
+    "tvmaze": 52523,
+    "url": "https://www.tvmaze.com/shows/52523/the-book-of-boba-fett",
+    "premieredOn": "2021-12-29",
+    "endedOn": "2022-02-09",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-12-29",
+        "episodes": 7
+      }
+    ]
+  },
+  "the-boys": {
+    "tvmaze": 15299,
+    "url": "https://www.tvmaze.com/shows/15299/the-boys",
+    "premieredOn": "2019-07-26",
+    "endedOn": "2026-05-20",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-07-26",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-09-04",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2022-06-03",
+        "episodes": 8
+      },
+      {
+        "number": 4,
+        "premieredOn": "2024-06-13",
+        "episodes": 8
+      },
+      {
+        "number": 5,
+        "premieredOn": "2026-04-08",
+        "episodes": 8
+      }
+    ]
+  },
+  "the-clone-wars": {
+    "tvmaze": 563,
+    "url": "https://www.tvmaze.com/shows/563/star-wars-the-clone-wars",
+    "premieredOn": "2008-10-03",
+    "endedOn": "2020-05-04",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2008-10-03",
+        "episodes": 22
+      },
+      {
+        "number": 2,
+        "premieredOn": "2009-10-02",
+        "episodes": 22
+      },
+      {
+        "number": 3,
+        "premieredOn": "2010-09-17",
+        "episodes": 22
+      },
+      {
+        "number": 4,
+        "premieredOn": "2011-09-16",
+        "episodes": 22
+      },
+      {
+        "number": 5,
+        "premieredOn": "2012-09-29",
+        "episodes": 20
+      },
+      {
+        "number": 6,
+        "premieredOn": "2014-03-07",
+        "episodes": 13
+      },
+      {
+        "number": 7,
+        "premieredOn": "2020-02-21",
+        "episodes": 12
+      }
+    ]
+  },
+  "the-crown": {
+    "tvmaze": 3594,
+    "url": "https://www.tvmaze.com/shows/3594/the-crown",
+    "premieredOn": "2016-11-04",
+    "endedOn": "2023-12-14",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2016-11-04",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2017-12-08",
+        "episodes": 10
+      },
+      {
+        "number": 3,
+        "premieredOn": "2019-11-17",
+        "episodes": 10
+      },
+      {
+        "number": 4,
+        "premieredOn": "2020-11-15",
+        "episodes": 10
+      },
+      {
+        "number": 5,
+        "premieredOn": "2022-11-09",
+        "episodes": 10
+      },
+      {
+        "number": 6,
+        "premieredOn": "2023-11-16",
+        "episodes": 10
+      }
+    ]
+  },
+  "the-falcon-and-the-winter-soldier": {
+    "tvmaze": 41749,
+    "url": "https://www.tvmaze.com/shows/41749/the-falcon-and-the-winter-soldier",
+    "premieredOn": "2021-03-19",
+    "endedOn": "2021-04-23",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-03-19",
+        "episodes": 6
+      }
+    ]
+  },
+  "the-good-place": {
+    "tvmaze": 2790,
+    "url": "https://www.tvmaze.com/shows/2790/the-good-place",
+    "premieredOn": "2016-09-19",
+    "endedOn": "2020-01-30",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2016-09-19",
+        "episodes": 13
+      },
+      {
+        "number": 2,
+        "premieredOn": "2017-09-20",
+        "episodes": 13
+      },
+      {
+        "number": 3,
+        "premieredOn": "2018-09-27",
+        "episodes": 13
+      },
+      {
+        "number": 4,
+        "premieredOn": "2019-09-26",
+        "episodes": 14
+      }
+    ]
+  },
+  "the-grand-tour": {
+    "tvmaze": 17078,
+    "overrides": {
+      "premieredOn": "2016-11-18",
+      "endedOn": "2024-09-13",
+      "status": "Ended",
+      "seasons": [
+        {
+          "number": 1,
+          "premieredOn": "2016-11-18",
+          "episodes": 13
+        },
+        {
+          "number": 2,
+          "premieredOn": "2017-12-08",
+          "episodes": 11
+        },
+        {
+          "number": 3,
+          "premieredOn": "2019-01-18",
+          "episodes": 14
+        },
+        {
+          "number": 4,
+          "premieredOn": "2019-12-13",
+          "episodes": 1
+        },
+        {
+          "number": 5,
+          "premieredOn": "2020-12-17",
+          "episodes": 1
+        },
+        {
+          "number": 6,
+          "premieredOn": "2021-07-30",
+          "episodes": 1
+        },
+        {
+          "number": 7,
+          "premieredOn": "2021-12-17",
+          "episodes": 1
+        },
+        {
+          "number": 8,
+          "premieredOn": "2022-09-16",
+          "episodes": 1
+        },
+        {
+          "number": 9,
+          "premieredOn": "2023-06-16",
+          "episodes": 1
+        },
+        {
+          "number": 10,
+          "premieredOn": "2024-02-16",
+          "episodes": 1
+        },
+        {
+          "number": 11,
+          "premieredOn": "2024-09-13",
+          "episodes": 1
+        }
+      ]
+    },
+    "url": "https://www.tvmaze.com/shows/17078/the-grand-tour",
+    "premieredOn": "2016-11-18",
+    "endedOn": "2024-09-13",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2016-11-18",
+        "episodes": 13
+      },
+      {
+        "number": 2,
+        "premieredOn": "2017-12-08",
+        "episodes": 11
+      },
+      {
+        "number": 3,
+        "premieredOn": "2019-01-18",
+        "episodes": 14
+      },
+      {
+        "number": 4,
+        "premieredOn": "2019-12-13",
+        "episodes": 4
+      },
+      {
+        "number": 5,
+        "premieredOn": "2022-09-16",
+        "episodes": 3
+      },
+      {
+        "number": 6,
+        "premieredOn": "2024-09-13",
+        "episodes": 1
+      }
+    ]
+  },
+  "the-grand-tour-2026": {
+    "tvmaze": null,
+    "source": {
+      "name": "Amazon",
+      "url": "https://www.aboutamazon.co.uk/news/entertainment/the-grand-tour-returns-to-prime-video-on-4-september"
+    },
+    "premieredOn": "2026-09-04",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2026-09-04"
+      }
+    ]
+  },
+  "the-it-crowd": {
+    "tvmaze": 539,
+    "url": "https://www.tvmaze.com/shows/539/the-it-crowd",
+    "premieredOn": "2006-02-03",
+    "endedOn": "2013-09-27",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2006-02-03",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2007-08-24",
+        "episodes": 6
+      },
+      {
+        "number": 3,
+        "premieredOn": "2008-11-21",
+        "episodes": 6
+      },
+      {
+        "number": 4,
+        "premieredOn": "2010-06-25",
+        "episodes": 6
+      }
+    ]
+  },
+  "the-last-of-us": {
+    "tvmaze": 46562,
+    "url": "https://www.tvmaze.com/shows/46562/the-last-of-us",
+    "premieredOn": "2023-01-15",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2023-01-15",
+        "episodes": 9
+      },
+      {
+        "number": 2,
+        "premieredOn": "2025-04-13",
+        "episodes": 7
+      },
+      {
+        "number": 3
+      }
+    ]
+  },
+  "the-lord-of-the-rings-the-rings-of-power": {
+    "tvmaze": 33352,
+    "url": "https://www.tvmaze.com/shows/33352/the-lord-of-the-rings-the-rings-of-power",
+    "premieredOn": "2022-09-02",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2022-09-02",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2024-08-29",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2026-11-11",
+        "episodes": 8
+      }
+    ]
+  },
+  "the-mandalorian": {
+    "tvmaze": 38963,
+    "url": "https://www.tvmaze.com/shows/38963/the-mandalorian",
+    "premieredOn": "2019-11-12",
+    "endedOn": "2023-04-19",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-11-12",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-10-30",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2023-03-01",
+        "episodes": 8
+      }
+    ]
+  },
+  "the-office-u-s": {
+    "tvmaze": 526,
+    "url": "https://www.tvmaze.com/shows/526/the-office",
+    "premieredOn": "2005-03-24",
+    "endedOn": "2013-05-16",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2005-03-24",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2005-09-20",
+        "episodes": 22
+      },
+      {
+        "number": 3,
+        "premieredOn": "2006-09-21",
+        "episodes": 25
+      },
+      {
+        "number": 4,
+        "premieredOn": "2007-09-27",
+        "episodes": 19
+      },
+      {
+        "number": 5,
+        "premieredOn": "2008-09-25",
+        "episodes": 28
+      },
+      {
+        "number": 6,
+        "premieredOn": "2009-09-17",
+        "episodes": 26
+      },
+      {
+        "number": 7,
+        "premieredOn": "2010-09-23",
+        "episodes": 26
+      },
+      {
+        "number": 8,
+        "premieredOn": "2011-09-22",
+        "episodes": 24
+      },
+      {
+        "number": 9,
+        "premieredOn": "2012-09-20",
+        "episodes": 27
+      }
+    ]
+  },
+  "the-office-uk": {
+    "tvmaze": 1292,
+    "url": "https://www.tvmaze.com/shows/1292/the-office",
+    "premieredOn": "2001-07-09",
+    "endedOn": "2003-12-27",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2001-07-09",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2002-09-30",
+        "episodes": 6
+      }
+    ]
+  },
+  "the-queen-s-gambit": {
+    "tvmaze": 41428,
+    "url": "https://www.tvmaze.com/shows/41428/the-queens-gambit",
+    "premieredOn": "2020-10-23",
+    "endedOn": "2020-10-23",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2020-10-23",
+        "episodes": 7
+      }
+    ]
+  },
+  "the-sandman": {
+    "tvmaze": 42827,
+    "url": "https://www.tvmaze.com/shows/42827/the-sandman",
+    "premieredOn": "2022-08-05",
+    "endedOn": "2025-07-31",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2022-08-05",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2025-07-03",
+        "episodes": 11
+      }
+    ]
+  },
+  "the-witcher": {
+    "tvmaze": 28276,
+    "url": "https://www.tvmaze.com/shows/28276/the-witcher",
+    "premieredOn": "2019-12-20",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-12-20",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2021-12-17",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2023-06-29",
+        "episodes": 8
+      },
+      {
+        "number": 4,
+        "premieredOn": "2025-10-30",
+        "episodes": 8
+      },
+      {
+        "number": 5,
+        "episodes": 8
+      }
+    ]
+  },
+  "transformers-war-for-cybertron-trilogy": {
+    "tvmaze": 42387,
+    "url": "https://www.tvmaze.com/shows/42387",
+    "premieredOn": "2020-07-30",
+    "endedOn": "2021-07-29",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2020-07-30",
+        "episodes": 6
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-12-30",
+        "episodes": 6
+      },
+      {
+        "number": 3,
+        "premieredOn": "2021-07-29",
+        "episodes": 6
+      }
+    ]
+  },
+  "true-detective": {
+    "tvmaze": 5,
+    "url": "https://www.tvmaze.com/shows/5/true-detective",
+    "premieredOn": "2014-01-12",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2014-01-12",
+        "episodes": 8
+      },
+      {
+        "number": 2,
+        "premieredOn": "2015-06-21",
+        "episodes": 8
+      },
+      {
+        "number": 3,
+        "premieredOn": "2019-01-13",
+        "episodes": 8
+      },
+      {
+        "number": 4,
+        "premieredOn": "2024-01-14",
+        "episodes": 6
+      },
+      {
+        "number": 5
+      }
+    ]
+  },
+  "umbrella-academy": {
+    "tvmaze": 30386,
+    "url": "https://www.tvmaze.com/shows/30386/the-umbrella-academy",
+    "premieredOn": "2019-02-15",
+    "endedOn": "2024-08-08",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2019-02-15",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2020-07-31",
+        "episodes": 10
+      },
+      {
+        "number": 3,
+        "premieredOn": "2022-06-22",
+        "episodes": 10
+      },
+      {
+        "number": 4,
+        "premieredOn": "2024-08-08",
+        "episodes": 6
+      }
+    ]
+  },
+  "visionquest": {
+    "tvmaze": 64950,
+    "url": "https://www.tvmaze.com/shows/64950/visionquest",
+    "premieredOn": "2026-10-13",
+    "status": "Running",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2026-10-13",
+        "episodes": 8
+      }
+    ]
+  },
+  "wandavision": {
+    "tvmaze": 41748,
+    "url": "https://www.tvmaze.com/shows/41748/wandavision",
+    "premieredOn": "2021-01-15",
+    "endedOn": "2021-03-05",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-01-15",
+        "episodes": 9
+      }
+    ]
+  },
+  "westworld": {
+    "tvmaze": 1371,
+    "url": "https://www.tvmaze.com/shows/1371/westworld",
+    "premieredOn": "2016-10-02",
+    "endedOn": "2022-08-14",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2016-10-02",
+        "episodes": 10
+      },
+      {
+        "number": 2,
+        "premieredOn": "2018-04-22",
+        "episodes": 10
+      },
+      {
+        "number": 3,
+        "premieredOn": "2020-03-15",
+        "episodes": 8
+      },
+      {
+        "number": 4,
+        "premieredOn": "2022-06-26",
+        "episodes": 8
+      }
+    ]
+  },
+  "what-if": {
+    "tvmaze": 41750,
+    "url": "https://www.tvmaze.com/shows/41750/what-if",
+    "premieredOn": "2021-08-11",
+    "endedOn": "2024-12-29",
+    "status": "Ended",
+    "seasons": [
+      {
+        "number": 1,
+        "premieredOn": "2021-08-11",
+        "episodes": 9
+      },
+      {
+        "number": 2,
+        "premieredOn": "2023-12-22",
+        "episodes": 9
+      },
+      {
+        "number": 3,
+        "premieredOn": "2024-12-22",
+        "episodes": 8
+      }
+    ]
+  }
+}

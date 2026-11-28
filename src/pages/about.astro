@@ -1,0 +1,48 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { profileImage } from "@shared/images/local";
+
+export const prerender = true;
+const aboutImage = {
+  alt: "Paul Balaji",
+  height: 768,
+  src: profileImage(384),
+  srcset: `${profileImage(384)} 384w, ${profileImage(768)} 768w`,
+  width: 768,
+};
+---
+
+<BaseLayout
+  tone="about"
+  title="About - Paul Balaji"
+  description="Software, photos, video, music."
+  image={aboutImage.src}
+  imageAlt={aboutImage.alt}
+  imageWidth={384}
+  imageHeight={384}
+  type="profile"
+>
+  <main>
+    <section class="page-hero split-hero" aria-labelledby="about-title">
+      <div class="page-hero-copy">
+        <p class="kicker">About</p>
+        <h1 id="about-title">Photos first. Software close behind.</h1>
+        <p>
+          I shoot street, sport, and travel. I'm a software engineer working on crypto and
+          permissionless infrastructure.
+        </p>
+      </div>
+      <img
+        src={aboutImage.src}
+        srcset={aboutImage.srcset}
+        sizes="(min-width: 981px) 36vw, calc(100vw - 36px)"
+        alt={aboutImage.alt}
+        width={aboutImage.width}
+        height={aboutImage.height}
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </section>
+  </main>
+</BaseLayout>

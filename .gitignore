@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.cloudflare/
+tmp/
+.env*
+!.env*.example
+.dev.vars*
+!.dev.vars*.example
+PASSWORDS.md
+/config/*.local.json
+*.local
+.DS_Store
+
+# Local AI/design-tool installs and live-session state.
+.agents/
+.opencode/
+.codex/
+.impeccable/
+
+# Agent git worktrees
+.claude/worktrees/

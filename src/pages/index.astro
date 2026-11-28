@@ -1,0 +1,340 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import AccessIcon from "@components/AccessIcon.astro";
+import { siteEnv } from "../lib/cloudflare-env";
+import type { AlbumImageReference } from "@config/album-covers";
+import { projectMeta } from "@config/projects";
+import {
+  placeholderImage,
+  profileImage,
+  socialImage,
+  storedPreviewSrc,
+  thumbnailSrc,
+  thumbnailSrcset,
+} from "@shared/images/local";
+import { loadAlbumPreviews, loadSiteProjects } from "@shared/site-config/runtime";
+
+const [albumPreviews, siteProjects] = await Promise.all([
+  loadAlbumPreviews(siteEnv.PHOTO_BUCKET),
+  loadSiteProjects(siteEnv.PHOTO_BUCKET),
+]);
+
+const homePhoto = (image: { src: string }) => ({
+  src: thumbnailSrc(image.src),
+  srcset: thumbnailSrcset(image.src),
+});
+
+const wallAlbums = [
+  albumPreviews.singapore,
+  albumPreviews["pub-crawl"],
+  albumPreviews["costa-rica"],
+  albumPreviews["vision-sunday"],
+  albumPreviews["trust-your-hand"],
+  albumPreviews["japan-day-1"],
+  albumPreviews["japan-day-2"],
+  albumPreviews["japan-day-3"],
+];
+const wallImages: AlbumImageReference[] = wallAlbums.map((preview) => preview.cover);
+// Each wall slot cross-fades through a small stack drawn round-robin from the album covers and
+// featured photographs. Slots with only one unique photograph stay still.
+const wallImagePool: AlbumImageReference[] = Array.from(
+  new Map(
+    [...wallImages, ...wallAlbums.flatMap((preview) => preview.featured)].map((image) => [
+      image.src,
+      image,
+    ]),
+  ).values(),
+);
+const wallSlotCount = 5;
+const wallCycleSize = 5;
+const wallImageBuckets = Array.from({ length: wallSlotCount }, () => [] as AlbumImageReference[]);
+wallImagePool.forEach((image, imageIndex) => {
+  wallImageBuckets[imageIndex % wallSlotCount]?.push(image);
+});
+const wallSlots = wallImages.slice(0, wallSlotCount).map((image, slotIndex) => {
+  const bucket = wallImageBuckets[slotIndex] ?? [];
+  // Later layers sit on top and fade in first (the stack shows image 0, then 4, 3, 2, 1), so fill
+  // them from the end to make the bucket play in order and the first fade a visible change.
+  const layers =
+    bucket.length > 1
+      ? Array.from(
+          { length: wallCycleSize - 1 },
+          (_, layerIndex) => bucket[(wallCycleSize - layerIndex - 1) % bucket.length]!,
+        )
+      : [];
+
+  return { image, layers };
+});
+const wallImageDelay = (slotIndex: number, imageIndex: number) =>
+  `--wall-image-delay: -${(imageIndex * 9 + slotIndex * 1.8).toFixed(2)}s;`;
+const wallImageSizes = (slotIndex: number) =>
+  slotIndex === 0
+    ? "(max-width: 700px) calc(100vw - 20px), (min-width: 1100px) 28vw, (min-width: 720px) 42vw, 86vw"
+    : slotIndex < 3
+      ? "(max-width: 700px) calc(50vw - 15px), (min-width: 1100px) 18vw, (min-width: 720px) 28vw, 42vw"
+      : "(max-width: 700px) calc(50vw - 15px), (min-width: 1100px) 14vw, (min-width: 720px) 20vw, 42vw";
+const homePreview = socialImage(albumPreviews.singapore.cover);
+
+const recentProjects = siteProjects.listedProjects
+  .filter((project) => project.type === "gallery")
+  .slice(0, 5);
+const projectCollectionTitle = (project: (typeof recentProjects)[number]) =>
+  siteProjects.getPrimaryProjectCollectionContext(project.slug)?.collection.title;
+---
+
+<BaseLayout
+  tone="home"
+  image={homePreview.src}
+  imageAlt={albumPreviews.singapore.cover.alt}
+  imageWidth={homePreview.width}
+  imageHeight={homePreview.height}
+>
+  <main>
+    <section class="hero home-hero" aria-labelledby="home-title">
+      <div class="home-stage">
+        <div class="home-wall" aria-hidden="true" data-motion-root>
+          {
+            wallSlots.map(({ image, layers }, slotIndex) => {
+              const photo = homePhoto(image);
+              const isImmediate = slotIndex < 3;
+
+              return (
+                <div class={`home-wall-photo home-wall-photo-${slotIndex + 1}`}>
+                  <img
+                    src={isImmediate ? photo.src : placeholderImage}
+                    srcset={isImmediate ? photo.srcset : undefined}
+                    data-deferred-src={isImmediate ? undefined : photo.src}
+                    data-deferred-srcset={isImmediate ? undefined : photo.srcset}
+                    data-image-fallback={storedPreviewSrc(image.src, 900)}
+                    data-image-reveal
+                    sizes={wallImageSizes(slotIndex)}
+                    alt=""
+                    width={image.width}
+                    height={image.height}
+                    loading={isImmediate ? "eager" : "lazy"}
+                    decoding="async"
+                    fetchpriority={slotIndex === 0 ? "high" : "low"}
+                    style={layers.length > 0 ? wallImageDelay(slotIndex, 0) : undefined}
+                  />
+                  {layers.length > 0 && (
+                    <template data-wall-layers>
+                      {layers.map((layer, layerIndex) => {
+                        const layerPhoto = homePhoto(layer);
+
+                        return (
+                          <img
+                            class="home-wall-layer"
+                            src={placeholderImage}
+                            data-deferred-src={layerPhoto.src}
+                            data-deferred-srcset={layerPhoto.srcset}
+                            data-image-fallback={storedPreviewSrc(layer.src, 900)}
+                            data-image-reveal
+                            sizes={wallImageSizes(slotIndex)}
+                            alt=""
+                            width={layer.width}
+                            height={layer.height}
+                            loading="lazy"
+                            decoding="async"
+                            fetchpriority="low"
+                            style={wallImageDelay(slotIndex, layerIndex + 1)}
+                          />
+                        );
+                      })}
+                    </template>
+                  )}
+                </div>
+              );
+            })
+          }
+        </div>
+
+        <div class="home-identity glass-rail">
+          <div class="home-identity-row">
+            <img
+              class="avatar"
+              src={profileImage(128)}
+              srcset={`${profileImage(128)} 128w, ${profileImage(224)} 224w`}
+              sizes="(max-width: 700px) 58px, 92px"
+              width="112"
+              height="112"
+              alt="Paul Balaji"
+              decoding="async"
+            />
+            <div class="home-copy">
+              <h1 id="home-title" class="intro-title">Hey 👋 I'm Paul</h1>
+              <p class="lede">Software engineer, photographer, videographer, musician.</p>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="button primary" href="/projects">Projects</a>
+            <a class="button secondary" href="/about">About</a>
+          </div>
+          <div class="social-links hero-socials" aria-label="Social links">
+            <a href="https://twitter.com/thepaulbalaji" rel="me noopener noreferrer" aria-label="Twitter">
+              <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M17.6 3h3.1l-6.8 7.8L22 21h-6.4l-5-6.5L4.9 21H1.8l7.3-8.4L1.3 3h6.5l4.5 5.9L17.6 3Zm-1.1 16.2h1.7L6.9 4.7H5.1l11.4 14.5Z"
+                />
+              </svg>
+            </a>
+            <a href="https://instagram.com/thepaulbalaji" rel="me noopener noreferrer" aria-label="Instagram">
+              <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect
+                  x="4"
+                  y="4"
+                  width="16"
+                  height="16"
+                  rx="4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2" />
+                <circle cx="16.8" cy="7.2" r="1.2" fill="currentColor" />
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/paulbalaji" rel="me noopener noreferrer" aria-label="LinkedIn">
+              <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M6.7 8.8H3.4V21h3.3V8.8ZM5.1 3a1.9 1.9 0 1 0 0 3.8A1.9 1.9 0 0 0 5.1 3Zm15.5 11.2c0-3.7-2-5.7-4.8-5.7-2 0-3.1 1.1-3.6 2V8.8H9V21h3.3v-6.2c0-2.1 1.1-3.2 2.6-3.2 1.4 0 2.4 1 2.4 3.1V21h3.3v-6.8Z"
+                />
+              </svg>
+            </a>
+            <a href="https://github.com/paulbalaji" rel="me noopener noreferrer" aria-label="GitHub">
+              <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 0 1.6 1.1 1.6 1.1.9 1.6 2.4 1.1 2.9.9.1-.7.4-1.1.7-1.4-2.2-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1.1-2.7-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1.1a9.7 9.7 0 0 1 5.2 0c2-1.4 2.8-1.1 2.8-1.1.6 1.4.2 2.4.1 2.7.7.7 1.1 1.6 1.1 2.7 0 3.8-2.3 4.6-4.6 4.9.4.3.7 1 .7 2V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <section class="home-recent-section" aria-labelledby="recent-title">
+        <div class="home-recent-heading">
+          <h2 id="recent-title">Recently</h2>
+        </div>
+        <div class="home-recent" aria-label="Recent projects">
+          {
+            recentProjects.map((project, projectIndex) => {
+              const cover = homePhoto({ src: project.cover });
+              const isImmediate = projectIndex === 0;
+
+              return (
+                <a class="home-recent-card" href={project.href}>
+                  <img
+                    src={isImmediate ? cover.src : placeholderImage}
+                    srcset={isImmediate ? cover.srcset : undefined}
+                    data-deferred-src={isImmediate ? undefined : cover.src}
+                    data-deferred-srcset={isImmediate ? undefined : cover.srcset}
+                    data-image-fallback={storedPreviewSrc(project.cover, 900)}
+                    data-image-reveal
+                    sizes={
+                      projectIndex === 0
+                        ? "(max-width: 700px) calc(100vw - 20px), (min-width: 1200px) 28vw, (min-width: 900px) 44vw, 100vw"
+                        : "(min-width: 1200px) 18vw, (min-width: 900px) 22vw, 46vw"
+                    }
+                    alt={project.coverAlt}
+                    width={project.coverWidth}
+                    height={project.coverHeight}
+                    loading="lazy"
+                    decoding="async"
+                    fetchpriority={isImmediate ? "auto" : "low"}
+                  />
+                  {
+                    project.locked && (
+                      <span class="access-indicator" aria-label="Password protected" role="img">
+                        <AccessIcon />
+                      </span>
+                    )
+                  }
+                  <div class="home-recent-body">
+                    <span class="album-meta">
+                      {projectMeta(project, { collectionTitle: projectCollectionTitle(project) })}
+                    </span>
+                    <strong>{project.title}</strong>
+                  </div>
+                </a>
+              );
+            })
+          }
+        </div>
+      </section>
+    </section>
+  </main>
+  <script>
+    // The wall's cross-fade layers stay in <template>s until the page has loaded and gone idle, so
+    // they never compete with the first paint. Appending them hands them to the shared deferred
+    // image loader in BaseLayout; a slot only starts cycling once every layer has decoded.
+    const wall = document.querySelector<HTMLElement>(".home-wall");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const startSlotWhenReady = (slot: HTMLElement) => {
+      const check = () => {
+        const images = Array.from(slot.querySelectorAll<HTMLImageElement>("img"));
+
+        if (images.some((image) => image.hasAttribute("data-image-failed"))) {
+          observer.disconnect();
+          slot.querySelectorAll(".home-wall-layer").forEach((layer) => layer.remove());
+          return;
+        }
+
+        if (images.every((image) => !image.hasAttribute("data-image-reveal"))) {
+          observer.disconnect();
+          slot.classList.add("is-cycling");
+        }
+      };
+      const observer = new MutationObserver(check);
+
+      observer.observe(slot, {
+        attributeFilter: ["data-image-reveal", "data-image-failed"],
+        attributes: true,
+        subtree: true,
+      });
+      check();
+    };
+
+    const hydrateWallLayers = () => {
+      if (!wall || reducedMotion.matches) {
+        return;
+      }
+
+      for (const template of wall.querySelectorAll<HTMLTemplateElement>("template[data-wall-layers]")) {
+        const slot = template.parentElement;
+
+        if (!slot || slot.getClientRects().length === 0) {
+          continue;
+        }
+
+        template.replaceWith(template.content.cloneNode(true));
+        startSlotWhenReady(slot);
+      }
+    };
+
+    const scheduleWallLayers = () => {
+      const requestIdle = (
+        window as unknown as {
+          requestIdleCallback?: (callback: () => void, options: { timeout: number }) => number;
+        }
+      ).requestIdleCallback;
+
+      if (requestIdle) {
+        requestIdle(hydrateWallLayers, { timeout: 2_000 });
+        return;
+      }
+
+      window.setTimeout(hydrateWallLayers, 500);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleWallLayers();
+    } else {
+      window.addEventListener("load", scheduleWallLayers, { once: true });
+    }
+  </script>
+</BaseLayout>
