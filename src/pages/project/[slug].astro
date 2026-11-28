@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
 import ProjectCardGrid from "@components/ProjectCardGrid.astro";
+import type { CollectionSlideshow } from "../../lib/collection-slideshow";
 import { siteEnv } from "../../lib/cloudflare-env";
 import {
   getAlbumPasswordHash,
@@ -26,11 +27,6 @@ import {
   thumbnailSrcset,
 } from "@shared/images/local";
 import { loadSiteProjects } from "@shared/site-config/runtime";
-
-type LightboxItem = AlbumView["sections"][number]["images"][number] & {
-  projectSlug?: string;
-  projectTitle?: string;
-};
 
 const slug = Astro.params.slug ?? "";
 const bucket = siteEnv.PHOTO_BUCKET;
@@ -64,7 +60,7 @@ let pageImageHeight = 720;
 let pageRobots: string | undefined;
 let kicker = "";
 let kickerCollection: { href: string; title: string } | undefined;
-let lightboxImages: LightboxItem[] = [];
+let collectionSlideshow: CollectionSlideshow = [];
 let collectionGroups: { title?: string; projects: ProjectSummary[] }[] = [];
 let unlockedCollectionProjectSlugs = new Set<string>();
 let collectionContext: ProjectCollectionContext | undefined =
@@ -126,7 +122,6 @@ if (project.type === "gallery") {
   ]
     .filter(Boolean)
     .join(" / ");
-  lightboxImages = album.sections.flatMap((section) => section.images);
 } else {
   pageTitle = project.title;
   visibleDescription = project.description.trim();
@@ -162,7 +157,7 @@ if (project.type === "gallery") {
       const config = getRuntimeAlbumBySlug(member.slug, siteEnv);
       return config && config.visibility !== "password" ? [{ member, config }] : [];
     });
-    const [unlockedSlugs, galleryImages] = await Promise.all([
+    const [unlockedSlugs, slideshow] = await Promise.all([
       getUnlockedAlbumSlugs(
         members.filter((member) => member.locked).map((member) => member.slug),
         Astro.request,
@@ -171,21 +166,27 @@ if (project.type === "gallery") {
       // Keep collection order and leave room for other Workers subrequests.
       mapWithConcurrency(galleries, 4, async ({ member, config }) => {
         const view = await getAlbumView(config, bucket);
-        return view.sections.flatMap((section) =>
-          section.images.map((image) => ({
-            ...image,
-            projectSlug: member.slug,
-            projectTitle: member.title,
-          })),
-        );
+        return {
+          projectSlug: member.slug,
+          photos: view.sections.flatMap((section) =>
+            section.images.map(({ src, alt, width, height }) => ({
+              src,
+              alt,
+              ratio: width / height,
+            })),
+          ),
+        };
       }),
     ]);
     unlockedCollectionProjectSlugs = unlockedSlugs;
-    lightboxImages = galleryImages.flat();
+    collectionSlideshow = slideshow.filter(({ photos }) => photos.length > 0);
   }
 }
 
-const imageIndexes = new Map(album ? lightboxImages.map((image, index) => [image.src, index]) : []);
+const imageIndexes = new Map(
+  album?.sections.flatMap((section) => section.images).map((image, index) => [image.src, index]),
+);
+const hasLightbox = !needsPassword && (imageIndexes.size > 0 || collectionSlideshow.length > 0);
 const shouldShowSectionTitle = (title: string) =>
   Boolean(
     album &&
@@ -293,7 +294,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
           )
       }
       {
-        lightboxImages.length > 0 && !needsPassword && (
+        hasLightbox && (
           <div class="gallery-controls glass-rail" data-gallery-controls>
             <div class="gallery-controls-panel">
               <button class="button album-playback-button" type="button" data-slideshow-open>
@@ -439,21 +440,15 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
     }
 
     {
-      lightboxImages.length > 0 && !needsPassword && (
+      hasLightbox && (
         <dialog class="lightbox" aria-label={`${pageTitle} photograph viewer`} data-lightbox-dialog>
-          {project.type === "collection" && (
-            <div class="lightbox-items" hidden>
-              {lightboxImages.map((image) => (
-                <span
-                  data-lightbox-item
-                  data-lightbox-src={image.src}
-                  data-lightbox-alt={image.alt}
-                  data-lightbox-ratio={image.width / image.height}
-                  data-lightbox-project-slug={image.projectSlug}
-                  data-lightbox-project-title={image.projectTitle}
-                />
-              ))}
-            </div>
+          {collectionSlideshow.length > 0 && (
+            <script
+              is:inline
+              type="application/json"
+              id="collection-slideshow"
+              set:html={JSON.stringify(collectionSlideshow).replace(/</g, "\\u003c")}
+            />
           )}
           <div class="lightbox-frame" data-lightbox-frame tabindex="-1">
             <img src={placeholderImage} data-lightbox-image alt="" />
@@ -507,7 +502,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
     }
   </main>
   {
-    lightboxImages.length > 0 && !needsPassword && (
+    hasLightbox && (
       <script>
         import {
           photoSrcset,
@@ -517,6 +512,8 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
           thumbnailSrcset,
           transformedImageSrc,
         } from "@shared/images/local";
+
+        import type { CollectionSlideshow, LightboxImage } from "../../lib/collection-slideshow";
 
         const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");
         const lightboxImage = document.querySelector<HTMLImageElement>("[data-lightbox-image]");
@@ -537,10 +534,15 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
           document.querySelector<HTMLButtonElement>("[data-slideshow-shuffle]");
         const mosaicFullscreenButton =
           document.querySelector<HTMLButtonElement>("[data-mosaic-fullscreen]");
-        const lightboxItems = Array.from(
-          document.querySelectorAll<HTMLElement>("[data-lightbox-item], [data-lightbox-trigger]"),
-        );
         const triggers = Array.from(document.querySelectorAll<HTMLElement>("[data-lightbox-trigger]"));
+        const collectionData = document.getElementById("collection-slideshow");
+        const lightboxItems: LightboxImage[] = collectionData
+          ? (JSON.parse(collectionData.textContent!) as CollectionSlideshow).flatMap(({ photos }) => photos)
+          : triggers.map(({ dataset }) => ({
+              src: dataset.lightboxSrc!,
+              alt: dataset.lightboxAlt ?? "",
+              ratio: Number(dataset.lightboxRatio) || 1,
+            }));
         const gridImages = Array.from(document.querySelectorAll<HTMLImageElement>(".photo img"));
         const lazyImages = gridImages.filter((image) => image.hasAttribute("data-lazy"));
         type NetworkConnection = {
@@ -1281,15 +1283,9 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
           };
 
           const preloadOriginal = (
-            trigger: HTMLElement,
+            { src }: LightboxImage,
             fetchPriority: "high" | "low" = "low",
           ) => {
-            const src = trigger.dataset.lightboxSrc;
-
-            if (!src) {
-              return Promise.resolve(false);
-            }
-
             const cachedImage = preloadedImages.get(src);
 
             if (cachedImage) {
@@ -1335,7 +1331,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
             });
           };
 
-          const loadSlideshowImage = async (item: HTMLElement) => {
+          const loadSlideshowImage = async (item: LightboxImage) => {
             let budgetTimer: number | undefined;
             const budgetExpired = new Promise<boolean>((resolve) => {
               budgetTimer = window.setTimeout(() => resolve(false), slideshowLoadBudget);
@@ -1371,7 +1367,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
             fetchPriority: "high" | "low" = "low",
           ) => {
             const item = lightboxItems[itemIndex];
-            const source = item.dataset.lightboxSrc!;
+            const source = item.src;
             const src = storedPreviewSrc(source, 1400);
             const cachedImage = mosaicImageCache.get(src);
 
@@ -1420,7 +1416,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
             const scoreCandidates = (allowRecent: boolean) =>
               lightboxItems
                 .map((item, itemIndex) => {
-                  const ratio = Number(item.dataset.lightboxRatio) || 1;
+                  const ratio = item.ratio || 1;
                   const ratioDistance = Math.abs(Math.log(ratio / targetRatio));
 
                   return {
@@ -1538,7 +1534,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
             nextLayer.classList.remove("is-active");
             nextLayer.style.transitionDelay = initial ? `${tileIndex * 70}ms` : "0ms";
             nextLayer.sizes = shouldLimitLightboxPreloading() ? "22vw" : "34vw";
-            const source = item.dataset.lightboxSrc!;
+            const source = item.src;
             nextLayer.srcset = storedPreviewSrcset(source);
             nextLayer.src = storedPreviewSrc(source, 1400);
             await nextLayer.decode().catch(() => undefined);
@@ -1670,7 +1666,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
               return height > 0 ? width / height : 1;
             };
             const availablePhotoRatios = lightboxItems.map(
-              (item) => Number(item.dataset.lightboxRatio) || 1,
+              (item) => item.ratio || 1,
             );
             const ultrawidePhotoRatios = availablePhotoRatios.filter((ratio) => ratio >= 2.05);
             const featureUltrawide =
@@ -1736,7 +1732,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
                 const ratio =
                   itemIndex === undefined
                     ? undefined
-                    : Number(lightboxItems[itemIndex]?.dataset.lightboxRatio) || 1;
+                    : lightboxItems[itemIndex]?.ratio || 1;
 
                 return { ratio, tileIndex };
               })
@@ -2081,7 +2077,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
               slideshowTimer = undefined;
             }
 
-            const source = lightboxItem.dataset.lightboxSrc!;
+            const source = lightboxItem.src;
             const previewSrc = storedPreviewSrc(source, 1400);
             const previewSrcset = storedPreviewSrcset(source);
             const canHoldCurrentImage =
@@ -2112,7 +2108,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
 
                 lightboxImage.setAttribute("src", previewSrc);
                 lightboxImage.setAttribute("srcset", previewSrcset);
-                lightboxImage.setAttribute("alt", lightboxItem.dataset.lightboxAlt ?? "");
+                lightboxImage.setAttribute("alt", lightboxItem.alt);
                 lightboxImage.dataset.ready = "true";
                 lightboxImage.classList.remove("is-failed");
               });
@@ -2126,7 +2122,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
               fullImageApplied = true;
               lightboxImage.setAttribute("src", source);
               lightboxImage.setAttribute("srcset", photoSrcset(source));
-              lightboxImage.setAttribute("alt", lightboxItem.dataset.lightboxAlt ?? "");
+              lightboxImage.setAttribute("alt", lightboxItem.alt);
               lightboxImage.setAttribute("aria-busy", "false");
               lightboxImage.dataset.ready = "true";
               lightboxImage.classList.remove("is-loading");
@@ -2147,7 +2143,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
               if (imageLoadId === nextLoadId && dialog.hasAttribute("open") && previewLoaded) {
                 lightboxImage.setAttribute("src", previewSrc);
                 lightboxImage.setAttribute("srcset", previewSrcset);
-                lightboxImage.setAttribute("alt", lightboxItem.dataset.lightboxAlt ?? "");
+                lightboxImage.setAttribute("alt", lightboxItem.alt);
                 lightboxImage.setAttribute("aria-busy", "false");
                 lightboxImage.dataset.ready = "true";
                 lightboxImage.classList.remove("is-loading");
@@ -2201,7 +2197,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
 
               const hoverTimer = window.setTimeout(() => {
                 hoverPreloadTimers.delete(trigger);
-                void preloadOriginal(trigger);
+                void preloadOriginal(lightboxItems[index]);
               }, 100);
 
               hoverPreloadTimers.set(trigger, hoverTimer);
@@ -2214,7 +2210,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
                 hoverPreloadTimers.delete(trigger);
               }
             });
-            trigger.addEventListener("focus", () => preloadOriginal(trigger));
+            trigger.addEventListener("focus", () => preloadOriginal(lightboxItems[index]));
           });
 
           const openFullscreenSlideshow = () => {

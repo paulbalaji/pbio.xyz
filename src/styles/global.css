@@ -1672,10 +1672,6 @@ body.tone-about .page-hero {
   max-width: min(100%, 760px);
 }
 
-.lightbox-items {
-  display: none;
-}
-
 .album-auth {
   align-items: end;
   border-radius: var(--radius-panel);

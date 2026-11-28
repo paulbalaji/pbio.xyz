@@ -348,20 +348,15 @@ const checkRoute = async ({ page, route, viewport }) => {
     } else if (route.projectType === "collection") {
       const collectionMetrics = await page.evaluate((routeSlug) => {
         const cards = Array.from(document.querySelectorAll(".collection-grid .project-card"));
-        const lightboxItems = Array.from(document.querySelectorAll("[data-lightbox-item]"));
+        const data = document.getElementById("collection-slideshow");
+        const galleries = data ? JSON.parse(data.textContent) : [];
 
         return {
           childCount: cards.length,
           childHrefs: cards.map((card) => card.getAttribute("href") ?? ""),
           hasSlideshowButton: Boolean(document.querySelector("[data-slideshow-open]")),
-          lightboxItemCount: lightboxItems.length,
-          lightboxProjectSlugs: [
-            ...new Set(
-              lightboxItems
-                .map((item) => item.getAttribute("data-lightbox-project-slug"))
-                .filter(Boolean),
-            ),
-          ],
+          lightboxItemCount: galleries.reduce((count, gallery) => count + gallery.photos.length, 0),
+          lightboxProjectSlugs: [...new Set(galleries.map((gallery) => gallery.projectSlug))],
           routeSlug,
         };
       }, route.slug);
