@@ -276,7 +276,6 @@ const featuredItems = [
         </div>
         <ProjectCardGrid
           projects={siteProjects.listedCollections}
-          collectionTitleByProjectSlug={siteProjects.primaryCollectionTitleByProjectSlug}
           eagerCount={1}
           prioritizeFirst
         />
@@ -290,11 +289,9 @@ const featuredItems = [
         </div>
         <ProjectCardGrid
           projects={siteProjects.listedWorkProjects}
-          collectionTitleByProjectSlug={siteProjects.primaryCollectionTitleByProjectSlug}
+          collectionTitleForProject={(slug) => siteProjects.getPrimaryProjectCollectionContext(slug)?.collection.title}
           eagerCount={0}
           progressive
-          initialCount={18}
-          batchSize={18}
         />
       </div>
     </section>

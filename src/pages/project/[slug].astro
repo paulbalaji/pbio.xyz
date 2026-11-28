@@ -16,6 +16,7 @@ import {
 import { getAlbumView, type AlbumView } from "@shared/albums/model";
 import { getUnlockedAlbumSlugs } from "@shared/auth/album-access";
 import { verifyAlbumSession } from "@shared/auth/album-session";
+import { mapWithConcurrency } from "@shared/concurrency";
 import {
   albumSocialPreviewImage,
   placeholderImage,
@@ -155,46 +156,36 @@ if (project.type === "gallery") {
   if (project.type === "collection") {
     collectionGroups = siteProjects.getCollectionProjectGroups(project);
     const members = collectionGroups.flatMap((group) => group.projects);
-    unlockedCollectionProjectSlugs = await getUnlockedAlbumSlugs(
-      members
-        .filter((projectSummary) => projectSummary.locked)
-        .map((projectSummary) => projectSummary.slug),
-      Astro.request,
-      siteEnv,
-    );
+    const galleries = members.flatMap((member) => {
+      if (member.type !== "gallery" || member.locked) return [];
 
-    for (const galleryProject of members) {
-      if (
-        galleryProject.type !== "gallery" ||
-        (galleryProject.locked && !unlockedCollectionProjectSlugs.has(galleryProject.slug))
-      ) {
-        continue;
-      }
-      const collectionAlbumConfig = getRuntimeAlbumBySlug(galleryProject.slug, siteEnv);
-
-      if (!collectionAlbumConfig || collectionAlbumConfig.visibility === "password") {
-        continue;
-      }
-
-      // Load gallery manifests sequentially so collection pages do not fan out R2 reads at once.
-      // eslint-disable-next-line no-await-in-loop
-      const collectionAlbum = await getAlbumView(collectionAlbumConfig, bucket);
-
-      lightboxImages.push(
-        ...collectionAlbum.sections
-          .flatMap((section) => section.images)
-          .map((image) =>
-            Object.assign(image, {
-              projectSlug: galleryProject.slug,
-              projectTitle: galleryProject.title,
-            }),
-          ),
-      );
-    }
+      const config = getRuntimeAlbumBySlug(member.slug, siteEnv);
+      return config && config.visibility !== "password" ? [{ member, config }] : [];
+    });
+    const [unlockedSlugs, galleryImages] = await Promise.all([
+      getUnlockedAlbumSlugs(
+        members.filter((member) => member.locked).map((member) => member.slug),
+        Astro.request,
+        siteEnv,
+      ),
+      // Keep collection order and leave room for other Workers subrequests.
+      mapWithConcurrency(galleries, 4, async ({ member, config }) => {
+        const view = await getAlbumView(config, bucket);
+        return view.sections.flatMap((section) =>
+          section.images.map((image) => ({
+            ...image,
+            projectSlug: member.slug,
+            projectTitle: member.title,
+          })),
+        );
+      }),
+    ]);
+    unlockedCollectionProjectSlugs = unlockedSlugs;
+    lightboxImages = galleryImages.flat();
   }
 }
 
-const imageIndexes = new Map(lightboxImages.map((image, index) => [image.src, index]));
+const imageIndexes = new Map(album ? lightboxImages.map((image, index) => [image.src, index]) : []);
 const shouldShowSectionTitle = (title: string) =>
   Boolean(
     album &&

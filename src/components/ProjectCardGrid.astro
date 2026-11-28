@@ -1,10 +1,6 @@
 ---
 import ProjectCard from "@components/ProjectCard.astro";
-import {
-  getPrimaryProjectCollectionContext,
-  getProjectSummaryBySlug,
-  type ProjectSummary,
-} from "@config/projects";
+import type { ProjectSummary } from "@config/projects";
 
 type Props = {
   projects: ProjectSummary[];
@@ -12,30 +8,26 @@ type Props = {
   gridClass?: string;
   collectionSlug?: string;
   collectionTitle?: string;
-  collectionTitleByProjectSlug?: Record<string, string | undefined>;
+  collectionTitleForProject?: (slug: string) => string | undefined;
   eagerCount?: number;
   prioritizeFirst?: boolean;
   progressive?: boolean;
-  initialCount?: number;
-  batchSize?: number;
 };
 
 const {
   projects,
-  unlockedProjectSlugs = new Set<string>(),
+  unlockedProjectSlugs,
   gridClass = "",
   collectionSlug,
   collectionTitle,
-  collectionTitleByProjectSlug = {},
+  collectionTitleForProject,
   eagerCount = 2,
   prioritizeFirst = false,
   progressive = false,
-  initialCount = 18,
-  batchSize = 18,
 } = Astro.props;
 
 const shouldShowLock = (project: ProjectSummary) =>
-  project.locked && !unlockedProjectSlugs.has(project.slug);
+  project.locked && !unlockedProjectSlugs?.has(project.slug);
 
 const projectHref = (project: ProjectSummary) => {
   if (!collectionSlug) {
@@ -48,19 +40,12 @@ const projectHref = (project: ProjectSummary) => {
   return `${url.pathname}${url.search}`;
 };
 
-const projectCollectionTitle = (project: ProjectSummary) => {
-  if (collectionSlug) {
-    return collectionTitle ?? getProjectSummaryBySlug(collectionSlug)?.title;
-  }
+const projectCollectionTitle = (project: ProjectSummary) =>
+  collectionTitle ?? collectionTitleForProject?.(project.slug);
 
-  return (
-    collectionTitleByProjectSlug[project.slug] ??
-    getPrimaryProjectCollectionContext(project.slug)?.collection.title
-  );
-};
-
-const initialProjects = progressive ? projects.slice(0, initialCount) : projects;
-const remainingProjects = progressive ? projects.slice(initialCount) : [];
+const batchSize = 18;
+const initialProjects = progressive ? projects.slice(0, batchSize) : projects;
+const remainingProjects = progressive ? projects.slice(batchSize) : [];
 const projectBatches = Array.from(
   { length: Math.ceil(remainingProjects.length / batchSize) },
   (_value, index) => remainingProjects.slice(index * batchSize, (index + 1) * batchSize),

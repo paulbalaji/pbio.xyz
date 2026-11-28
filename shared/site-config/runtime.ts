@@ -132,7 +132,6 @@ export type SiteProjectData = {
   listedCollections: ProjectSummary[];
   listedProjects: ProjectSummary[];
   listedWorkProjects: ProjectSummary[];
-  primaryCollectionTitleByProjectSlug: Record<string, string>;
 };
 
 const siteConfigPending = new Map<string, Promise<{ source: SiteConfigSource; value: unknown }>>();
@@ -729,14 +728,6 @@ const createSiteProjectData = (
         .filter((summary): summary is ProjectSummary => Boolean(summary)),
     }));
 
-  const primaryCollectionTitleByProjectSlug = Object.fromEntries(
-    listedWorkProjects.flatMap((project) => {
-      const context = getPrimaryProjectCollectionContext(project.slug);
-
-      return context ? [[project.slug, context.collection.title]] : [];
-    }),
-  );
-
   return {
     albumPreviews: previews,
     getCollectionProjectGroups,
@@ -746,7 +737,6 @@ const createSiteProjectData = (
     listedCollections,
     listedProjects,
     listedWorkProjects,
-    primaryCollectionTitleByProjectSlug,
   };
 };
 
