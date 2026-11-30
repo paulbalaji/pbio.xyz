@@ -493,9 +493,9 @@ export const trackerPosters: Record<string, TrackerPoster> = {
   },
   "good-omens": { key: "tracker/posters/good-omens-851e482a.webp", width: 480, height: 720 },
   "grand-theft-auto-iv": {
-    key: "tracker/posters/grand-theft-auto-iv-59492ca8.webp",
-    width: 600,
-    height: 900,
+    key: "tracker/posters/grand-theft-auto-iv-60520992.webp",
+    width: 720,
+    height: 898,
   },
   "grand-theft-auto-v": {
     key: "tracker/posters/grand-theft-auto-v-e60af3e0.webp",
@@ -513,9 +513,9 @@ export const trackerPosters: Record<string, TrackerPoster> = {
     height: 900,
   },
   "grand-theft-auto-vi": {
-    key: "tracker/posters/grand-theft-auto-vi-ecda9cdf.webp",
+    key: "tracker/posters/grand-theft-auto-vi-78033a41.webp",
     width: 720,
-    height: 1280,
+    height: 720,
   },
   "greyhound-2020": {
     key: "tracker/posters/greyhound-2020-a1a77b41.webp",
