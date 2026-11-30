@@ -493,9 +493,9 @@ export const trackerPosters: Record<string, TrackerPoster> = {
   },
   "good-omens": { key: "tracker/posters/good-omens-851e482a.webp", width: 480, height: 720 },
   "grand-theft-auto-iv": {
-    key: "tracker/posters/grand-theft-auto-iv-60520992.webp",
-    width: 720,
-    height: 898,
+    key: "tracker/posters/grand-theft-auto-iv-205d129a.webp",
+    width: 600,
+    height: 900,
   },
   "grand-theft-auto-v": {
     key: "tracker/posters/grand-theft-auto-v-e60af3e0.webp",
