@@ -498,17 +498,17 @@ export const trackerPosters: Record<string, TrackerPoster> = {
     height: 900,
   },
   "grand-theft-auto-v": {
-    key: "tracker/posters/grand-theft-auto-v-e60af3e0.webp",
+    key: "tracker/posters/grand-theft-auto-v-277e4d1d.webp",
     width: 600,
     height: 900,
   },
   "grand-theft-auto-v-xbox-360": {
-    key: "tracker/posters/grand-theft-auto-v-xbox-360-e60af3e0.webp",
-    width: 600,
-    height: 900,
+    key: "tracker/posters/grand-theft-auto-v-xbox-360-fc9bce0f.webp",
+    width: 640,
+    height: 960,
   },
   "grand-theft-auto-v-xbox-one": {
-    key: "tracker/posters/grand-theft-auto-v-xbox-one-e60af3e0.webp",
+    key: "tracker/posters/grand-theft-auto-v-xbox-one-bab460ee.webp",
     width: 600,
     height: 900,
   },
