@@ -448,10 +448,11 @@ rejects(
 rejects(base(), { deckSize: 1, ids: ["x-film", "x-film"] }, /favourites\.ids: duplicate "x-film"$/);
 rejects(base(), { deckSize: 2, ids: ["x-film"] }, /deckSize: 2 exceeds the 1 favourites$/);
 rejects(base(), { ...baseFavourites, ids: [] }, /favourites\.ids: expected a non-empty array$/);
-rejects(
-  withEntry({ ...show, seasons: [{ number: 1, status: "in-progress", on: today }] }),
-  { deckSize: 1, ids: ["x-show"] },
-  /favourites\.ids: "x-show" has no finished record$/,
+const activeShow = { ...show, seasons: [{ number: 1, status: "in-progress", on: today }] };
+const activeFavourites = { deckSize: 1, ids: [active.id, activeShow.id] };
+assert.deepEqual(
+  parseTrackerCollection([...withEntry(activeShow), active], activeFavourites).favourites,
+  activeFavourites,
 );
 rejectsEntry(
   { ...show, seasons: [...show.seasons, { number: 1, status: "completed" }] },

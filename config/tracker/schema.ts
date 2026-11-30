@@ -222,22 +222,16 @@ const parseEntry = (value: unknown, path: string): TrackerEntry => {
   return strip(entry);
 };
 
-/** A favourite must have a finished record: a watch, playthrough, play or season. */
-export const hasFinishedRecord = (entry: TrackerEntry) =>
-  entry.kind === "tv"
-    ? (entry.seasons ?? []).some((season) => season.status !== "in-progress")
-    : (entry.viewings ?? []).some((viewing) => viewing.status !== "in-progress");
-
 export const parseTrackerCollection = (
   entriesValue: unknown,
   favouritesValue: unknown,
 ): TrackerCollection => {
   if (!Array.isArray(entriesValue)) return fail("entries", "expected an array");
   const entries = entriesValue.map((entry, index) => parseEntry(entry, `entries[${index}]`));
-  const byId = new Map<string, TrackerEntry>();
+  const entryIds = new Set<string>();
   for (const entry of entries) {
-    if (byId.has(entry.id)) fail("entries", `duplicate id "${entry.id}"`);
-    byId.set(entry.id, entry);
+    if (entryIds.has(entry.id)) fail("entries", `duplicate id "${entry.id}"`);
+    entryIds.add(entry.id);
   }
   const record = object(favouritesValue, "favourites", ["deckSize", "ids"]);
   const deckSize = positiveInteger(record.deckSize, "favourites.deckSize");
@@ -245,9 +239,7 @@ export const parseTrackerCollection = (
     string(id, `favourites.ids[${index}]`),
   );
   for (const id of ids) {
-    const entry = byId.get(id);
-    if (!entry) fail("favourites.ids", `unknown entry "${id}"`);
-    else if (!hasFinishedRecord(entry)) fail("favourites.ids", `"${id}" has no finished record`);
+    if (!entryIds.has(id)) fail("favourites.ids", `unknown entry "${id}"`);
     if (ids.indexOf(id) !== ids.lastIndexOf(id)) fail("favourites.ids", `duplicate "${id}"`);
   }
   if (deckSize > ids.length)

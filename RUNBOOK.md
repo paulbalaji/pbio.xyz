@@ -277,7 +277,7 @@ the canonical files by hand and push.
   - `sources` is provenance for editing and is not rendered or shipped to the browser. Game
     `completion` types are shown publicly in the detail modal.
 - `config/tracker/favourites.json` holds the ordered favourite ids and the fan's deck size. A
-  favourite must exist and have a finished record.
+  favourite can be any tracked title, including one in progress.
 - For a new show, add the TV entry first, then add its TVmaze seasons to
   `config/tracker/seasons.json` with `pnpm tracker:seasons:refresh -- --add <entryId>=<tvmazeShowId>`
   (append `:<season>` for a show that shares one TVmaze series, such as Power Rangers; the season
