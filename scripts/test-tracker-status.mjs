@@ -85,7 +85,7 @@ const current = entries.filter(hasActiveRecord);
 for (const entry of entries)
   assert.equal(tracker.isInProgress(entry), hasActiveRecord(entry), entry.id);
 for (const entry of current)
-  assert.match(tracker.historyLabel(entry, context), /in progress|Rewatching/, entry.id);
+  assert.match(tracker.historyLabel(entry, context), /in progress|rewatching/i, entry.id);
 
 // In progress first, then the latest `on` on any record (or lastActivityOn), then title.
 const order = (collection, ctx = context) =>

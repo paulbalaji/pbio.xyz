@@ -7432,7 +7432,7 @@
       {
         "status": "completed",
         "on": "2013-04-09",
-        "rating": 10,
+        "rating": 9.5,
         "completion": "Main story"
       }
     ],
@@ -7450,7 +7450,7 @@
     "viewings": [
       {
         "status": "played",
-        "rating": 10
+        "rating": 9
       }
     ],
     "sources": [
@@ -7468,7 +7468,7 @@
       {
         "status": "completed",
         "on": "2013-09-29",
-        "rating": 10,
+        "rating": 9,
         "completion": "Main story"
       }
     ],
@@ -7486,13 +7486,31 @@
     "viewings": [
       {
         "status": "played",
-        "rating": 10
+        "rating": 9
       }
     ],
     "sources": [
       {
         "name": "TrueAchievements",
         "url": "https://www.trueachievements.com/game/Grand-Theft-Auto-V-Xbox-One"
+      }
+    ]
+  },
+  {
+    "id": "grand-theft-auto-vi",
+    "kind": "game",
+    "title": "Grand Theft Auto VI",
+    "year": 2026,
+    "viewings": [
+      {
+        "status": "in-progress",
+        "on": "2026-11-30"
+      }
+    ],
+    "sources": [
+      {
+        "name": "TrueAchievements",
+        "url": "https://www.trueachievements.com/game/Grand-Theft-Auto-VI"
       }
     ]
   },

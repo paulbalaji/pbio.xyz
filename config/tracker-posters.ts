@@ -512,6 +512,11 @@ export const trackerPosters: Record<string, TrackerPoster> = {
     width: 600,
     height: 900,
   },
+  "grand-theft-auto-vi": {
+    key: "tracker/posters/grand-theft-auto-vi-ecda9cdf.webp",
+    width: 720,
+    height: 1280,
+  },
   "greyhound-2020": {
     key: "tracker/posters/greyhound-2020-a1a77b41.webp",
     width: 600,
