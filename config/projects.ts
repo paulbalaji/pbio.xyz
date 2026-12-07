@@ -385,13 +385,13 @@ export const configProjects: ConfigProject[] = [
     type: "collection",
     title: "Saint Church",
     description: "",
-    date: "2026-11-20",
+    date: "2026-12-06",
     dateDisplay: "month",
-    sortDate: "2026-11-20T10:13:58Z",
     cover: saintChurchCover,
     groups: [
       {
         projectSlugs: [
+          "shoreditch-carols",
           "renaissance-london-2026",
           "jpg",
           "trust-your-hand",

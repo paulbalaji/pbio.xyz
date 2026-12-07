@@ -25,6 +25,19 @@ export const getStaticAlbumPreview = (slug: string | undefined) =>
   slug && Object.hasOwn(albumCovers, slug) ? albumCovers[slug as AlbumSlug] : undefined;
 
 export const albums: Record<string, AlbumConfig> = {
+  shoreditchCarols: {
+    slug: "shoreditch-carols",
+    title: "Shoreditch Carols",
+    description: "",
+    prefix: "albums/shoreditch-carols/",
+    visibility: "public",
+    listed: true,
+    cover: coverFor("shoreditch-carols"),
+    location: "Shoreditch, London",
+    date: "2026-12-06",
+    dateDisplay: "day",
+    imageSlug: "shoreditch-carols",
+  },
   jerub: {
     slug: "jerub",
     title: "JERUB",

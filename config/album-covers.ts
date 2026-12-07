@@ -47,7 +47,8 @@ export type AlbumSlug =
   | "manchester"
   | "munich"
   | "new-york"
-  | "washington";
+  | "washington"
+  | "shoreditch-carols";
 
 export const albumCovers = {
   jerub: {
@@ -1029,6 +1030,45 @@ export const albumCovers = {
         alt: "Washington photograph",
         width: 4716,
         height: 3144,
+      },
+    ],
+  },
+  "shoreditch-carols": {
+    cover: {
+      src: "/r2/albums/shoreditch-carols/6be5ea8e6b1e47290e697a0a.jpg",
+      objectKey: "albums/shoreditch-carols/6be5ea8e6b1e47290e697a0a.jpg",
+      alt: "Shoreditch Carols photograph",
+      width: 6881,
+      height: 4587,
+    },
+    featured: [
+      {
+        src: "/r2/albums/shoreditch-carols/5957284b52aa406a55d8e025.jpg",
+        objectKey: "albums/shoreditch-carols/5957284b52aa406a55d8e025.jpg",
+        alt: "Shoreditch Carols photograph",
+        width: 7499,
+        height: 4991,
+      },
+      {
+        src: "/r2/albums/shoreditch-carols/5cbd1bf30630135e71074ebf.jpg",
+        objectKey: "albums/shoreditch-carols/5cbd1bf30630135e71074ebf.jpg",
+        alt: "Shoreditch Carols photograph",
+        width: 6960,
+        height: 4640,
+      },
+      {
+        src: "/r2/albums/shoreditch-carols/7d3260a1e8de1bc9fda41787.jpg",
+        objectKey: "albums/shoreditch-carols/7d3260a1e8de1bc9fda41787.jpg",
+        alt: "Shoreditch Carols photograph",
+        width: 6960,
+        height: 4640,
+      },
+      {
+        src: "/r2/albums/shoreditch-carols/52c0f82270bd730bc6e5dbfa.jpg",
+        objectKey: "albums/shoreditch-carols/52c0f82270bd730bc6e5dbfa.jpg",
+        alt: "Shoreditch Carols photograph",
+        width: 6960,
+        height: 4640,
       },
     ],
   },
