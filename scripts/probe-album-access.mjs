@@ -210,6 +210,7 @@ const runPasswordPageProbe = async () => {
     signal: AbortSignal.timeout(20_000),
   });
   const body = await response.text();
+  const referrerPolicy = response.headers.get("Referrer-Policy");
   const hasAuthForm = isAuthForm(body) && !body.includes("No password set yet.");
   const hasGalleryMarkup = body.includes("data-lightbox-trigger");
   const ogImage = body
@@ -225,7 +226,12 @@ const runPasswordPageProbe = async () => {
     socialPreview.searchParams.get("preview") === "social" &&
     socialPreview.searchParams.get("w") === "900" &&
     twitterImage === ogImage;
-  const ok = response.status === 200 && hasAuthForm && !hasGalleryMarkup && hasSocialCoverPreview;
+  const ok =
+    response.status === 200 &&
+    referrerPolicy === "same-origin" &&
+    hasAuthForm &&
+    !hasGalleryMarkup &&
+    hasSocialCoverPreview;
 
   return {
     hasAuthForm,
@@ -233,6 +239,7 @@ const runPasswordPageProbe = async () => {
     hasSocialCoverPreview,
     name: "password project page exposes only its social cover preview",
     ok,
+    referrerPolicy,
     status: response.status,
   };
 };

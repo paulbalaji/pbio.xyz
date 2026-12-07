@@ -60,7 +60,8 @@ const responseForBrowser = (response: Response, album: AlbumConfig | undefined) 
     "Content-Security-Policy",
     "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
   );
-  headers.set("Referrer-Policy", "no-referrer");
+  // Browsers need to send the page's origin with the gallery password form.
+  headers.set("Referrer-Policy", album?.visibility === "password" ? "same-origin" : "no-referrer");
   headers.set("X-Content-Type-Options", "nosniff");
 
   // Cloudflare-CDN-Cache-Control, emitted by Astro's cache provider, controls the
