@@ -2038,7 +2038,7 @@
     "tvmaze": 44458,
     "url": "https://www.tvmaze.com/shows/44458/ted-lasso",
     "premieredOn": "2020-08-14",
-    "status": "To Be Determined",
+    "status": "Running",
     "seasons": [
       {
         "number": 1,
@@ -2059,6 +2059,9 @@
         "number": 4,
         "premieredOn": "2026-08-05",
         "episodes": 10
+      },
+      {
+        "number": 5
       }
     ]
   },
@@ -2504,6 +2507,9 @@
         "number": 3,
         "premieredOn": "2026-11-11",
         "episodes": 8
+      },
+      {
+        "number": 4
       }
     ]
   },
@@ -2757,7 +2763,7 @@
     "tvmaze": 64950,
     "url": "https://www.tvmaze.com/shows/64950/visionquest",
     "premieredOn": "2026-10-13",
-    "status": "Running",
+    "status": "To Be Determined",
     "seasons": [
       {
         "number": 1,
