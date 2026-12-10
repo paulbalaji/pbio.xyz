@@ -52,6 +52,7 @@ export type MediaProject = {
     provider: "youtube";
     videoId: string;
     title: string;
+    startSeconds?: number;
   };
 };
 
@@ -288,6 +289,21 @@ export const configProjects: ConfigProject[] = [
     },
   },
   {
+    slug: "cadent-006",
+    type: "media",
+    title: "Cadent 006",
+    description: "Cadent Music’s live worship set at Renaissance Festival in London.",
+    date: "2026-12-09",
+    dateDisplay: "day",
+    cover: youtubeCover("fetgt9RO_pk", "Cadent 006 video still."),
+    media: {
+      provider: "youtube",
+      title: "CADENT LIVE / SPONTANEOUS WORSHIP SET / RENAISSANCE FESTIVAL | 006",
+      videoId: "fetgt9RO_pk",
+      startSeconds: 3,
+    },
+  },
+  {
     slug: "kca-carol-service-2025",
     type: "media",
     title: "KCA Carol Service 2025",
@@ -357,12 +373,12 @@ export const configProjects: ConfigProject[] = [
     type: "collection",
     title: "Cadent Music",
     description: "",
-    date: "2026-08-30",
+    date: "2026-12-09",
     dateDisplay: "month",
     cover: youtubeCover("QrX6i4V8uxk", "Cadent video collection still."),
     groups: [
       {
-        projectSlugs: ["cadent-001", "cadent-002", "cadent-004"],
+        projectSlugs: ["cadent-001", "cadent-002", "cadent-004", "cadent-006"],
       },
     ],
   },

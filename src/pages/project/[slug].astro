@@ -379,7 +379,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
           <div class="project-media-shell">
             <div class="project-embed">
               <iframe
-                src={`https://www.youtube-nocookie.com/embed/${project.media.videoId}`}
+                src={`https://www.youtube-nocookie.com/embed/${project.media.videoId}${project.media.startSeconds ? `?start=${project.media.startSeconds}` : ""}`}
                 title={project.media.title}
                 loading="lazy"
                 allow="clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
