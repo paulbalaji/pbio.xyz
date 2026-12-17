@@ -105,14 +105,16 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Verify private gallery bindings and probe configuration
+      - name: Validate album probe configuration
+        env:
+          ALBUM_PROBE_CONFIG: ${{ secrets.ALBUM_PROBE_CONFIG }}
+          ALBUM_PROBE_REQUIRE_PRIVATE: "1"
+        run: node scripts/probe-album-access.mjs --validate-config
+      - name: Verify private gallery bindings
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          ALBUM_PROBE_CONFIG: ${{ secrets.ALBUM_PROBE_CONFIG }}
-          ALBUM_PROBE_REQUIRE_PRIVATE: "1"
         run: |
-          node scripts/probe-album-access.mjs --validate-config
           for worker in pbio-xyz-site pbio-xyz-images; do
             pnpm exec cf workers secrets list --worker "$worker" |
               jq -e 'map(.name) as $names | (["ALBUM_AUTH_SECRET", "ALBUM_PASSWORD_HASHES", "PRIVATE_ALBUMS"] - $names) == []' >/dev/null ||

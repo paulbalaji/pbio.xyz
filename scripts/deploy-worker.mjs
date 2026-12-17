@@ -30,25 +30,20 @@ if (
 }
 
 const origin = verifyUrl.origin;
-const probeEnv = Object.fromEntries(
-  Object.entries(process.env).filter(([name]) => name.startsWith("ALBUM_PROBE_")),
-);
-const deployEnv = Object.fromEntries(
-  Object.entries(process.env).filter(([name]) => !name.startsWith("ALBUM_PROBE_")),
-);
-
-const childEnv = (overrides = {}) =>
-  Object.fromEntries(
-    Object.entries({
-      ...deployEnv,
-      ...overrides,
-    }).filter(([, value]) => value !== undefined),
-  );
+const baseEnv = {};
+const probeEnv = {};
+const deployEnv = {};
+for (const [name, value] of Object.entries(process.env)) {
+  if (name.startsWith("ALBUM_PROBE_")) probeEnv[name] = value;
+  else if (name === "CLOUDFLARE_API_TOKEN" || name === "CLOUDFLARE_ACCOUNT_ID")
+    deployEnv[name] = value;
+  else baseEnv[name] = value;
+}
 
 const run = (command, commandArgs, options = {}) =>
   new Promise((resolve, reject) => {
     const child = spawn(command, commandArgs, {
-      env: childEnv(options.env),
+      env: { ...baseEnv, ...options.env },
       cwd: options.cwd,
       stdio: "inherit",
     });
@@ -66,7 +61,7 @@ const run = (command, commandArgs, options = {}) =>
 
 const gitSha = await new Promise((resolve, reject) => {
   let output = "";
-  const child = spawn("git", ["rev-parse", "--short", "HEAD"]);
+  const child = spawn("git", ["rev-parse", "--short", "HEAD"], { env: baseEnv });
 
   child.stdout.on("data", (chunk) => {
     output += chunk;
@@ -129,10 +124,11 @@ deployArgs.push("--message", `git:${gitSha}`);
 if (!preview) {
   await run("pnpm", ["exec", "cf", "deploy", "--message", `git:${gitSha}`], {
     cwd: "workers/www-redirect",
+    env: deployEnv,
   });
 }
 
-await run("pnpm", deployArgs);
+await run("pnpm", deployArgs, { env: deployEnv });
 
 // `cf deploy` returns before every edge serves the new version, and smoke checks against the
 // old one fail. Wait until each prerendered page is served byte-for-byte from this build and its
