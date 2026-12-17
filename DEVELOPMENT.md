@@ -12,9 +12,12 @@ nvm use
 pnpm install --frozen-lockfile
 ```
 
-The pinned tools are Node 26.12.1 and pnpm 12.14.0.
+The pinned tools are Node 26.15.1 and pnpm 12.29.0.
+`pnpm check` runs TypeScript 7 on the project and checks Astro components with
+`tools/astro-check`. That workspace needs the TypeScript 6 compiler API until
+`@astrojs/check` supports TypeScript 7. Keep both checks enabled.
 Cloudflare operations use the pinned `cf` CLI.
-The stack uses Astro 7.4, Cloudflare adapter v15 beta, and Cloudflare Vite plugin v2 beta;
+The stack uses Astro 7.5, Cloudflare adapter v15, and Cloudflare Vite plugin v2;
 Wrangler is no longer installed. Worker packages share the root pnpm workspace and lockfile.
 
 `cloudflare.config.ts` owns runtime bindings, routes, cache policy, and schedules. Standalone Workers
@@ -30,7 +33,7 @@ Only `--mode prod` selects the production site and apex route. Default builds (V
 mode), local development, and `--mode preview` select the route-less preview Worker. Deployment
 scripts build and deploy with the same explicit mode and validate the build output before upload.
 Astro dev/build commands run directly because the current `cf` framework detector rejects apps at a
-pnpm workspace root. Astro's adapter emits the same `.cloudflare/output/v0/` Build Output, deployed
+pnpm workspace root. Astro's adapter emits the same `.cloudflare/output/v1/` Build Output, deployed
 with `cf deploy --prebuilt --mode <mode>`. Standalone Worker packages use `cf build`/`cf deploy`.
 `pnpm build` keeps the type check before `astro build`.
 

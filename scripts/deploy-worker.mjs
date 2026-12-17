@@ -84,7 +84,7 @@ if (!skipBuild) {
   await run("pnpm", ["exec", "astro", "build", "--mode", mode]);
 }
 
-const outputDirectory = ".cloudflare/output/v0";
+const outputDirectory = ".cloudflare/output/v1";
 const buildContext = JSON.parse(
   await readFile(`${outputDirectory}/config.json`, "utf8"),
 ).buildContext;
