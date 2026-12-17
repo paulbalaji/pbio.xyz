@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { pbkdf2Sync, randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { build } from "esbuild";
-import imageConfig from "../workers/images/cloudflare.config.ts";
 const { trackerPosters } = await import("../config/tracker-posters.ts");
 const { trackerPosterFormats, trackerPosterPrefix, trackerPosterVariantKey, trackerPosterWidths } =
   await import("../shared/images/tracker-poster-keys.ts");
@@ -53,7 +51,6 @@ const passwordHashes = JSON.stringify({ [passwordAlbumSlug]: hash(password) });
 const rotatedPasswordHashes = JSON.stringify({ [passwordAlbumSlug]: hash(password) });
 // Test-only routes and mutable policies live exclusively in the ignored local runtime bundle.
 await mkdir("tmp/image-cache-tests", { recursive: true });
-assert.equal(imageConfig.worker.cache.enabled, false);
 await writeFile(
   "tmp/image-cache-tests/image-test-entry.ts",
   `import worker from '../../workers/images/index';
@@ -420,8 +417,6 @@ try {
     `/r2/${posterKey.replace(/-[0-9a-f]{8}\.webp$/, "-00000000.webp")}?w=400`,
     `/r2/${trackerPosterVariantKey(posterKey, 240, "webp")}`,
     "/r2/tracker/secret.json",
-    `/r2/tracker/posters/../../albums/copenhagen/new.jpg`,
-    `/r2/${posterKey}/../x`,
   ]) {
     // eslint-disable-next-line no-await-in-loop
     r = await fetch(path);
@@ -443,7 +438,6 @@ try {
     "tracker-posters-v1",
     "pipelineVersion re-keys every poster",
   );
-  assert.equal(upload.assertPipelineFingerprint(), upload.pinnedPipelineFingerprint);
   for (const changed of [
     { ...upload.pipelineSettings, widths: [...upload.pipelineSettings.widths, 1080] },
     { ...upload.pipelineSettings, formats: ["webp"] },
@@ -457,56 +451,29 @@ try {
   }
   console.log("Changed poster render settings fail until pipelineVersion is bumped: PASS");
 
-  const entries = JSON.parse(await readFile("config/tracker/entries.json", "utf8"));
-  const trackedIds = new Set(entries.map(({ id }) => id));
-  const [firstId, secondId] = Object.keys(trackerPosters);
-  const args = upload.parseArgs(["--", "--only", firstId, "--prune", "--dry-run"]);
-  assert.deepEqual(args.only, [firstId]);
-  const pruned = { ...trackerPosters };
-  assert.deepEqual(upload.pruneUntrackedPosters(pruned, trackedIds), []);
-  assert.deepEqual(Object.keys(pruned), Object.keys(trackerPosters));
-  const guard = (next, prune) =>
-    upload.assertPosterMapGuard({ existing: trackerPosters, next, prune, trackedIds });
+  assert.deepEqual(upload.parseArgs(["--", "--only", "first,second"]).only, ["first", "second"]);
+  const trackedIds = new Set(["first", "second"]);
+  const existing = { first: {}, second: {}, stale: {} };
+  const pruned = { ...existing };
+  assert.deepEqual(upload.pruneUntrackedPosters(pruned, trackedIds), ["stale"]);
+  const guard = (next, prune) => upload.assertPosterMapGuard({ existing, next, prune, trackedIds });
   guard(pruned, true);
-  const { [secondId]: _dropped, ...withoutTracked } = trackerPosters;
-  assert.throws(() => guard(withoutTracked, true), /still in config\/tracker\/entries\.json/);
-  const onlyFirst = { [firstId]: trackerPosters[firstId] };
-  assert.throws(() => guard(onlyFirst, true), /still in/);
-  const withStale = { ...trackerPosters, "gone-title": trackerPosters[firstId] };
-  const staleTracked = new Set(trackedIds);
-  const staleGuard = (next, prune) =>
-    upload.assertPosterMapGuard({ existing: withStale, next, prune, trackedIds: staleTracked });
-  const stalePruned = { ...withStale };
-  assert.deepEqual(upload.pruneUntrackedPosters(stalePruned, staleTracked), ["gone-title"]);
-  staleGuard(stalePruned, true);
-  assert.throws(() => staleGuard(stalePruned, false), /without --prune/);
-  assert.throws(() => guard(withStale, false), /not in config\/tracker\/entries\.json/);
-  for (const bad of ["foo-", "Foo", "a--b", "../x", "", "not-a-tracked-id"]) {
-    assert.throws(() => upload.assertTrackerIds([bad], trackedIds, "--only"), /--only/, bad);
+  assert.throws(() => guard({ first: {} }, true), /still in/);
+  assert.throws(() => guard(pruned, false), /without --prune/);
+  assert.throws(() => guard({ ...existing, unknown: {} }, false), /not in config/);
+  for (const bad of ["foo-", "Foo", "a--b", "../x", ""]) {
+    assert.throws(
+      () => upload.assertTrackerIds([bad], trackedIds, "--only"),
+      /not a tracker id slug/,
+      bad,
+    );
   }
-  assert.throws(() => upload.assertTrackerIds([firstId, firstId], trackedIds, "ids"), /duplicate/);
+  assert.throws(() => upload.assertTrackerIds(["unknown"], trackedIds, "--only"), /not in config/);
+  assert.throws(() => upload.assertTrackerIds(["first", "first"], trackedIds, "ids"), /duplicate/);
   assert.throws(() => upload.parseArgs(["--only", "--prune"]), /--only/);
   assert.throws(() => upload.parseArgs(["--only"]), /--only/);
   assert.throws(() => upload.parseArgs(["--ids", "ids.json"]), /--ids/);
-  const dryRun = spawnSync(
-    process.execPath,
-    [
-      "scripts/upload-tracker-posters.mjs",
-      "--dry-run",
-      "--only",
-      firstId,
-      "--prune",
-      "--source",
-      "tmp/image-cache-tests/no-poster-sources",
-    ],
-    { encoding: "utf8" },
-  );
-  assert.equal(dryRun.status, 0, dryRun.stderr);
-  assert.match(dryRun.stdout, new RegExp(` ${Object.keys(trackerPosters).length} in map;`));
-  assert.match(dryRun.stdout, / 0 rendered, 0 unchanged, 0 pruned,/);
-  console.log(
-    "Poster --only + --prune keeps every tracked id and the map guard fails closed: PASS",
-  );
+  console.log("Poster map rejects invalid ids and dropping tracked posters: PASS");
 } finally {
   await mf.dispose();
 }

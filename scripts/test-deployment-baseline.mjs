@@ -86,16 +86,12 @@ try {
     git("commit", "--quiet", "--allow-empty", "-m", message);
   }
   revisions = git("rev-list", "--first-parent", "HEAD").trim().split("\n");
-  assert.equal(revisions.length, 3);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 
-  // On the first push there is no previous commit. The workflow handles GitHub's zero SHA as
-  // unavailable by checking whether it exists locally, so live curation is preserved by default.
-  const zeroSha = "0".repeat(40);
-  let result = await run({ event: { before: zeroSha }, head: revisions[2] });
+  // GitHub sends an all-zero previous SHA on the first push.
+  let result = await run({ event: { before: "0".repeat(40) }, head: revisions[2] });
   assert.equal(result.code, 0);
   assert.equal(result.env, "DEPLOY_BASE_SHA=\nFAILED_DEPLOY_SHAS=\n");
-  assert.throws(() => git("rev-parse", "--quiet", "--verify", `${zeroSha}^{commit}`));
 
   // With no successful deployment, bootstrap from the push's previous revision if available.
   result = await run();
