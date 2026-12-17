@@ -26,9 +26,13 @@ import { loadSiteProjects } from "@shared/site-config/runtime";
 
 const slug = Astro.params.slug ?? "";
 const bucket = siteEnv.PHOTO_BUCKET;
-const siteProjects = await loadSiteProjects(bucket);
-const { albumPreviews } = siteProjects;
 const albumConfig = getRuntimeAlbumBySlug(slug, siteEnv);
+// Public gallery manifests are independent of collection membership and cover curation.
+const [siteProjects, publicAlbum] = await Promise.all([
+  loadSiteProjects(bucket),
+  albumConfig?.visibility === "public" ? getAlbumView(albumConfig, bucket) : undefined,
+]);
+const { albumPreviews } = siteProjects;
 const project =
   siteProjects.getProjectBySlug(slug) ??
   (albumConfig?.listed === false
@@ -81,7 +85,7 @@ if (project.type === "gallery") {
   needsPassword = isPasswordAlbum && !hasAlbumSession;
   album = needsPassword
     ? { ...albumConfig, sections: [] }
-    : await getAlbumView(albumConfig, bucket);
+    : (publicAlbum ?? (await getAlbumView(albumConfig, bucket)));
 
   const coverImage =
     albumConfig.listed === false

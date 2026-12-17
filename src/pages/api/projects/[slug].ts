@@ -6,44 +6,25 @@ import { siteEnv } from "../../../lib/cloudflare-env";
 
 export const GET: APIRoute = async ({ params }) => {
   const slug = params.slug ?? "";
-  const projectData = await loadSiteProjects(siteEnv.PHOTO_BUCKET);
-  const project = projectData.getProjectBySlug(slug);
+  const bucket = siteEnv.PHOTO_BUCKET;
+  const album = getAlbumBySlug(slug);
+  const headers = { "Cache-Control": "public, max-age=60, s-maxage=300" };
 
-  if (!project) {
-    return new Response(JSON.stringify({ error: "Not found" }), {
-      status: 404,
-      headers: {
-        "Cache-Control": "private, no-store",
-        "Content-Type": "application/json",
-      },
-    });
+  // Gallery responses use the manifest and committed album config only.
+  if (album) {
+    if (album.visibility === "public") {
+      return Response.json(await getAlbumView(album, bucket), { headers });
+    }
+  } else {
+    const projects = await loadSiteProjects(bucket);
+    const project = projects.getProjectBySlug(slug);
+    if (project && project.type !== "gallery") {
+      return Response.json(project, { headers });
+    }
   }
 
-  if (project.type !== "gallery") {
-    return new Response(JSON.stringify(project), {
-      headers: {
-        "Cache-Control": "public, max-age=60, s-maxage=300",
-        "Content-Type": "application/json",
-      },
-    });
-  }
-
-  const album = getAlbumBySlug(project.albumSlug);
-
-  if (!album || album.visibility !== "public") {
-    return new Response(JSON.stringify({ error: "Not found" }), {
-      status: 404,
-      headers: {
-        "Cache-Control": "private, no-store",
-        "Content-Type": "application/json",
-      },
-    });
-  }
-
-  return new Response(JSON.stringify(await getAlbumView(album, siteEnv.PHOTO_BUCKET)), {
-    headers: {
-      "Cache-Control": "public, max-age=60, s-maxage=300",
-      "Content-Type": "application/json",
-    },
-  });
+  return Response.json(
+    { error: "Not found" },
+    { status: 404, headers: { "Cache-Control": "private, no-store" } },
+  );
 };
