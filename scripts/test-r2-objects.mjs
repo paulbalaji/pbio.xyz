@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash, createHmac } from "node:crypto";
-import { copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -69,17 +69,6 @@ const expectedAuthorization = (request, secretAccessKey) => {
   return `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
 };
 
-const hideWarnings = async (operation) => {
-  const originalWarn = console.warn;
-  console.warn = () => {};
-
-  try {
-    return await operation();
-  } finally {
-    console.warn = originalWarn;
-  }
-};
-
 test("signed S3 PUT preserves binary bytes, metadata, and escaped key segments", async () => {
   const body = Buffer.from([0, 255, 13, 10, 1, 128]);
   let request;
@@ -106,7 +95,6 @@ test("signed S3 PUT preserves binary bytes, metadata, and escaped key segments",
     request.url,
     `https://${accountId}.r2.cloudflarestorage.com/photo-gallery-weur/odd%20names/%E9%9B%AA%20%231%3F.jpg`,
   );
-  assert.equal(new URL(request.url).search, "");
   assert.equal(request.redirect, "error");
   assert.equal(request.headers.get("content-type"), "image/jpeg");
   assert.equal(request.headers.get("cache-control"), "public, max-age=31536000, immutable");
@@ -312,51 +300,52 @@ test("Cloudflare CLI fallback preserves raw GET bytes, arguments, content type, 
   );
 });
 
-test("album and tracker poster callers retain their retry counts", async () => {
-  await hideWarnings(async () => {
-    let albumAttempts = 0;
-    await putAlbumObject({ objectKey: "albums/test/image.jpg" }, async () => {
-      albumAttempts += 1;
-      if (albumAttempts < 3) throw new Error("temporary failure");
-    });
-    assert.equal(albumAttempts, 3);
-
-    let posterAttempts = 0;
-    await putTrackerPoster({ key: "tracker/posters/test.webp" }, async () => {
-      posterAttempts += 1;
-      if (posterAttempts < 3) throw new Error("temporary failure");
-    });
-    assert.equal(posterAttempts, 3);
+test("album and tracker poster callers retain their retry counts", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  let albumAttempts = 0;
+  await putAlbumObject({ objectKey: "albums/test/image.jpg" }, async () => {
+    albumAttempts += 1;
+    if (albumAttempts < 3) throw new Error("temporary failure");
   });
+  assert.equal(albumAttempts, 3);
+
+  let posterAttempts = 0;
+  await putTrackerPoster({ key: "tracker/posters/test.webp" }, async () => {
+    posterAttempts += 1;
+    if (posterAttempts < 3) throw new Error("temporary failure");
+  });
+  assert.equal(posterAttempts, 3);
 });
 
-test("tracker poster --prune writes the map with zero uploads", async () => {
+test("poster --only --prune removes only stale keys with zero uploads and respects --dry-run", async () => {
   const fixtureDir = await mkdtemp(join(tmpdir(), "pbio-tracker-posters-"));
 
   try {
-    const entriesPath = fileURLToPath(new URL("../config/tracker/entries.json", import.meta.url));
-    const originalMapPath = fileURLToPath(new URL("../config/tracker-posters.ts", import.meta.url));
-    const fixtureEntriesDir = join(fixtureDir, "config", "tracker");
-    const fixtureMapPath = join(fixtureDir, "config", "tracker-posters.ts");
-    const scriptPath = fileURLToPath(new URL("./upload-tracker-posters.mjs", import.meta.url));
+    const { trackerPosters } = await import("../config/tracker-posters.ts");
+    const [stale, only] = Object.keys(trackerPosters);
+    const { [stale]: _removed, ...expected } = trackerPosters;
+    const entriesDir = join(fixtureDir, "config", "tracker");
+    const mapPath = join(fixtureDir, "config", "tracker-posters.ts");
+    await mkdir(entriesDir, { recursive: true });
+    await writeFile(
+      join(entriesDir, "entries.json"),
+      JSON.stringify(Object.keys(expected).map((id) => ({ id }))),
+    );
+    await copyFile(new URL("../config/tracker-posters.ts", import.meta.url), mapPath);
+    const original = await readFile(mapPath);
+    const script = fileURLToPath(new URL("./upload-tracker-posters.mjs", import.meta.url));
+    const run = (...flags) =>
+      execFileAsync(process.execPath, [script, "--", "--only", only, "--prune", ...flags], {
+        cwd: fixtureDir,
+        env: { ...process.env, R2_ACCESS_KEY_ID: "" },
+        timeout: 120000,
+      });
 
-    await mkdir(fixtureEntriesDir, { recursive: true });
-    await copyFile(entriesPath, join(fixtureEntriesDir, "entries.json"));
-    await copyFile(originalMapPath, fixtureMapPath);
-
-    const { stdout, stderr } = await execFileAsync(process.execPath, [scriptPath, "--prune"], {
-      cwd: fixtureDir,
-      encoding: "utf8",
-      env: { ...process.env, R2_ACCESS_KEY_ID: "" },
-      timeout: 120000,
-    });
-
-    assert.match(`${stdout}${stderr}`, /0 objects to upload/);
-    assert.match(`${stdout}${stderr}`, /Wrote config\/tracker-posters\.ts/);
-
-    const originalMap = await import(`${pathToFileURL(originalMapPath).href}?t=${Date.now()}`);
-    const writtenMap = await import(`${pathToFileURL(fixtureMapPath).href}?t=${Date.now()}`);
-    assert.deepEqual(writtenMap.trackerPosters, originalMap.trackerPosters);
+    await run("--dry-run");
+    assert.deepEqual(await readFile(mapPath), original);
+    await run();
+    const written = await import(pathToFileURL(mapPath));
+    assert.deepEqual(written.trackerPosters, expected);
   } finally {
     await rm(fixtureDir, { force: true, recursive: true });
   }

@@ -117,7 +117,7 @@ export const entrySummary = (entry: TrackerEntry, context?: TrackerContext) => {
 type EntrySummary = ReturnType<typeof entrySummary>;
 
 /** In progress first (including rewatches), then latest activity, title and id. */
-export const compareTrackerEntries = (
+const compareTrackerEntries = (
   first: { entry: TrackerEntry; summary: EntrySummary },
   second: { entry: TrackerEntry; summary: EntrySummary },
 ) =>

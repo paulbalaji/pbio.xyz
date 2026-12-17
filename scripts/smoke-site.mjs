@@ -245,18 +245,22 @@ if (process.env.SITE_SMOKE_TRACKER !== "skip") {
           .map((url) => url.pathname),
       );
     // Follow static and dynamic chunk imports so shared chunks cannot hide private data.
-    const crawlScripts = async (entryPaths) => {
+    const crawlScripts = async (entryPaths, loaded) => {
       const bodies = new Map();
       const queue = [...entryPaths];
       while (queue.length > 0 && bodies.size < 40) {
         const path = queue.shift();
         if (bodies.has(path)) continue;
-        // eslint-disable-next-line no-await-in-loop
-        const response = await fetchBounded(path);
-        // eslint-disable-next-line no-await-in-loop
-        const text = response.ok ? await response.text() : "";
-        bodies.set(path, { ok: response.ok, status: response.status, text });
-        for (const [, specifier] of text.matchAll(
+        let script = loaded?.get(path);
+        if (!script) {
+          // eslint-disable-next-line no-await-in-loop
+          const response = await fetchBounded(path);
+          // eslint-disable-next-line no-await-in-loop
+          const text = response.ok ? await response.text() : "";
+          script = { ok: response.ok, status: response.status, text };
+        }
+        bodies.set(path, script);
+        for (const [, specifier] of script.text.matchAll(
           /(?:\bfrom|\bimport)\s*\(?\s*["'`]([^"'`]+\.js)["'`]/g,
         )) {
           const url = new URL(specifier, new URL(path, origin));
@@ -267,9 +271,9 @@ if (process.env.SITE_SMOKE_TRACKER !== "skip") {
     };
 
     const trackerScripts = await crawlScripts(scriptPathsFrom(trackerHtml));
-    const sharedScripts = new Set(
-      homeHtml ? (await crawlScripts(scriptPathsFrom(homeHtml))).keys() : [],
-    );
+    const sharedScripts = homeHtml
+      ? await crawlScripts(scriptPathsFrom(homeHtml), trackerScripts)
+      : new Map();
     const pageScripts = [...trackerScripts].filter(([path]) => !sharedScripts.has(path));
     const pageScriptBytes = pageScripts.reduce(
       (total, [, script]) => total + Buffer.byteLength(script.text),
