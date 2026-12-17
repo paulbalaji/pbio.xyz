@@ -118,7 +118,7 @@ const gridId = `project-grid-${collectionSlug ?? projects[0]?.slug ?? "empty"}`;
         return;
       }
 
-      grid.appendChild(template.content.cloneNode(true));
+      grid.appendChild(template.content);
       template.remove();
 
       if (!grid.querySelector("template[data-project-batch]")) {

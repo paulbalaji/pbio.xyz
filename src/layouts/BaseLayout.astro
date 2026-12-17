@@ -143,25 +143,17 @@ const emitSocialPreview = socialPreview ?? indexable;
         image.removeAttribute("data-image-reveal");
       };
 
-      const loadDeferredImage = async (image: HTMLImageElement) => {
+      const loadImage = async (image: HTMLImageElement) => {
         const src = image.dataset.deferredSrc;
-
-        if (!src || image.dataset.imageLoading === "true") {
-          return;
-        }
-
-        const fallbackSrc = image.currentSrc || image.src;
-        const srcset = image.dataset.deferredSrcset;
-
-        image.dataset.imageLoading = "true";
+        const placeholder = src ? image.currentSrc || image.src : undefined;
         image.setAttribute("aria-busy", "true");
 
         try {
-          if (srcset) {
-            image.srcset = srcset;
+          if (src) {
+            const srcset = image.dataset.deferredSrcset;
+            if (srcset) image.srcset = srcset;
+            image.src = src;
           }
-
-          image.src = src;
           await decodeImage(image);
           settleImage(image);
         } catch {
@@ -169,63 +161,18 @@ const emitSocialPreview = socialPreview ?? indexable;
             await loadImageFallback(image);
             settleImage(image);
           } catch {
-            image.srcset = "";
-            image.src = fallbackSrc;
+            if (placeholder) {
+              image.srcset = "";
+              image.src = placeholder;
+            }
             image.dataset.imageFailed = "true";
           }
         } finally {
-          image.removeAttribute("data-image-loading");
-          image.removeAttribute("aria-busy");
-        }
-      };
-
-      const revealImmediateImage = async (image: HTMLImageElement) => {
-        if (image.dataset.deferredSrc || image.dataset.imageLoading === "true") {
-          return;
-        }
-
-        image.dataset.imageLoading = "true";
-        image.setAttribute("aria-busy", "true");
-
-        try {
-          await decodeImage(image);
-          settleImage(image);
-        } catch {
-          try {
-            await loadImageFallback(image);
-            settleImage(image);
-          } catch {
-            image.dataset.imageFailed = "true";
-          }
-        } finally {
-          image.removeAttribute("data-image-loading");
           image.removeAttribute("aria-busy");
         }
       };
 
       let deferredImageObserver: IntersectionObserver | undefined;
-      const registerDeferredImages = (root: Document | HTMLElement) => {
-        const images = Array.from(root.querySelectorAll<HTMLImageElement>("[data-deferred-src]"));
-
-        for (const image of images) {
-          if (deferredImageObserver) {
-            deferredImageObserver.observe(image);
-          } else {
-            void loadDeferredImage(image);
-          }
-        }
-      };
-
-      const registerImmediateImages = (root: Document | HTMLElement) => {
-        const images = Array.from(
-          root.querySelectorAll<HTMLImageElement>("[data-image-reveal]:not([data-deferred-src])"),
-        );
-
-        for (const image of images) {
-          void revealImmediateImage(image);
-        }
-      };
-
       if ("IntersectionObserver" in window) {
         deferredImageObserver = new IntersectionObserver(
           (entries) => {
@@ -235,7 +182,7 @@ const emitSocialPreview = socialPreview ?? indexable;
               }
 
               deferredImageObserver?.unobserve(entry.target);
-              void loadDeferredImage(entry.target as HTMLImageElement);
+              void loadImage(entry.target as HTMLImageElement);
             }
           },
           {
@@ -244,36 +191,34 @@ const emitSocialPreview = socialPreview ?? indexable;
               : "640px 760px",
           },
         );
-
-        const mutationObserver = new MutationObserver((mutations) => {
-          for (const mutation of mutations) {
-            for (const node of mutation.addedNodes) {
-              if (!(node instanceof HTMLElement)) {
-                continue;
-              }
-
-              if (node.matches("[data-deferred-src]")) {
-                deferredImageObserver?.observe(node);
-              }
-
-              if (
-                node instanceof HTMLImageElement &&
-                node.matches("[data-image-reveal]:not([data-deferred-src])")
-              ) {
-                void revealImmediateImage(node);
-              }
-
-              registerDeferredImages(node);
-              registerImmediateImages(node);
-            }
-          }
-        });
-
-        mutationObserver.observe(document.body, { childList: true, subtree: true });
       }
 
-      registerDeferredImages(document);
-      registerImmediateImages(document);
+      const registerImage = (image: HTMLImageElement) => {
+        if (image.dataset.deferredSrc && deferredImageObserver) {
+          deferredImageObserver.observe(image);
+        } else {
+          void loadImage(image);
+        }
+      };
+
+      document.querySelectorAll<HTMLImageElement>("img[data-image-reveal]").forEach(registerImage);
+
+      // Only the photo wall and progressive grids insert more images after initial render.
+      const imageObserver = new MutationObserver((mutations) => {
+        for (const { addedNodes } of mutations) {
+          for (const node of addedNodes) {
+            if (node instanceof HTMLImageElement) {
+              registerImage(node);
+            } else if (node instanceof HTMLElement) {
+              node.querySelectorAll<HTMLImageElement>("img[data-image-reveal]").forEach(registerImage);
+            }
+          }
+        }
+      });
+      const templates = document.querySelectorAll("template[data-wall-layers], template[data-project-batch]");
+      for (const template of templates) {
+        if (template.parentElement) imageObserver.observe(template.parentElement, { childList: true });
+      }
 
       // Ambient animations (featured carousel, home photo wall) pause while offscreen or while the
       // tab is hidden. CSS keys `animation-play-state` off these classes.
