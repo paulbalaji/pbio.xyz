@@ -496,7 +496,6 @@ export const listedProjects = [
   ...configProjects.filter((project) => project.listed !== false).map(projectSummaryFromConfig),
 ].toSorted(compareProjectsBySortDate);
 
-export const listedWorkProjects = listedProjects.filter((project) => project.type !== "collection");
 export const listedCollections = listedProjects.filter((project) => project.type === "collection");
 
 const listedConfigProjectBySlug = new Map(
@@ -528,14 +527,6 @@ export const getProjectSummaryBySlug = (slug: string): ProjectSummary | undefine
 
   return album ? projectSummaryFromAlbum(album) : undefined;
 };
-
-export const getCollectionProjectGroups = (project: CollectionProject) =>
-  project.groups.map((group) => ({
-    title: group.title,
-    projects: group.projectSlugs
-      .map((projectSlug) => getProjectSummaryBySlug(projectSlug))
-      .filter((summary): summary is ProjectSummary => Boolean(summary)),
-  }));
 
 export type ProjectCollectionContext = {
   collection: ProjectSummary;
@@ -593,12 +584,6 @@ export const getPrimaryProjectCollectionContext = (
     contexts.find((context) => context.collection.slug === preferredCollectionSlug) ?? contexts[0]
   );
 };
-
-export const getCollectionGalleryProjectSummaries = (project: CollectionProject) =>
-  project.groups
-    .flatMap((group) => group.projectSlugs)
-    .map((projectSlug) => getProjectSummaryBySlug(projectSlug))
-    .filter((summary): summary is ProjectSummary => summary?.type === "gallery");
 
 export const projectMeta = (
   project: Pick<ProjectSummary, "date" | "dateDisplay" | "location" | "title">,

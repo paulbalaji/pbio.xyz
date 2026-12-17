@@ -112,6 +112,22 @@ export default {
       }, ctx);
     }
 
+    if (url.pathname.endsWith('/mulimba/new.jpg')) {
+      return worker.fetch(request, {
+        ...env,
+        IMAGES: {
+          input: () => ({
+            transform: () => ({
+              output: () => ({
+                response: () => new Response('generated avif'),
+                contentType: () => 'image/avif',
+              }),
+            }),
+          }),
+        },
+      }, ctx);
+    }
+
     return worker.fetch(request, env, ctx);
   }
 };`,
@@ -220,6 +236,19 @@ try {
   );
   r = await fetch("/r2/albums/copenhagen/new.jpg?w=480");
   assert.equal(r.status, 200);
+  const generated = "albums/mulimba/new.jpg";
+  const avifUrl = `https://pbio.xyz/r2/${generated}?w=480&f=auto`;
+  const avifHeaders = { Accept: "image/avif" };
+  const cold = await mf.dispatchFetch(avifUrl, { headers: avifHeaders });
+  assert.equal(cold.headers.get("X-Pbio-Image-Cache"), "MISS");
+  assert.equal(await cold.text(), "generated avif");
+  const warm = await mf.dispatchFetch(avifUrl, { headers: avifHeaders });
+  assert.equal(warm.headers.get("X-Pbio-Image-Cache"), "HIT");
+  assert.equal(await warm.text(), "generated avif");
+  const persisted = await bucket.get(`variants/avif/w480/${generated}`);
+  assert.equal(persisted?.httpMetadata.contentType, "image/avif");
+  assert.equal(await persisted.text(), "generated avif");
+  console.log("Cold AVIF bytes match the cached response and persisted R2 variant: PASS");
   const fallback = "/r2/albums/mulimba/fallback.jpg?w=480&f=auto";
   r = await fetch(fallback, { Accept: "image/avif" });
   assert.equal(r.headers.get("X-Pbio-Image-Fallback"), "jpeg");

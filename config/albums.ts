@@ -43,7 +43,7 @@ export const albums: Record<string, AlbumConfig> = {
     title: "JERUB",
     description: "",
     prefix: "albums/jerub/",
-    visibility: "password",
+    visibility: "public",
     listed: true,
     cover: coverFor("jerub"),
     date: "2026-11-09",
@@ -574,7 +574,6 @@ export const albums: Record<string, AlbumConfig> = {
 };
 
 export const listedAlbums = Object.values(albums).filter((album) => album.listed !== false);
-export const publicAlbums = listedAlbums.filter((album) => album.visibility === "public");
 
 export const getAlbumBySlug = (slug: string) =>
   Object.values(albums).find((album) => album.slug === slug);
