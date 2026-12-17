@@ -94,9 +94,11 @@ const isStaticPublicListedPreviewDerivative = (
   const url = new URL(request.url);
   const width = Number(url.searchParams.get("w"));
 
-  if (
-    !(album.listed !== false && Number.isFinite(width) && isAllowedImageWidth(Math.round(width)))
-  ) {
+  if (!(
+    album.listed !== false &&
+    Number.isFinite(width) &&
+    isAllowedImageWidth(Math.round(width))
+  )) {
     return false;
   }
 

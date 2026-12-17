@@ -13,7 +13,10 @@ import { loadSiteCarousels, loadSiteProjects } from "@shared/site-config/runtime
 
 const bucket = siteEnv.PHOTO_BUCKET;
 const projects = loadSiteProjects(bucket);
-const [siteProjects, carousels] = await Promise.all([projects, loadSiteCarousels(bucket, projects)]);
+const [siteProjects, carousels] = await Promise.all([
+  projects,
+  loadSiteCarousels(bucket, projects),
+]);
 const { albumPreviews } = siteProjects;
 const featured = carousels.featured;
 const projectsPreview = socialImage(albumPreviews.singapore.cover);
@@ -37,40 +40,38 @@ const featuredItems = [
     <section class="section featured-carousel-section" aria-label="Featured photographs">
       <div class="featured-carousel" data-motion-root>
         <div class="featured-track" style={`--featured-count: ${featured.images.length}`}>
-          {
-            featuredItems.map(({ duplicate, image }, index) => {
-              const isImmediate = !duplicate && index < 2;
-              const imageElement = (
-                <>
-                  <img
-                    src={isImmediate ? thumbnailSrc(image.src) : placeholderImage}
-                    srcset={isImmediate ? thumbnailSrcset(image.src) : undefined}
-                    data-deferred-src={isImmediate ? undefined : thumbnailSrc(image.src)}
-                    data-deferred-srcset={isImmediate ? undefined : thumbnailSrcset(image.src)}
-                    data-image-fallback={storedPreviewSrc(image.src, 900)}
-                    data-image-reveal
-                    sizes="(min-width: 900px) 34vw, 82vw"
-                    alt={duplicate ? "" : image.alt}
-                    loading={isImmediate ? "eager" : "lazy"}
-                    decoding="async"
-                    fetchpriority={!duplicate && index === 0 ? "high" : "low"}
-                    draggable="false"
-                  />
-                  <span>{image.label}</span>
-                </>
-              );
+          {featuredItems.map(({ duplicate, image }, index) => {
+            const isImmediate = !duplicate && index < 2;
+            const imageElement = (
+              <>
+                <img
+                  src={isImmediate ? thumbnailSrc(image.src) : placeholderImage}
+                  srcset={isImmediate ? thumbnailSrcset(image.src) : undefined}
+                  data-deferred-src={isImmediate ? undefined : thumbnailSrc(image.src)}
+                  data-deferred-srcset={isImmediate ? undefined : thumbnailSrcset(image.src)}
+                  data-image-fallback={storedPreviewSrc(image.src, 900)}
+                  data-image-reveal
+                  sizes="(min-width: 900px) 34vw, 82vw"
+                  alt={duplicate ? "" : image.alt}
+                  loading={isImmediate ? "eager" : "lazy"}
+                  decoding="async"
+                  fetchpriority={!duplicate && index === 0 ? "high" : "low"}
+                  draggable="false"
+                />
+                <span>{image.label}</span>
+              </>
+            );
 
-              return duplicate ? (
-                <div class="featured-slide" aria-hidden="true">
-                  {imageElement}
-                </div>
-              ) : (
-                <a class="featured-slide" href={image.href ?? "#"} draggable="false">
-                  {imageElement}
-                </a>
-              );
-            })
-          }
+            return duplicate ? (
+              <div class="featured-slide" aria-hidden="true">
+                {imageElement}
+              </div>
+            ) : (
+              <a class="featured-slide" href={image.href ?? "#"} draggable="false">
+                {imageElement}
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -274,11 +275,7 @@ const featuredItems = [
         <div class="section-header section-header-single">
           <h2 id="collections-title">Collections</h2>
         </div>
-        <ProjectCardGrid
-          projects={siteProjects.listedCollections}
-          eagerCount={1}
-          prioritizeFirst
-        />
+        <ProjectCardGrid projects={siteProjects.listedCollections} eagerCount={1} prioritizeFirst />
       </div>
     </section>
 
@@ -289,7 +286,9 @@ const featuredItems = [
         </div>
         <ProjectCardGrid
           projects={siteProjects.listedWorkProjects}
-          collectionTitleForProject={(slug) => siteProjects.getPrimaryProjectCollectionContext(slug)?.collection.title}
+          collectionTitleForProject={(slug) =>
+            siteProjects.getPrimaryProjectCollectionContext(slug)?.collection.title
+          }
           eagerCount={0}
           progressive
         />

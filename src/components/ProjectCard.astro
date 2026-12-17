@@ -43,13 +43,11 @@ const {
     decoding="async"
     fetchpriority={highPriority ? "high" : immediate ? "auto" : "low"}
   />
-  {
-    showLock && (
-      <span class="access-indicator" aria-label="Password protected" role="img">
-        <AccessIcon />
-      </span>
-    )
-  }
+  {showLock && (
+    <span class="access-indicator" aria-label="Password protected" role="img">
+      <AccessIcon />
+    </span>
+  )}
   <div class="album-card-body">
     <span class="album-meta">{projectMeta(project, { collectionTitle })}</span>
     <h3>{project.title}</h3>

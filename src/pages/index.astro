@@ -91,59 +91,57 @@ const projectCollectionTitle = (project: (typeof recentProjects)[number]) =>
     <section class="hero home-hero" aria-labelledby="home-title">
       <div class="home-stage">
         <div class="home-wall" aria-hidden="true" data-motion-root>
-          {
-            wallSlots.map(({ image, layers }, slotIndex) => {
-              const photo = homePhoto(image);
-              const isImmediate = slotIndex < 3;
+          {wallSlots.map(({ image, layers }, slotIndex) => {
+            const photo = homePhoto(image);
+            const isImmediate = slotIndex < 3;
 
-              return (
-                <div class={`home-wall-photo home-wall-photo-${slotIndex + 1}`}>
-                  <img
-                    src={isImmediate ? photo.src : placeholderImage}
-                    srcset={isImmediate ? photo.srcset : undefined}
-                    data-deferred-src={isImmediate ? undefined : photo.src}
-                    data-deferred-srcset={isImmediate ? undefined : photo.srcset}
-                    data-image-fallback={storedPreviewSrc(image.src, 900)}
-                    data-image-reveal
-                    sizes={wallImageSizes(slotIndex)}
-                    alt=""
-                    width={image.width}
-                    height={image.height}
-                    loading={isImmediate ? "eager" : "lazy"}
-                    decoding="async"
-                    fetchpriority={slotIndex === 0 ? "high" : "low"}
-                    style={layers.length > 0 ? wallImageDelay(slotIndex, 0) : undefined}
-                  />
-                  {layers.length > 0 && (
-                    <template data-wall-layers>
-                      {layers.map((layer, layerIndex) => {
-                        const layerPhoto = homePhoto(layer);
+            return (
+              <div class={`home-wall-photo home-wall-photo-${slotIndex + 1}`}>
+                <img
+                  src={isImmediate ? photo.src : placeholderImage}
+                  srcset={isImmediate ? photo.srcset : undefined}
+                  data-deferred-src={isImmediate ? undefined : photo.src}
+                  data-deferred-srcset={isImmediate ? undefined : photo.srcset}
+                  data-image-fallback={storedPreviewSrc(image.src, 900)}
+                  data-image-reveal
+                  sizes={wallImageSizes(slotIndex)}
+                  alt=""
+                  width={image.width}
+                  height={image.height}
+                  loading={isImmediate ? "eager" : "lazy"}
+                  decoding="async"
+                  fetchpriority={slotIndex === 0 ? "high" : "low"}
+                  style={layers.length > 0 ? wallImageDelay(slotIndex, 0) : undefined}
+                />
+                {layers.length > 0 && (
+                  <template data-wall-layers>
+                    {layers.map((layer, layerIndex) => {
+                      const layerPhoto = homePhoto(layer);
 
-                        return (
-                          <img
-                            class="home-wall-layer"
-                            src={placeholderImage}
-                            data-deferred-src={layerPhoto.src}
-                            data-deferred-srcset={layerPhoto.srcset}
-                            data-image-fallback={storedPreviewSrc(layer.src, 900)}
-                            data-image-reveal
-                            sizes={wallImageSizes(slotIndex)}
-                            alt=""
-                            width={layer.width}
-                            height={layer.height}
-                            loading="lazy"
-                            decoding="async"
-                            fetchpriority="low"
-                            style={wallImageDelay(slotIndex, layerIndex + 1)}
-                          />
-                        );
-                      })}
-                    </template>
-                  )}
-                </div>
-              );
-            })
-          }
+                      return (
+                        <img
+                          class="home-wall-layer"
+                          src={placeholderImage}
+                          data-deferred-src={layerPhoto.src}
+                          data-deferred-srcset={layerPhoto.srcset}
+                          data-image-fallback={storedPreviewSrc(layer.src, 900)}
+                          data-image-reveal
+                          sizes={wallImageSizes(slotIndex)}
+                          alt=""
+                          width={layer.width}
+                          height={layer.height}
+                          loading="lazy"
+                          decoding="async"
+                          fetchpriority="low"
+                          style={wallImageDelay(slotIndex, layerIndex + 1)}
+                        />
+                      );
+                    })}
+                  </template>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div class="home-identity glass-rail">
@@ -159,17 +157,27 @@ const projectCollectionTitle = (project: (typeof recentProjects)[number]) =>
               decoding="async"
             />
             <div class="home-copy">
-              <h1 id="home-title" class="intro-title">Hey 👋 I'm Paul</h1>
+              <h1 id="home-title" class="intro-title">
+                Hey 👋 I'm Paul
+              </h1>
               <p class="lede">Software engineer, photographer, videographer, musician.</p>
             </div>
           </div>
 
           <div class="hero-actions">
-            <a class="button primary" href="/projects">Projects</a>
-            <a class="button secondary" href="/about">About</a>
+            <a class="button primary" href="/projects">
+              Projects
+            </a>
+            <a class="button secondary" href="/about">
+              About
+            </a>
           </div>
           <div class="social-links hero-socials" aria-label="Social links">
-            <a href="https://twitter.com/thepaulbalaji" rel="me noopener noreferrer" aria-label="Twitter">
+            <a
+              href="https://twitter.com/thepaulbalaji"
+              rel="me noopener noreferrer"
+              aria-label="Twitter"
+            >
               <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   fill="currentColor"
@@ -177,7 +185,11 @@ const projectCollectionTitle = (project: (typeof recentProjects)[number]) =>
                 />
               </svg>
             </a>
-            <a href="https://instagram.com/thepaulbalaji" rel="me noopener noreferrer" aria-label="Instagram">
+            <a
+              href="https://instagram.com/thepaulbalaji"
+              rel="me noopener noreferrer"
+              aria-label="Instagram"
+            >
               <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <rect
                   x="4"
@@ -189,11 +201,22 @@ const projectCollectionTitle = (project: (typeof recentProjects)[number]) =>
                   stroke="currentColor"
                   stroke-width="2"
                 />
-                <circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2" />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
                 <circle cx="16.8" cy="7.2" r="1.2" fill="currentColor" />
               </svg>
             </a>
-            <a href="https://www.linkedin.com/in/paulbalaji" rel="me noopener noreferrer" aria-label="LinkedIn">
+            <a
+              href="https://www.linkedin.com/in/paulbalaji"
+              rel="me noopener noreferrer"
+              aria-label="LinkedIn"
+            >
               <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   fill="currentColor"
@@ -201,7 +224,11 @@ const projectCollectionTitle = (project: (typeof recentProjects)[number]) =>
                 />
               </svg>
             </a>
-            <a href="https://github.com/paulbalaji" rel="me noopener noreferrer" aria-label="GitHub">
+            <a
+              href="https://github.com/paulbalaji"
+              rel="me noopener noreferrer"
+              aria-label="GitHub"
+            >
               <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   fill="currentColor"
@@ -218,49 +245,45 @@ const projectCollectionTitle = (project: (typeof recentProjects)[number]) =>
           <h2 id="recent-title">Recently</h2>
         </div>
         <div class="home-recent" aria-label="Recent projects">
-          {
-            recentProjects.map((project, projectIndex) => {
-              const cover = homePhoto({ src: project.cover });
-              const isImmediate = projectIndex === 0;
+          {recentProjects.map((project, projectIndex) => {
+            const cover = homePhoto({ src: project.cover });
+            const isImmediate = projectIndex === 0;
 
-              return (
-                <a class="home-recent-card" href={project.href}>
-                  <img
-                    src={isImmediate ? cover.src : placeholderImage}
-                    srcset={isImmediate ? cover.srcset : undefined}
-                    data-deferred-src={isImmediate ? undefined : cover.src}
-                    data-deferred-srcset={isImmediate ? undefined : cover.srcset}
-                    data-image-fallback={storedPreviewSrc(project.cover, 900)}
-                    data-image-reveal
-                    sizes={
-                      projectIndex === 0
-                        ? "(max-width: 700px) calc(100vw - 20px), (min-width: 1200px) 28vw, (min-width: 900px) 44vw, 100vw"
-                        : "(min-width: 1200px) 18vw, (min-width: 900px) 22vw, 46vw"
-                    }
-                    alt={project.coverAlt}
-                    width={project.coverWidth}
-                    height={project.coverHeight}
-                    loading="lazy"
-                    decoding="async"
-                    fetchpriority={isImmediate ? "auto" : "low"}
-                  />
-                  {
-                    project.locked && (
-                      <span class="access-indicator" aria-label="Password protected" role="img">
-                        <AccessIcon />
-                      </span>
-                    )
+            return (
+              <a class="home-recent-card" href={project.href}>
+                <img
+                  src={isImmediate ? cover.src : placeholderImage}
+                  srcset={isImmediate ? cover.srcset : undefined}
+                  data-deferred-src={isImmediate ? undefined : cover.src}
+                  data-deferred-srcset={isImmediate ? undefined : cover.srcset}
+                  data-image-fallback={storedPreviewSrc(project.cover, 900)}
+                  data-image-reveal
+                  sizes={
+                    projectIndex === 0
+                      ? "(max-width: 700px) calc(100vw - 20px), (min-width: 1200px) 28vw, (min-width: 900px) 44vw, 100vw"
+                      : "(min-width: 1200px) 18vw, (min-width: 900px) 22vw, 46vw"
                   }
-                  <div class="home-recent-body">
-                    <span class="album-meta">
-                      {projectMeta(project, { collectionTitle: projectCollectionTitle(project) })}
-                    </span>
-                    <strong>{project.title}</strong>
-                  </div>
-                </a>
-              );
-            })
-          }
+                  alt={project.coverAlt}
+                  width={project.coverWidth}
+                  height={project.coverHeight}
+                  loading="lazy"
+                  decoding="async"
+                  fetchpriority={isImmediate ? "auto" : "low"}
+                />
+                {project.locked && (
+                  <span class="access-indicator" aria-label="Password protected" role="img">
+                    <AccessIcon />
+                  </span>
+                )}
+                <div class="home-recent-body">
+                  <span class="album-meta">
+                    {projectMeta(project, { collectionTitle: projectCollectionTitle(project) })}
+                  </span>
+                  <strong>{project.title}</strong>
+                </div>
+              </a>
+            );
+          })}
         </div>
       </section>
     </section>
@@ -302,7 +325,9 @@ const projectCollectionTitle = (project: (typeof recentProjects)[number]) =>
         return;
       }
 
-      for (const template of wall.querySelectorAll<HTMLTemplateElement>("template[data-wall-layers]")) {
+      for (const template of wall.querySelectorAll<HTMLTemplateElement>(
+        "template[data-wall-layers]",
+      )) {
         const slot = template.parentElement;
 
         if (!slot || slot.getClientRects().length === 0) {
