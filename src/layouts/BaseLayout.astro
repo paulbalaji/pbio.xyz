@@ -49,47 +49,41 @@ const emitSocialPreview = socialPreview ?? indexable;
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     {robots && <meta name="robots" content={robots} />}
-    <link
-      rel="preload"
-      href="/fonts/manrope-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="192x192" href={logoUrl.toString()} />
     <meta name="theme-color" content="#f7f9fc" />
     <meta name="generator" content={Astro.generator} />
     {indexable && <link rel="canonical" href={canonicalUrl.toString()} />}
-    {
-      emitSocialPreview && (
-        <>
-          <meta property="og:site_name" content={siteName} />
-          <meta property="og:type" content={type} />
-          <meta property="og:title" content={title} />
-          <meta property="og:description" content={description} />
-          <meta property="og:url" content={canonicalUrl.toString()} />
-          <meta property="og:logo" content={logoUrl.toString()} />
-          <meta property="og:image" content={imageUrl.toString()} />
-          <meta property="og:image:secure_url" content={imageUrl.toString()} />
-          <meta property="og:image:alt" content={imageAlt} />
-          <meta property="og:image:width" content={String(imageWidth)} />
-          <meta property="og:image:height" content={String(imageHeight)} />
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:site" content="@thepaulbalaji" />
-          <meta name="twitter:creator" content="@thepaulbalaji" />
-          <meta name="twitter:title" content={title} />
-          <meta name="twitter:description" content={description} />
-          <meta name="twitter:image" content={imageUrl.toString()} />
-          <meta name="twitter:image:alt" content={imageAlt} />
-        </>
-      )
-    }
+    {emitSocialPreview && (
+      <>
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:type" content={type} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonicalUrl.toString()} />
+        <meta property="og:logo" content={logoUrl.toString()} />
+        <meta property="og:image" content={imageUrl.toString()} />
+        <meta property="og:image:secure_url" content={imageUrl.toString()} />
+        <meta property="og:image:alt" content={imageAlt} />
+        <meta property="og:image:width" content={String(imageWidth)} />
+        <meta property="og:image:height" content={String(imageHeight)} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@thepaulbalaji" />
+        <meta name="twitter:creator" content="@thepaulbalaji" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={imageUrl.toString()} />
+        <meta name="twitter:image:alt" content={imageAlt} />
+      </>
+    )}
     <title>{title}</title>
   </head>
   <body class={`tone-${tone}`} data-vitals-disabled={reportVitals ? undefined : ""}>
     <div class="page-shell">
-      <a class="skip-link" href="#content">Skip to content</a>
+      <a class="skip-link" href="#content">
+        Skip to content
+      </a>
       <header class="site-header glass-rail">
         <a class="brand" href="/" aria-label="Paul Balaji home">
           <strong>Paul Balaji</strong>
@@ -105,10 +99,18 @@ const emitSocialPreview = socialPreview ?? indexable;
       </div>
       <footer class="site-footer">
         <div class="social-links" aria-label="Social links">
-          <a href="https://twitter.com/thepaulbalaji" rel="me noopener noreferrer">Twitter</a>
-          <a href="https://instagram.com/thepaulbalaji" rel="me noopener noreferrer">Instagram</a>
-          <a href="https://www.linkedin.com/in/paulbalaji" rel="me noopener noreferrer">LinkedIn</a>
-          <a href="https://github.com/paulbalaji" rel="me noopener noreferrer">GitHub</a>
+          <a href="https://twitter.com/thepaulbalaji" rel="me noopener noreferrer">
+            Twitter
+          </a>
+          <a href="https://instagram.com/thepaulbalaji" rel="me noopener noreferrer">
+            Instagram
+          </a>
+          <a href="https://www.linkedin.com/in/paulbalaji" rel="me noopener noreferrer">
+            LinkedIn
+          </a>
+          <a href="https://github.com/paulbalaji" rel="me noopener noreferrer">
+            GitHub
+          </a>
         </div>
       </footer>
     </div>
@@ -210,14 +212,19 @@ const emitSocialPreview = socialPreview ?? indexable;
             if (node instanceof HTMLImageElement) {
               registerImage(node);
             } else if (node instanceof HTMLElement) {
-              node.querySelectorAll<HTMLImageElement>("img[data-image-reveal]").forEach(registerImage);
+              node
+                .querySelectorAll<HTMLImageElement>("img[data-image-reveal]")
+                .forEach(registerImage);
             }
           }
         }
       });
-      const templates = document.querySelectorAll("template[data-wall-layers], template[data-project-batch]");
+      const templates = document.querySelectorAll(
+        "template[data-wall-layers], template[data-project-batch]",
+      );
       for (const template of templates) {
-        if (template.parentElement) imageObserver.observe(template.parentElement, { childList: true });
+        if (template.parentElement)
+          imageObserver.observe(template.parentElement, { childList: true });
       }
 
       // Ambient animations (featured carousel, home photo wall) pause while offscreen or while the
@@ -255,7 +262,9 @@ const emitSocialPreview = socialPreview ?? indexable;
           metric: metric.name,
           navigationType: metric.navigationType,
           rating: metric.rating,
-          route: window.location.pathname.startsWith("/project/") ? "/project" : window.location.pathname,
+          route: window.location.pathname.startsWith("/project/")
+            ? "/project"
+            : window.location.pathname,
           value: metric.value,
           viewport: window.matchMedia("(max-width: 700px)").matches
             ? "mobile"

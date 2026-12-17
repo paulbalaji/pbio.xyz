@@ -4,7 +4,7 @@ The source code for [Paul Balaji’s personal site](https://pbio.xyz), a photogr
 
 ## Run locally
 
-Use Node 26.12.1 and pnpm 12.14.0. The Node version is pinned in `.nvmrc` and `.node-version`.
+Use Node 26.15.1 and pnpm 12.29.0. The Node version is pinned in `.nvmrc` and `.node-version`.
 
 ```sh
 nvm use

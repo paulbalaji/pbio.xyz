@@ -58,42 +58,36 @@ const gridId = `project-grid-${collectionSlug ?? projects[0]?.slug ?? "empty"}`;
   class={`albums-grid project-list-grid ${gridClass}`.trim()}
   data-progressive-grid={projectBatches.length > 0 ? "true" : undefined}
 >
-  {
-    initialProjects.map((project, projectIndex) => (
-      <ProjectCard
-        project={project}
-        href={projectHref(project)}
-        collectionTitle={projectCollectionTitle(project)}
-        highPriority={prioritizeFirst && projectIndex === 0}
-        immediate={projectIndex < eagerCount}
-        showLock={shouldShowLock(project)}
-      />
-    ))
-  }
-  {
-    projectBatches.map((batch) => (
-      <template data-project-batch>
-        {batch.map((project) => (
-          <ProjectCard
-            project={project}
-            href={projectHref(project)}
-            collectionTitle={projectCollectionTitle(project)}
-            showLock={shouldShowLock(project)}
-          />
-        ))}
-      </template>
-    ))
-  }
+  {initialProjects.map((project, projectIndex) => (
+    <ProjectCard
+      project={project}
+      href={projectHref(project)}
+      collectionTitle={projectCollectionTitle(project)}
+      highPriority={prioritizeFirst && projectIndex === 0}
+      immediate={projectIndex < eagerCount}
+      showLock={shouldShowLock(project)}
+    />
+  ))}
+  {projectBatches.map((batch) => (
+    <template data-project-batch>
+      {batch.map((project) => (
+        <ProjectCard
+          project={project}
+          href={projectHref(project)}
+          collectionTitle={projectCollectionTitle(project)}
+          showLock={shouldShowLock(project)}
+        />
+      ))}
+    </template>
+  ))}
 </div>
-{
-  projectBatches.length > 0 && (
-    <div class="project-grid-more">
-      <button class="button secondary" type="button" data-project-grid-load={gridId}>
-        Load more projects
-      </button>
-    </div>
-  )
-}
+{projectBatches.length > 0 && (
+  <div class="project-grid-more">
+    <button class="button secondary" type="button" data-project-grid-load={gridId}>
+      Load more projects
+    </button>
+  </div>
+)}
 
 <script>
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-project-grid-load]")) {

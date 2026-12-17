@@ -12,7 +12,7 @@
     "deploy:quick": "node scripts/deploy-worker.mjs --skip-verify",
     "artifacts:check": "node scripts/check-generated-artifacts.mjs",
     "retry": "node scripts/retry-command.mjs",
-    "check": "cf workers types && astro check",
+    "check": "cf workers types && astro sync && tsc --noEmit && pnpm --dir tools/astro-check exec astro-check --root ../..",
     "lint": "oxlint -D correctness -W suspicious -W perf .",
     "albums:manifest": "node scripts/build-album-manifest.mjs",
     "albums:manifest:local": "node scripts/build-album-manifest.mjs --local-only",
@@ -42,28 +42,27 @@
     "deployment:test": "node scripts/test-deployment-baseline.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.11",
-    "astro": "7.4.7",
-    "typescript": "^6.0.3",
+    "astro": "7.5.2",
+    "typescript": "^7.0.2",
     "web-vitals": "^6.2.3"
   },
   "devDependencies": {
-    "@astrojs/cloudflare": "15.0.0-beta.3",
-    "@cloudflare/vite-plugin": "2.0.0-beta.v.3",
-    "@types/node": "^26.6.5",
+    "@astrojs/cloudflare": "15.0.0",
+    "@cloudflare/vite-plugin": "2.1.1",
+    "@types/node": "^26.6.12",
     "aws4fetch": "1.0.20",
-    "cf": "1.0.0-beta.19",
+    "cf": "1.1.0",
     "esbuild": "0.28.2",
-    "miniflare": "5.20261019.1-beta",
-    "oxfmt": "^0.74.0",
-    "oxlint": "^1.89.0",
-    "playwright": "^1.64.1",
-    "sharp": "^0.35.5",
-    "vite": "8.3.5"
+    "miniflare": "5.20261210.1",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6",
+    "vite": "8.4.4"
   },
   "engines": {
-    "node": ">=26.12.1 <27",
-    "pnpm": ">=12.14.0 <13"
+    "node": ">=26.15.1 <27",
+    "pnpm": ">=12.29.0 <13"
   },
-  "packageManager": "pnpm@12.14.0"
+  "packageManager": "pnpm@12.29.0"
 }
