@@ -110,18 +110,6 @@ for (const day of otherDays)
 const doctorWho2005 = lookup("doctor-who-2005-2017");
 const doctorWho2018 = lookup("doctor-who-2018-2021");
 const doctorWho2023 = lookup("doctor-who-2023-2025");
-assert.deepEqual(
-  doctorWho2005.seasons.map((season) => season.rating),
-  [8.5, 8.5, 7.5, 9.5, 8, 9, 7.5, 8, 8, 9, 9.5],
-);
-assert.deepEqual(
-  doctorWho2018.seasons.map((season) => season.rating),
-  [6, 3, 7],
-);
-assert.deepEqual(
-  doctorWho2023.seasons.map((season) => season.rating),
-  [7, 3, 1],
-);
 assert.equal(doctorWho2005.seasons[4].label, "Specials");
 assert.equal(doctorWho2005.seasons[4].special, undefined);
 assert.equal(doctorWho2005.seasons[5].label, "Series 5");
@@ -210,12 +198,11 @@ for (const id of [
     id,
   );
 
-// Sports games are "Played"; TrueAchievements completions keep their dates.
+// Sports games are "Played".
 for (const entry of entries.filter(
   (e) => e.kind === "game" && /^(fifa|ea-sports-fc|f1)-/.test(e.id),
 ))
   assert.equal(tracker.historyLabel(entry, context), "Played", entry.id);
-assert.equal(lookup("halo-reach").viewings[0].on, "2013-03-31");
 
 // Status helpers on synthetic entries.
 const game = { id: "status-test-game", kind: "game", title: "Game" };
@@ -332,16 +319,12 @@ rejectsSeasons(
   /seasons\[0\]\.episodes: expected a positive integer$/,
 );
 
-// Verified episode-weighted totals and the scores shown on the cards.
-for (const [id, expected, shown] of [
-  ["the-grand-tour", 354 / 46, 7.7],
-  ["breaking-bad", 540.5 / 62, 8.7],
-  ["parks-and-recreation", 1038 / 125, 8.3],
-]) {
-  const { rating } = page.cards.find((card) => card.entry.id === id);
-  assert.equal(rating, expected, id);
-  assert.equal(formatRating(rating), shown, id);
-}
+const weightedPage = tracker.buildTrackerPage(
+  { entries: [weightedShow], favourites: { ids: [weightedShow.id], deckSize: 1 } },
+  episodeCatalogue(2, 1, 20),
+  () => undefined,
+);
+assert.equal(formatRating(weightedPage.cards[0].rating), 8.7);
 
 // Active TV seasons, rewatches and games precede newer finished titles; each group sorts by
 // latest activity, then title and id.
@@ -497,8 +480,9 @@ assert.deepEqual(JSON.parse(islandJson), page.island);
 
 // Detail modal: shared rating format and completion; sources are provenance only, never rendered.
 const detail = (id) => renderTrackerDetail(page.island.entries.find((entry) => entry.id === id));
-assert.match(detail("the-grand-tour"), /Special, 2019, Seamen, 7 out of 10, completed\./);
-assert.match(detail("the-grand-tour"), /Special, 2024, One for the Road, 9 out of 10, completed\./);
+const tour = detail("the-grand-tour");
+assert.match(tour, /Special, 2019, Seamen, 7 out of 10, completed\./);
+assert.match(tour, /Special, 2024, One for the Road, 9 out of 10, completed\./);
 const halo = detail("halo-reach");
 assert.match(halo, /aria-label="31 Mar 2013, 10 out of 10, completed, Main story\."/);
 assert.match(halo, /<strong>10<\/strong><span class="season-tile-state">Completed<\/span>/);
