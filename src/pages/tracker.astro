@@ -89,7 +89,7 @@ const eagerCards = 6;
           // it, so spell out the same fields (title, favourite, year, kind, history, rating).
           const label = [entry.title, favourite && "Favourite", year, kindLabel, history, rating === undefined ? "Unrated" : `${formatRating(rating)} out of 10`].filter(Boolean).join(", ");
           return (
-            <button type="button" class="tracker-card" aria-label={label} data-favourite={favourite || undefined} data-entry={entry.id} data-type={entry.kind}>
+            <button type="button" class="tracker-card" aria-label={label} data-favourite={favourite || undefined} data-entry={entry.id}>
               <span class="tracker-cover" style={`--poster-hue: ${coverHue(entry.id)}`}>
                 <span class="cover-fallback" data-kind-label={kindLabel} aria-hidden="true">{entry.title}</span>
                 {poster && <img src={poster.src} srcset={poster.srcset} sizes={poster.sizes} alt="" width={poster.width} height={poster.height} loading={index < eagerCards ? undefined : "lazy"} fetchpriority={index === 0 ? "high" : undefined} decoding="async" />}

@@ -535,7 +535,7 @@ assert.ok(
 assert.ok(normalizeTrackerSearch("Ant-Man").includes(normalizeTrackerSearch("ant man")));
 const page = tracker.buildTrackerPage(trackerCollection, context, () => undefined);
 assert.equal(page.cards.length, entries.length);
-// The client pairs island entries with grid cards by id; both follow the same order.
+// The client pairs island entries with grid cards by position, then indexes them by id.
 assert.deepEqual(
   page.island.entries.map((entry) => entry.id),
   page.cards.map((card) => card.entry.id),
