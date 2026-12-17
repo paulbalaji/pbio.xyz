@@ -57,6 +57,7 @@ await writeFile(
 import {loadAlbumPreviews} from '../../shared/site-config/runtime';
 import {albums} from '../../config/albums';
 import {POST as authenticateAlbum} from '../../src/pages/api/projects/[slug]/auth';
+import {GET as projectDetail} from '../../src/pages/api/projects/[slug]';
 import {GET as siteImage} from '../../src/pages/r2/[...key]';
 import {POST as vitals} from '../../src/pages/api/vitals';
 
@@ -67,6 +68,10 @@ export default {
 
     if (authPath) {
       return authenticateAlbum({ request, params: { slug: authPath[1] } });
+    }
+
+    if (url.pathname.startsWith('/api/projects/')) {
+      return projectDetail({ params: { slug: url.pathname.split('/').at(-1) } });
     }
 
     if (url.pathname.startsWith('/__site/r2/')) {
@@ -262,7 +267,14 @@ try {
   await fetch(pub);
   r = await fetch(pub);
   assert.equal(r.headers.get("X-Pbio-Image-Cache"), "HIT");
+  const gallery = await mf.dispatchFetch("https://pbio.xyz/api/projects/mulimba");
+  assert.equal((await gallery.json()).sections[0].images.length, 5);
   await fetch("/__revoke-public");
+  for (const slug of ["mulimba", unlistedAlbumSlug]) {
+    const denied = await fetch(`/api/projects/${slug}`);
+    assert.equal(denied.status, 404);
+    assert.equal(denied.headers.get("Cache-Control"), "private, no-store");
+  }
   r = await fetch(pub);
   assert.equal(r.status, 404);
   assert.match(r.headers.get("Cache-Control"), /no-store/);

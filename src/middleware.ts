@@ -58,7 +58,7 @@ const responseForBrowser = (response: Response, album: AlbumConfig | undefined) 
   const headers = new Headers(response.headers);
   headers.set(
     "Content-Security-Policy",
-    "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
+    "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
   );
   // Browsers need to send the page's origin with the gallery password form.
   headers.set("Referrer-Policy", album?.visibility === "password" ? "same-origin" : "no-referrer");
