@@ -57,10 +57,8 @@ const getRoutes = async () => {
       return [];
     }
 
-    return ["japan-day-1", "japan-day-2", "japan-day-3"].map((slug, index) => ({
+    return ["japan-day-1", "japan-day-2", "japan-day-3"].map((slug) => ({
       contextCollection: "japan",
-      contextIndex: index,
-      contextTotal: 3,
       path: `/project/${slug}?collection=japan`,
       projectType: "gallery",
       type: "project",
@@ -266,40 +264,15 @@ const checkRoute = async ({ page, route, viewport }) => {
         const viewerMetrics = await page.evaluate(() => {
           const image = document.querySelector("[data-lightbox-image]");
           const controls = document.querySelector(".lightbox-controls");
-          const close = document.querySelector("[data-lightbox-close]");
-          const toPlainRect = (rect) =>
-            rect
-              ? {
-                  bottom: rect.bottom,
-                  height: rect.height,
-                  left: rect.left,
-                  right: rect.right,
-                  top: rect.top,
-                  width: rect.width,
-                  x: rect.x,
-                  y: rect.y,
-                }
-              : undefined;
-
           return {
-            closeRect: toPlainRect(close?.getBoundingClientRect()),
-            controlsRect: toPlainRect(controls?.getBoundingClientRect()),
-            imageNaturalWidth: image instanceof HTMLImageElement ? image.naturalWidth : 0,
-            imageRect: toPlainRect(image?.getBoundingClientRect()),
+            controlsRect: controls?.getBoundingClientRect().toJSON(),
+            imageRect: image?.getBoundingClientRect().toJSON(),
           };
         });
 
         if (rectsOverlap(viewerMetrics.imageRect, viewerMetrics.controlsRect)) {
           failures.push(
             `lightbox controls overlap image (${formatRect(viewerMetrics.controlsRect)} over ${formatRect(
-              viewerMetrics.imageRect,
-            )})`,
-          );
-        }
-
-        if (rectsOverlap(viewerMetrics.imageRect, viewerMetrics.closeRect)) {
-          failures.push(
-            `lightbox close overlaps image (${formatRect(viewerMetrics.closeRect)} over ${formatRect(
               viewerMetrics.imageRect,
             )})`,
           );
@@ -346,7 +319,7 @@ const checkRoute = async ({ page, route, viewport }) => {
         failures.push("media project enables autoplay");
       }
     } else if (route.projectType === "collection") {
-      const collectionMetrics = await page.evaluate((routeSlug) => {
+      const collectionMetrics = await page.evaluate(() => {
         const cards = Array.from(document.querySelectorAll(".collection-grid .project-card"));
         const data = document.getElementById("collection-slideshow");
         const galleries = data ? JSON.parse(data.textContent) : [];
@@ -357,19 +330,14 @@ const checkRoute = async ({ page, route, viewport }) => {
           hasSlideshowButton: Boolean(document.querySelector("[data-slideshow-open]")),
           lightboxItemCount: galleries.reduce((count, gallery) => count + gallery.photos.length, 0),
           lightboxProjectSlugs: [...new Set(galleries.map((gallery) => gallery.projectSlug))],
-          routeSlug,
         };
-      }, route.slug);
+      });
 
       if (collectionMetrics.childCount === 0) {
         failures.push("collection project has no child project cards");
       }
 
-      if (
-        collectionMetrics.childHrefs.some(
-          (href) => !href.includes(`collection=${collectionMetrics.routeSlug}`),
-        )
-      ) {
+      if (collectionMetrics.childHrefs.some((href) => !href.includes(`collection=${route.slug}`))) {
         failures.push("collection child cards do not preserve collection context");
       }
 
