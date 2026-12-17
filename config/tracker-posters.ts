@@ -102,6 +102,11 @@ export const trackerPosters: Record<string, TrackerPoster> = {
     width: 640,
     height: 960,
   },
+  "avengers-doomsday": {
+    key: "tracker/posters/avengers-doomsday-5c11877c.webp",
+    width: 600,
+    height: 900,
+  },
   "avengers-endgame": {
     key: "tracker/posters/avengers-endgame-6e85b2e5.webp",
     width: 640,
@@ -330,6 +335,11 @@ export const trackerPosters: Record<string, TrackerPoster> = {
     key: "tracker/posters/drive-to-survive-c043360b.webp",
     width: 480,
     height: 720,
+  },
+  "dune-part-three": {
+    key: "tracker/posters/dune-part-three-7138c22d.webp",
+    width: 600,
+    height: 900,
   },
   "dune-part-two": { key: "tracker/posters/dune-part-two-c7131bb3.webp", width: 640, height: 960 },
   "dunkirk-2017": { key: "tracker/posters/dunkirk-2017-2d5d3888.webp", width: 600, height: 900 },

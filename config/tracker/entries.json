@@ -331,6 +331,25 @@
     ]
   },
   {
+    "id": "avengers-doomsday",
+    "kind": "film",
+    "title": "Avengers: Doomsday",
+    "year": 2026,
+    "viewings": [
+      {
+        "status": "completed",
+        "on": "2026-12-17",
+        "rating": 7
+      }
+    ],
+    "sources": [
+      {
+        "name": "Letterboxd",
+        "url": "https://letterboxd.com/film/avengers-doomsday/"
+      }
+    ]
+  },
+  {
     "id": "avengers-endgame",
     "kind": "film",
     "title": "Avengers: Endgame",
@@ -358,6 +377,11 @@
       {
         "status": "completed",
         "on": "2023-06-28",
+        "rating": 9
+      },
+      {
+        "status": "completed",
+        "on": "2026-12-06",
         "rating": 9
       }
     ],
@@ -524,6 +548,11 @@
       {
         "status": "completed",
         "on": "2023-06-28",
+        "rating": 9
+      },
+      {
+        "status": "completed",
+        "on": "2026-12-01",
         "rating": 9
       }
     ],
@@ -893,6 +922,25 @@
       }
     ],
     "lastActivityOn": "2021-12-29"
+  },
+  {
+    "id": "dune-part-three",
+    "kind": "film",
+    "title": "Dune: Part Three",
+    "year": 2026,
+    "viewings": [
+      {
+        "status": "completed",
+        "on": "2026-12-15",
+        "rating": 9
+      }
+    ],
+    "sources": [
+      {
+        "name": "Letterboxd",
+        "url": "https://letterboxd.com/film/dune-part-three/"
+      }
+    ]
   },
   {
     "id": "dune-part-two",
@@ -7503,8 +7551,9 @@
     "year": 2026,
     "viewings": [
       {
-        "status": "in-progress",
-        "on": "2026-11-30"
+        "status": "completed",
+        "on": "2026-12-16",
+        "rating": 10
       }
     ],
     "sources": [
