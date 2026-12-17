@@ -43,7 +43,7 @@ export const albums: Record<string, AlbumConfig> = {
     title: "JERUB",
     description: "",
     prefix: "albums/jerub/",
-    visibility: "password",
+    visibility: "public",
     listed: true,
     cover: coverFor("jerub"),
     date: "2026-11-09",
