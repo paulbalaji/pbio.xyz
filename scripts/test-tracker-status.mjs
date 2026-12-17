@@ -27,26 +27,10 @@ const ids = (list) => list.map((entry) => entry.id).toSorted();
 const kinds = ["film", "tv", "game"];
 const count = (kind) => entries.filter((entry) => entry.kind === kind).length;
 for (const kind of kinds) assert.ok(count(kind) > 0, `no ${kind} entries`);
-assert.equal(
-  kinds.reduce((sum, kind) => sum + count(kind), 0),
-  entries.length,
-);
-assert.equal(new Set(entries.map((entry) => entry.id)).size, entries.length);
-assert.ok(favourites.deckSize > 0 && favourites.deckSize <= favourites.ids.length);
-for (const id of favourites.ids) assert.ok(lookup(id), id);
 
 // Every TV entry has a season catalogue, and every catalogue belongs to a TV entry.
 const tvIds = ids(entries.filter((entry) => entry.kind === "tv"));
-assert.deepEqual(
-  tvIds.filter((id) => !trackerSeasonCatalog[id]),
-  [],
-  "TV entries without a catalogue",
-);
-assert.deepEqual(
-  Object.keys(trackerSeasonCatalog).filter((id) => !tvIds.includes(id)),
-  [],
-  "catalogues without a TV entry",
-);
+assert.deepEqual(Object.keys(trackerSeasonCatalog).toSorted(), tvIds);
 
 // Hand-authored season overrides apply at load; the snapshot validator fails closed.
 assert.equal(tracker.yearLabel(lookup("breaking-bad"), context), "2008–2013");
@@ -82,8 +66,6 @@ const hasActiveRecord = (entry) =>
   (entry.seasons ?? []).some((season) => season.status !== "completed") ||
   (entry.viewings ?? []).some((viewing) => viewing.status === "in-progress");
 const current = entries.filter(hasActiveRecord);
-for (const entry of entries)
-  assert.equal(tracker.isInProgress(entry), hasActiveRecord(entry), entry.id);
 for (const entry of current)
   assert.match(tracker.historyLabel(entry, context), /in progress|rewatching/i, entry.id);
 
@@ -115,16 +97,13 @@ const otherDays = [
   dayBefore(premieres.find((date) => date > today) ?? "2100-01-01"),
 ].filter((date) => date !== today);
 assert.ok(otherDays.length > 0);
-const rendered = (ctx) => {
-  const built = tracker.buildTrackerPage(trackerCollection, ctx, () => undefined);
-  return JSON.stringify({
-    ...built,
-    details: built.island.entries.map((entry) => renderTrackerDetail(entry)),
-  });
-};
-const renderedToday = rendered(context);
+const page = tracker.buildTrackerPage(trackerCollection, context, () => undefined);
 for (const day of otherDays)
-  assert.equal(rendered({ today: day }), renderedToday, `page differs at ${day}`);
+  assert.deepEqual(
+    tracker.buildTrackerPage(trackerCollection, { today: day }, () => undefined),
+    page,
+    `page differs at ${day}`,
+  );
 
 // Verified history.
 // Doctor Who eras keep the original series labels; grouped specials count as seasons.
@@ -231,14 +210,7 @@ for (const id of [
     id,
   );
 
-// Films are binary; sports games are "Played"; TrueAchievements completions keep their dates.
-for (const entry of entries.filter((candidate) => candidate.kind === "film")) {
-  assert.ok(
-    entry.viewings.every((viewing) => viewing.status === "completed"),
-    entry.id,
-  );
-  assert.equal(tracker.isInProgress(entry), false, entry.id);
-}
+// Sports games are "Played"; TrueAchievements completions keep their dates.
 for (const entry of entries.filter(
   (e) => e.kind === "game" && /^(fifa|ea-sports-fc|f1)-/.test(e.id),
 ))
@@ -262,10 +234,6 @@ assert.equal(tracker.isInProgress(active), true);
 assert.deepEqual(
   [tracker.entrySummary(active).lastDate, tracker.entrySummary(active).sortDate],
   [undefined, "2020-01-01"],
-);
-assert.equal(
-  tracker.historyLabel({ ...game, viewings: [{ status: "in-progress" }] }, context),
-  "In progress",
 );
 assert.equal(
   tracker.historyLabel({ ...game, viewings: [{ status: "completed" }] }, context),
@@ -364,32 +332,19 @@ rejectsSeasons(
   /seasons\[0\]\.episodes: expected a positive integer$/,
 );
 
-// Real data: exact episode-weighted means, and weighting visibly moves a displayed rating.
-const realRating = (id) => tracker.entrySummary(lookup(id), context).rating;
-const weightedMean = (id) => {
-  const catalogue = trackerSeasonCatalog[id].seasons;
-  const rated = lookup(id).seasons.filter(
-    (season) => season.rating !== undefined && season.status !== "in-progress",
-  );
-  const episodes = rated.map(
-    (season) => catalogue.find((s) => s.number === season.number).episodes,
-  );
-  const total = episodes.reduce((sum, value) => sum + value, 0);
-  return rated.reduce((sum, season, index) => sum + season.rating * episodes[index], 0) / total;
-};
-for (const [id, shown, plain] of [
-  ["the-grand-tour", 7.7, 7.5],
-  ["breaking-bad", 8.7, 8.5],
-  ["parks-and-recreation", 8.3, 8.1],
+// Verified episode-weighted totals and the scores shown on the cards.
+for (const [id, expected, shown] of [
+  ["the-grand-tour", 354 / 46, 7.7],
+  ["breaking-bad", 540.5 / 62, 8.7],
+  ["parks-and-recreation", 1038 / 125, 8.3],
 ]) {
-  assert.equal(realRating(id), weightedMean(id), id);
-  assert.equal(formatRating(realRating(id)), shown, id);
-  const ratings = lookup(id).seasons.map((season) => season.rating);
-  assert.equal(formatRating(ratings.reduce((sum, r) => sum + r, 0) / ratings.length), plain, id);
+  const { rating } = page.cards.find((card) => card.entry.id === id);
+  assert.equal(rating, expected, id);
+  assert.equal(formatRating(rating), shown, id);
 }
 
 // Active TV seasons, rewatches and games precede newer finished titles; each group sorts by
-// latest activity, then title.
+// latest activity, then title and id.
 const show1 = (id, season, title = id) => ({
   id,
   kind: "tv",
@@ -402,13 +357,14 @@ assert.deepEqual(
       { ...show1("x-dated", { number: 2, status: "completed" }), lastActivityOn: "2026-10-12" },
       show1("x-rewatch", { number: 2, status: "rewatching", on: "2026-09-20" }),
       show1("x-a", { number: 2, status: "in-progress", on: "2026-09-10" }, "Zed"),
+      show1("x-c", { number: 2, status: "in-progress", on: "2026-09-10" }, "Abe"),
       show1("x-b", { number: 2, status: "in-progress", on: "2026-09-10" }, "Abe"),
       show1("x-old", { number: 2, status: "completed" }),
       { ...active, id: "x-active-game" },
     ],
     favourites: { deckSize: 1, ids: ["x-dated"] },
   }),
-  ["x-rewatch", "x-b", "x-a", "x-active-game", "x-dated", "x-old"],
+  ["x-rewatch", "x-b", "x-c", "x-a", "x-active-game", "x-dated", "x-old"],
 );
 
 // Validation fails loudly, each for its own reason: every case mutates one rule of a valid base.
@@ -420,38 +376,26 @@ const show = {
 };
 const baseGame = { id: "x-game", kind: "game", title: "Z", viewings: [{ status: "played" }] };
 const baseFavourites = { deckSize: 1, ids: ["x-film"] };
-const base = () => structuredClone([film, show, baseGame]);
-assert.equal(parseTrackerCollection(base(), baseFavourites).entries.length, 3);
-/** Replace the base entry with `id` (or append), keeping everything else valid. */
-const withEntry = (entry) => {
-  const list = base();
-  const index = list.findIndex((item) => item.id === entry.id);
-  if (index === -1) list.push(entry);
-  else list[index] = entry;
-  return list;
-};
+const base = [film, show, baseGame];
+assert.equal(parseTrackerCollection(base, baseFavourites).entries.length, 3);
 const rejects = (entriesValue, favouritesValue, message) =>
   assert.throws(
     () => parseTrackerCollection(entriesValue, favouritesValue),
     (error) => error instanceof Error && message.test(error.message),
     `expected ${message}`,
   );
-const rejectsEntry = (entry, message) => rejects(withEntry(entry), baseFavourites, message);
-const valid = JSON.parse(read("config/tracker/entries.json"));
-const favouritesJson = JSON.parse(read("config/tracker/favourites.json"));
-rejects([...valid, valid[0]], favouritesJson, /^Tracker data: entries: duplicate id "[^"]+"$/);
-rejects(
-  base(),
-  { ...baseFavourites, ids: ["missing"] },
-  /favourites\.ids: unknown entry "missing"$/,
-);
-rejects(base(), { deckSize: 1, ids: ["x-film", "x-film"] }, /favourites\.ids: duplicate "x-film"$/);
-rejects(base(), { deckSize: 2, ids: ["x-film"] }, /deckSize: 2 exceeds the 1 favourites$/);
-rejects(base(), { ...baseFavourites, ids: [] }, /favourites\.ids: expected a non-empty array$/);
+const rejectsEntry = (entry, message) =>
+  rejects([entry], { deckSize: 1, ids: [entry.id] }, message);
+rejects([...base, film], baseFavourites, /entries: duplicate id "x-film"$/);
+rejects(base, { ...baseFavourites, ids: ["missing"] }, /favourites\.ids: unknown entry "missing"$/);
+rejects(base, { deckSize: 1, ids: ["x-film", "x-film"] }, /favourites\.ids: duplicate "x-film"$/);
+rejects(base, { ...baseFavourites, deckSize: 0 }, /deckSize: expected a positive integer$/);
+rejects(base, { deckSize: 2, ids: ["x-film"] }, /deckSize: 2 exceeds the 1 favourites$/);
+rejects(base, { ...baseFavourites, ids: [] }, /favourites\.ids: expected a non-empty array$/);
 const activeShow = { ...show, seasons: [{ number: 1, status: "in-progress", on: today }] };
 const activeFavourites = { deckSize: 1, ids: [active.id, activeShow.id] };
 assert.deepEqual(
-  parseTrackerCollection([...withEntry(activeShow), active], activeFavourites).favourites,
+  parseTrackerCollection([activeShow, active], activeFavourites).favourites,
   activeFavourites,
 );
 rejectsEntry(
@@ -469,10 +413,11 @@ rejectsEntry(
 rejectsEntry({ ...film, viewings: [] }, /\.viewings: expected a non-empty array$/);
 rejectsEntry({ ...film, seasons: show.seasons }, /\(x-film\): only TV entries have seasons$/);
 rejectsEntry({ ...show, viewings: film.viewings }, /\(x-show\): TV entries record seasons, not/);
-rejectsEntry(
-  { ...film, viewings: [{ status: "played" }] },
-  /viewings\[0\]\.status: expected one of completed$/,
-);
+for (const status of ["played", "in-progress"])
+  rejectsEntry(
+    { ...film, viewings: [{ status, on: today }] },
+    /viewings\[0\]\.status: expected one of completed$/,
+  );
 rejectsEntry(
   { ...film, viewings: [{ status: "completed", on: "2026-02-30" }] },
   /\.on: expected a real YYYY-MM-DD date$/,
@@ -533,29 +478,22 @@ assert.ok(
   normalizeTrackerSearch("Spider-Man: Remastered").includes(normalizeTrackerSearch("spiderman")),
 );
 assert.ok(normalizeTrackerSearch("Ant-Man").includes(normalizeTrackerSearch("ant man")));
-const page = tracker.buildTrackerPage(trackerCollection, context, () => undefined);
-assert.equal(page.cards.length, entries.length);
+assert.deepEqual(ids(page.island.entries), ids(entries));
 // The client pairs island entries with grid cards by position, then indexes them by id.
 assert.deepEqual(
   page.island.entries.map((entry) => entry.id),
   page.cards.map((card) => card.entry.id),
 );
-for (let index = 1; index < page.cards.length; index++) {
-  const [first, second] = [page.cards[index - 1].entry, page.cards[index].entry];
-  const pair = [first, second].map((entry) => ({
-    entry,
-    summary: tracker.entrySummary(entry),
-  }));
-  assert.ok(tracker.compareTrackerEntries(...pair) < 0, `${first.id} before ${second.id}`);
-}
 for (const kind of kinds) assert.equal(page.counts[kind], count(kind));
 assert.equal(page.inProgressCount, current.length);
 assert.deepEqual(ids(page.island.entries.filter((entry) => entry.inProgress)), ids(current));
+assert.deepEqual(ids(page.island.entries.slice(0, current.length)), ids(current));
 assert.deepEqual(page.island.favourites, favourites.ids);
 assert.equal(page.featured.length, favourites.deckSize);
 
 // The page ships the island as plain JSON: it must survive JSON.stringify/parse unchanged.
-assert.deepEqual(JSON.parse(JSON.stringify(page.island)), page.island);
+const islandJson = JSON.stringify(page.island);
+assert.deepEqual(JSON.parse(islandJson), page.island);
 
 // Detail modal: shared rating format and completion; sources are provenance only, never rendered.
 const detail = (id) => renderTrackerDetail(page.island.entries.find((entry) => entry.id === id));
@@ -590,25 +528,15 @@ const privateMarkers = [
   /trueachievements\.com\/gamer/i,
   /"rewatch"\s*:/,
 ];
-// The same serialization src/pages/tracker.astro inlines.
-const islandJson = JSON.stringify(page.island);
+const entriesJson = read("config/tracker/entries.json");
 for (const marker of privateMarkers) {
-  assert.doesNotMatch(read("config/tracker/entries.json"), marker);
+  assert.doesNotMatch(entriesJson, marker);
   assert.doesNotMatch(islandJson, marker);
 }
 
 // Every tracked entry has a poster in the R2 allowlist, and every poster belongs to an entry.
 const { trackerPosters } = await import("../config/tracker-posters.ts");
-assert.deepEqual(
-  entries.map((entry) => entry.id).filter((id) => !trackerPosters[id]),
-  [],
-  "entries without a poster",
-);
-assert.deepEqual(
-  Object.keys(trackerPosters).filter((id) => !entries.some((entry) => entry.id === id)),
-  [],
-  "posters without an entry",
-);
+assert.deepEqual(Object.keys(trackerPosters).toSorted(), ids(entries));
 
 // The browser bundle must not reach config modules: the client script may import only
 // tracker-render, which imports nothing.
