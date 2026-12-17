@@ -111,6 +111,18 @@ const formatRect = (rect) =>
 const rectsOverlap = (a, b) =>
   a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
+// A decoded preview can be visible while the slideshow still waits for the full image.
+const waitForSlide = (page) =>
+  page.waitForFunction(() => {
+    const image = document.querySelector("[data-lightbox-image]");
+    return (
+      image instanceof HTMLImageElement &&
+      image.getAttribute("aria-busy") === "false" &&
+      image.complete &&
+      image.naturalWidth > 1
+    );
+  });
+
 const checkRoute = async ({ page, route, viewport }) => {
   const badResponses = [];
   const pageErrors = [];
@@ -255,11 +267,7 @@ const checkRoute = async ({ page, route, viewport }) => {
         await page.locator("[data-lightbox-dialog][open]").waitFor({
           timeout: 10_000,
         });
-        await page.waitForFunction(() => {
-          const image = document.querySelector("[data-lightbox-image]");
-
-          return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 1;
-        });
+        await waitForSlide(page);
 
         const viewerMetrics = await page.evaluate(() => {
           const image = document.querySelector("[data-lightbox-image]");
@@ -349,11 +357,7 @@ const checkRoute = async ({ page, route, viewport }) => {
           await page.locator("[data-lightbox-dialog][open]").waitFor({
             timeout: 10_000,
           });
-          await page.waitForFunction(() => {
-            const image = document.querySelector("[data-lightbox-image]");
-
-            return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 1;
-          });
+          await waitForSlide(page);
 
           const playButton = page.locator("[data-lightbox-play]");
           const isProgressing = await playButton.evaluate(
