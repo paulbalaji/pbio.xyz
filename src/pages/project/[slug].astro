@@ -198,44 +198,10 @@ const collectionRedirectPath =
     ? `/project/${project.slug}?collection=${collectionContext.collection.slug}`
     : `/project/${project.type === "gallery" ? project.albumSlug : slug}`;
 
-const getPhotoShapeClass = (image: { width: number; height: number }) => {
-  const ratio = image.width / image.height;
-
-  if (ratio >= 1.65) {
-    return "photo--wide";
-  }
-
-  if (ratio <= 0.78) {
-    return "photo--portrait";
-  }
-
-  if (ratio <= 1.18) {
-    return "photo--square";
-  }
-
-  return "photo--landscape";
-};
-
-const getPhotoLayoutClass = (shapeClass: string) => ["photo", shapeClass, "photo--lazy"].join(" ");
-
-const getPhotoSizes = (shapeClass: string) => {
-  if (shapeClass === "photo--portrait") {
-    return "(min-width: 1180px) 260px, (min-width: 700px) 34vw, 100vw";
-  }
-
-  return "(min-width: 1180px) 560px, (min-width: 700px) 48vw, 100vw";
-};
-
-const getPhotoStyle = (image: { width: number; height: number }) => {
-  const ratio = image.width / image.height;
-
-  return [
-    `--photo-ratio: ${image.width} / ${image.height}`,
-    `--photo-ratio-value: ${ratio.toFixed(5)}`,
-    `--photo-width: calc(var(--photo-row-height) * ${ratio.toFixed(5)})`,
-    `--photo-fit-height: min(var(--photo-row-height), calc(var(--photo-available-width) / ${ratio.toFixed(5)}))`,
-  ].join("; ");
-};
+const getPhotoSizes = (ratio: number) =>
+  ratio <= 0.78
+    ? "(min-width: 1180px) 260px, (min-width: 700px) 34vw, 100vw"
+    : "(min-width: 1180px) 560px, (min-width: 700px) 48vw, 100vw";
 ---
 
 <BaseLayout
@@ -331,13 +297,12 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
                   {section.images.map((image) => {
                     const imageIndex = imageIndexes.get(image.src) ?? 0;
                     const isEager = imageIndex < eagerImageCount;
-                    const shapeClass = getPhotoShapeClass(image);
-                    const layoutClass = getPhotoLayoutClass(shapeClass);
+                    const ratio = image.width / image.height;
 
                     return (
                       <figure
-                        class={`${layoutClass}${isEager ? " photo--loading" : ""}`}
-                        style={getPhotoStyle(image)}
+                        class={`photo photo--lazy${isEager ? " photo--loading" : ""}`}
+                        style={`--photo-ratio: ${image.width} / ${image.height}; --photo-ratio-value: ${ratio.toFixed(5)}`}
                       >
                         <button
                           class="photo-trigger"
@@ -345,8 +310,6 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
                           aria-label={`Open ${image.alt}`}
                           data-lightbox-trigger
                           data-lightbox-src={image.src}
-                          data-lightbox-alt={image.alt}
-                          data-lightbox-ratio={image.width / image.height}
                         >
                           <img
                             src={isEager ? thumbnailSrc(image.src) : placeholderImage}
@@ -357,7 +320,7 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
                             width={image.width}
                             height={image.height}
                             loading={isEager ? "eager" : "lazy"}
-                            sizes={getPhotoSizes(shapeClass)}
+                            sizes={getPhotoSizes(ratio)}
                             decoding="async"
                             fetchpriority={imageIndex === 0 ? "high" : "low"}
                           />
@@ -534,16 +497,18 @@ const getPhotoStyle = (image: { width: number; height: number }) => {
           document.querySelector<HTMLButtonElement>("[data-slideshow-shuffle]");
         const mosaicFullscreenButton =
           document.querySelector<HTMLButtonElement>("[data-mosaic-fullscreen]");
-        const triggers = Array.from(document.querySelectorAll<HTMLElement>("[data-lightbox-trigger]"));
+        const gridImages = Array.from(
+          document.querySelectorAll<HTMLImageElement>("[data-lightbox-trigger] > img"),
+        );
+        const triggers = gridImages.map((image) => image.parentElement!);
         const collectionData = document.getElementById("collection-slideshow");
         const lightboxItems: LightboxImage[] = collectionData
           ? (JSON.parse(collectionData.textContent!) as CollectionSlideshow).flatMap(({ photos }) => photos)
-          : triggers.map(({ dataset }) => ({
-              src: dataset.lightboxSrc!,
-              alt: dataset.lightboxAlt ?? "",
-              ratio: Number(dataset.lightboxRatio) || 1,
+          : gridImages.map((image, index) => ({
+              src: triggers[index].dataset.lightboxSrc!,
+              alt: image.alt,
+              ratio: Number(image.getAttribute("width")) / Number(image.getAttribute("height")) || 1,
             }));
-        const gridImages = Array.from(document.querySelectorAll<HTMLImageElement>(".photo img"));
         const lazyImages = gridImages.filter((image) => image.hasAttribute("data-lazy"));
         type NetworkConnection = {
           effectiveType?: string;

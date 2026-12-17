@@ -309,7 +309,7 @@ const projectCollectionTitle = (project: (typeof recentProjects)[number]) =>
           continue;
         }
 
-        template.replaceWith(template.content.cloneNode(true));
+        template.replaceWith(template.content);
         startSlotWhenReady(slot);
       }
     };
