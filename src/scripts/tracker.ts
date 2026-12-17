@@ -15,7 +15,6 @@ import {
 } from "../lib/tracker-render";
 
 const island = JSON.parse(document.getElementById(trackerIslandId)!.textContent!) as TrackerIsland;
-const entries = new Map(island.entries.map((entry) => [entry.id, entry]));
 const page = document.querySelector<HTMLElement>(".tracker-page")!;
 const grid = page.querySelector<HTMLElement>("#tracker-grid")!;
 const dialog = page.querySelector<HTMLDialogElement>("#tracker-dialog")!;
@@ -28,15 +27,7 @@ const empty = page.querySelector<HTMLElement>("#tracker-empty")!;
 // Cards are prerendered with in-progress titles first, then recent activity. Filtering only
 // toggles `hidden`, so a filter click or keystroke never re-sorts or re-appends the grid.
 type Card = { card: HTMLButtonElement; entry: TrackerIslandEntry; search?: string };
-// The island and the grid are built from the same list, so every card has an entry.
-const cards: Card[] = Array.from(
-  grid.querySelectorAll<HTMLButtonElement>("[data-entry]"),
-  (card) => ({
-    card,
-    entry: entries.get(card.dataset.entry!)!,
-  }),
-);
-const cardsById = new Map(cards.map((card) => [card.entry.id, card]));
+const cardsById = new Map<string, Card>();
 // content-visibility skips offscreen cards, which also delays native lazy-loading until a card is
 // nearly on screen. Start poster downloads ~2500px ahead so fast scrolls on slow links stay filled.
 const posterPrefetch = new IntersectionObserver(
@@ -50,8 +41,12 @@ const posterPrefetch = new IntersectionObserver(
   },
   { rootMargin: "2500px 0px" },
 );
-for (const { card } of cards)
-  if (card.querySelector('img[loading="lazy"]')) posterPrefetch.observe(card);
+// The grid and island share the same build-time order.
+grid.querySelectorAll<HTMLButtonElement>("[data-entry]").forEach((card, index) => {
+  const entry = island.entries[index];
+  cardsById.set(entry.id, { card, entry });
+  posterPrefetch.observe(card);
+});
 
 let kind: TrackerKind | "all" | "progress" = "all";
 let highRated = false;
@@ -68,7 +63,7 @@ const matches = (card: Card, query: string) =>
 const render = () => {
   const query = normalizeTrackerSearch(search.value);
   let count = 0;
-  for (const card of cards) {
+  for (const card of cardsById.values()) {
     const visible = matches(card, query);
     if (card.card.hidden === visible) card.card.hidden = !visible;
     if (visible) count++;
@@ -143,7 +138,7 @@ const moveBefore = (node: Element, anchor: Element) => {
 const getDeckCard = (id: string) => {
   let card = deckCards.get(id);
   if (!card) {
-    const entry = entries.get(id)!;
+    const entry = cardsById.get(id)!.entry;
     card = document.createElement("button");
     card.type = "button";
     card.className = "stack-cover";
@@ -360,10 +355,11 @@ const highRatedButton = page.querySelector<HTMLButtonElement>("#high-rated")!;
 const positionFilterIndicator = () => {
   const selected = filterRail.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
   if (!selected) return;
-  filterRail.style.setProperty("--filter-x", `${selected.offsetLeft}px`);
-  filterRail.style.setProperty("--filter-y", `${selected.offsetTop}px`);
-  filterRail.style.setProperty("--filter-width", `${selected.offsetWidth}px`);
-  filterRail.style.setProperty("--filter-height", `${selected.offsetHeight}px`);
+  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = selected;
+  filterRail.style.setProperty("--filter-x", `${offsetLeft}px`);
+  filterRail.style.setProperty("--filter-y", `${offsetTop}px`);
+  filterRail.style.setProperty("--filter-width", `${offsetWidth}px`);
+  filterRail.style.setProperty("--filter-height", `${offsetHeight}px`);
 };
 positionFilterIndicator();
 requestAnimationFrame(() => {
@@ -413,7 +409,7 @@ let openedAt = 0;
 let backdropPress = false;
 const openEntry = (id?: string, trigger?: HTMLElement) => {
   // Opening is synchronous, but guard anyway: showModal() on an open dialog throws.
-  const entry = id ? entries.get(id) : undefined;
+  const entry = id ? cardsById.get(id)?.entry : undefined;
   if (!entry || dialog.open) return;
   modalTrigger = trigger;
   modalScroll = { x: window.scrollX, y: window.scrollY };
