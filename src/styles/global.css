@@ -1809,17 +1809,22 @@ body.tone-about .page-hero {
 }
 
 .photo {
-  aspect-ratio: var(--photo-ratio, 3 / 2);
+  --photo-fit-height: min(
+    var(--photo-row-height),
+    calc(var(--photo-available-width) / var(--photo-ratio-value))
+  );
+
+  aspect-ratio: var(--photo-ratio);
   background: color-mix(in oklch, var(--tone-a) 8%, oklch(0.91 0.018 245));
   border-radius: var(--radius-media);
   box-shadow: var(--shadow-soft);
   display: block;
   flex: 0 0 auto;
-  height: var(--photo-fit-height, var(--photo-row-height));
+  height: var(--photo-fit-height);
   margin: 0;
   overflow: hidden;
   position: relative;
-  width: calc(var(--photo-fit-height, var(--photo-row-height)) * var(--photo-ratio-value, 1.5));
+  width: calc(var(--photo-fit-height) * var(--photo-ratio-value));
 }
 
 .photo::before {
@@ -3039,8 +3044,6 @@ body.tone-about .page-hero {
   }
 
   .photo-grid {
-    --photo-row-height: auto;
-
     display: grid;
     grid-template-columns: 1fr;
   }
