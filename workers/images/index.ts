@@ -354,33 +354,29 @@ export default {
       );
 
     if (shouldPersistModernVariant) {
-      const persistentBody = response.clone().body;
-
-      if (persistentBody) {
-        ctx.waitUntil(
-          env.PHOTO_BUCKET.put(modernVariantKeyFor(key, derivativeOptions.width), persistentBody, {
-            customMetadata: {
-              format: transformedContentType,
-              generatedAt: new Date().toISOString(),
-              sourceEtag: object.httpEtag,
-              width: String(derivativeOptions.width),
-            },
-            httpMetadata: {
-              cacheControl: "public, max-age=31536000, immutable",
-              contentType: transformedContentType,
-            },
-          }).catch((error: unknown) => {
-            console.error(
-              JSON.stringify({
-                error: error instanceof Error ? error.message : String(error),
-                key,
-                message: "Failed to persist transformed image variant",
-                width: derivativeOptions.width,
-              }),
-            );
-          }),
-        );
-      }
+      ctx.waitUntil(
+        env.PHOTO_BUCKET.put(modernVariantKeyFor(key, derivativeOptions.width), transformedBody, {
+          customMetadata: {
+            format: transformedContentType,
+            generatedAt: new Date().toISOString(),
+            sourceEtag: object.httpEtag,
+            width: String(derivativeOptions.width),
+          },
+          httpMetadata: {
+            cacheControl: "public, max-age=31536000, immutable",
+            contentType: transformedContentType,
+          },
+        }).catch((error: unknown) => {
+          console.error(
+            JSON.stringify({
+              error: error instanceof Error ? error.message : String(error),
+              key,
+              message: "Failed to persist transformed image variant",
+              width: derivativeOptions.width,
+            }),
+          );
+        }),
+      );
     }
 
     return cacheDerivative(derivativeCache, derivativeCacheKey, response, cacheControl, ctx);
