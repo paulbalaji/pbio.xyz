@@ -5304,9 +5304,8 @@
     "seasons": [
       {
         "number": 1,
-        "status": "rewatching",
-        "rating": 9,
-        "on": "2026-11-02"
+        "status": "completed",
+        "rating": 9
       },
       {
         "number": 2,
@@ -5338,7 +5337,8 @@
         "status": "completed",
         "rating": 7.5
       }
-    ]
+    ],
+    "lastActivityOn": "2026-11-02"
   },
   {
     "id": "obi-wan-kenobi",
