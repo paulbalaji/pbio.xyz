@@ -405,6 +405,23 @@ const reconcileAlbum = async ({
     return result;
   }
 
+  // Reuse positive matches only. A partial or disabled scan cannot prove absence.
+  const listed = new Set(sourceScan.objectKeys);
+  // Bound extra listings to one page per JPEG width, amortized over a sizeable slice.
+  // AVIF is only audited for the few eager and cover images.
+  const pageLimit = Math.min(sourceScanLimit, 1000);
+  if (images.length >= 32 && manifest.images.length <= pageLimit) {
+    await mapWithConcurrency([...preGeneratedImageWidths], auditConcurrency, async (width) => {
+      const page = await env.PHOTO_BUCKET.list({
+        prefix: variantKeyFor(album.prefix, width),
+        limit: pageLimit,
+      });
+      for (const object of page.objects) listed.add(object.key);
+    });
+  }
+  const exists = async (key: string) =>
+    listed.has(key) || Boolean(await env.PHOTO_BUCKET.head(key));
+
   const audits = await mapWithConcurrency(
     images,
     auditConcurrency,
@@ -412,13 +429,11 @@ const reconcileAlbum = async ({
       const isCriticalImage =
         eagerObjectKeys.has(image.objectKey) || coverObjectKeys.includes(image.objectKey);
       const [originalHead, ...variantHeads] = await Promise.all([
-        env.PHOTO_BUCKET.head(image.objectKey),
-        ...preGeneratedImageWidths.map((width) =>
-          env.PHOTO_BUCKET.head(variantKeyFor(image.objectKey, width)),
-        ),
+        exists(image.objectKey),
+        ...preGeneratedImageWidths.map((width) => exists(variantKeyFor(image.objectKey, width))),
         ...(isCriticalImage
           ? preGeneratedModernImageWidths.map((width) =>
-              env.PHOTO_BUCKET.head(modernVariantKeyFor(image.objectKey, width)),
+              exists(modernVariantKeyFor(image.objectKey, width)),
             )
           : []),
       ]);
@@ -431,7 +446,7 @@ const reconcileAlbum = async ({
           ? preGeneratedModernImageWidths.filter((_width, index) => !avifVariantHeads[index])
           : [],
         missingWidths: preGeneratedImageWidths.filter((_width, index) => !jpegVariantHeads[index]),
-        originalExists: Boolean(originalHead),
+        originalExists: originalHead,
       };
     },
   );
