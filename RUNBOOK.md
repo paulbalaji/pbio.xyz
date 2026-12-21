@@ -76,7 +76,10 @@ inputs. Treat them as user-owned source material, not disposable build output.
    pnpm albums:upload
    ```
 
-   The upload command is resumable through `tmp/album-upload-state.json`. It is safe to rerun.
+   Keep `tmp/album-upload-state.json` and its `.jsonl` journal together when resuming an
+   interrupted upload. Each successful PUT appends a key to the journal. Rerunning the command
+   folds completed records into the JSON snapshot and retries missing files. Manifests always
+   upload again. Run only one uploader per working directory.
    Object scripts use the `cf` CLI by default, preserving Depot and local Cloudflare CLI
    authentication. Explicitly setting `R2_ACCESS_KEY_ID` selects the S3-compatible API for
    bucket-scoped tokens; also provide `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` through
@@ -390,7 +393,7 @@ artifacts:
 - `tmp/album-manifests/`
 - `tmp/album-manifests-r2/`
 - `tmp/album-upload-plan.json`
-- `tmp/album-upload-state.json`
+- `tmp/album-upload-state.json`, `tmp/album-upload-state.json.tmp`, `tmp/album-upload-state.jsonl`
 - `tmp/album-variants/`
 - `.astro/`
 - `dist/`

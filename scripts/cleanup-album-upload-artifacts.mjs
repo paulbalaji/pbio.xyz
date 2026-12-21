@@ -5,6 +5,8 @@ const generatedPaths = [
   "tmp/album-manifests-r2",
   "tmp/album-upload-plan.json",
   "tmp/album-upload-state.json",
+  "tmp/album-upload-state.json.tmp",
+  "tmp/album-upload-state.jsonl",
   "tmp/album-variants",
   "tmp/site-config",
   ".astro",

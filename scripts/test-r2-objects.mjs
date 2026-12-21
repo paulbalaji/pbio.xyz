@@ -350,3 +350,64 @@ test("poster --only --prune removes only stale keys with zero uploads and respec
     await rm(fixtureDir, { force: true, recursive: true });
   }
 });
+
+test("album uploads resume concurrent successes and discard only an interrupted journal tail", async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), "pbio-album-upload-"));
+  t.after(() => rm(cwd, { force: true, recursive: true }));
+  const tmp = join(cwd, "tmp");
+  await mkdir(tmp);
+  await mkdir(join(cwd, "lib"));
+  const script = join(cwd, "upload.mjs");
+  await copyFile(new URL("./upload-album-objects.mjs", import.meta.url), script);
+  await writeFile(
+    join(cwd, "lib/r2-objects.mjs"),
+    `export async function putR2Object({ key }) {
+      console.log("PUT " + key);
+      if (key === process.env.FAIL_KEY) throw new Error("forced failure");
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }`,
+  );
+  const object = (objectKey) => ({ localPath: script, objectKey });
+  const state = join(tmp, "album-upload-state.json");
+  const journal = join(tmp, "album-upload-state.jsonl");
+  await writeFile(state, JSON.stringify({ uploaded: ["old"] }));
+  await writeFile(
+    join(tmp, "album-upload-plan.json"),
+    JSON.stringify({
+      bucket: "test",
+      objects: ["old", "one", "two", "three"].map(object),
+      variants: [object("small")],
+      manifests: [object("manifest")],
+    }),
+  );
+  const run = (FAIL_KEY = "") =>
+    execFileAsync(process.execPath, [script], {
+      cwd,
+      env: { ALBUM_UPLOAD_CONCURRENCY: "3", ALBUM_UPLOAD_RETRIES: "1", FAIL_KEY },
+    });
+  await assert.rejects(run("two"), /forced failure/);
+  const records = await readFile(journal, "utf8");
+  assert.deepEqual(
+    records
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line))
+      .toSorted(),
+    ["one", "three"],
+  );
+  await writeFile(journal, records + '"tw\n');
+  await assert.rejects(run(), /SyntaxError/);
+  await writeFile(journal, records + '"tw');
+  const { stdout } = await run();
+  assert.deepEqual(stdout.match(/PUT .*/g), ["PUT two", "PUT small", "PUT manifest"]);
+  assert.deepEqual(JSON.parse(await readFile(state)).uploaded, [
+    "manifest",
+    "old",
+    "one",
+    "small",
+    "three",
+    "two",
+  ]);
+  await assert.rejects(readFile(journal), { code: "ENOENT" });
+  assert.deepEqual((await run()).stdout.match(/PUT .*/g), ["PUT manifest"]);
+});

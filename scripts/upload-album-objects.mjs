@@ -1,10 +1,11 @@
 import { realpathSync } from "node:fs";
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { appendFile, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { putR2Object } from "./lib/r2-objects.mjs";
 
 const planPath = "tmp/album-upload-plan.json";
 const statePath = "tmp/album-upload-state.json";
+const journalPath = "tmp/album-upload-state.jsonl";
 const failuresPath = "tmp/album-upload-failures.json";
 const concurrency = Number(process.env.ALBUM_UPLOAD_CONCURRENCY ?? 4);
 const continueOnError = process.env.ALBUM_UPLOAD_CONTINUE_ON_ERROR === "1";
@@ -96,11 +97,30 @@ const main = async () => {
   const uploaded = new Set(state.uploaded);
   const failures = [];
 
-  const persistState = async () => {
+  const compact = async () => {
     await writeFile(
-      statePath,
+      statePath + ".tmp",
       `${JSON.stringify({ uploaded: [...uploaded].toSorted(), updatedAt: new Date().toISOString() }, null, 2)}\n`,
     );
+    await rename(statePath + ".tmp", statePath);
+    await rm(journalPath, { force: true });
+  };
+
+  const journal = await readFile(journalPath, "utf8").catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+  });
+  if (journal) {
+    // A crash can leave a partial last record. Only replay newline-terminated keys.
+    for (const line of journal.split("\n").slice(0, -1)) uploaded.add(JSON.parse(line));
+    await compact();
+  }
+
+  // Serialize just the checkpoint writes. A failed append stops the chain.
+  let checkpoint = Promise.resolve();
+  const record = (key) => {
+    uploaded.add(key);
+    checkpoint = checkpoint.then(() => appendFile(journalPath, JSON.stringify(key) + "\n"));
+    return checkpoint;
   };
 
   const uploadPhase = async ({ force = false, label, objects }) => {
@@ -124,15 +144,9 @@ const main = async () => {
         // Each worker is sequential; concurrency is controlled by the worker pool above.
         // eslint-disable-next-line no-await-in-loop
         await assertUploadableObject({ label, ...object });
-        // eslint-disable-next-line no-await-in-loop
         try {
           // eslint-disable-next-line no-await-in-loop
           await putObject({ bucket: plan.bucket, ...object });
-          uploaded.add(object.objectKey);
-          completed += 1;
-          // Persist every object so interrupted uploads never lose a large completed put.
-          // eslint-disable-next-line no-await-in-loop
-          await persistState();
         } catch (error) {
           if (!continueOnError) {
             throw error;
@@ -147,17 +161,29 @@ const main = async () => {
           console.warn(
             `${label}: deferred failed upload ${object.objectKey}: ${error.message.split("\n")[0]}`,
           );
+          continue;
         }
 
+        // eslint-disable-next-line no-await-in-loop
+        await record(object.objectKey);
+        completed += 1;
         if (completed % 10 === 0 || completed === pending.length) {
           console.log(`${label}: ${completed}/${pending.length} uploaded`);
         }
       }
     };
 
+    // Stop claiming new work on failure, but let in-flight PUTs checkpoint before exit.
+    let failure;
     await Promise.all(
-      Array.from({ length: Math.min(concurrency, pending.length) }, () => worker()),
+      Array.from({ length: Math.min(concurrency, pending.length) }, () =>
+        worker().catch((error) => {
+          nextIndex = pending.length;
+          failure ??= error;
+        }),
+      ),
     );
+    if (failure) throw failure;
   };
 
   await uploadPhase({
@@ -188,7 +214,7 @@ const main = async () => {
       }),
     ),
   });
-  await persistState();
+  await compact();
 
   if (failures.length > 0) {
     await writeFile(
