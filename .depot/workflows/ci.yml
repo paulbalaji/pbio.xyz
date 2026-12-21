@@ -64,8 +64,13 @@ jobs:
           pnpm --dir workers/images exec cf deploy --dry-run
           pnpm --dir scheduled/reconcile-albums exec cf deploy --dry-run
           pnpm --dir workers/www-redirect exec cf deploy --dry-run
-      - name: Build
+      - name: Build preview
+        if: github.event_name == 'pull_request'
         run: pnpm build
+      # A deterministic production build failure must fail verify, not count as a partial rollout.
+      - name: Build production site
+        if: github.event_name != 'pull_request'
+        run: pnpm build --mode prod
   deploy:
     name: deploy
     runs-on: depot-ubuntu-24.04
@@ -188,7 +193,7 @@ jobs:
             pnpm images:cache:purge
           fi
       - name: Build production site
-        run: pnpm check && pnpm exec astro build --mode prod
+        run: pnpm exec astro build --mode prod
       - name: Deploy site and www redirect, probe and warm production Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

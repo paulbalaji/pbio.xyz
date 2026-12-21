@@ -454,7 +454,12 @@ Worker preview or production origin.
 
 `.depot/workflows/ci.yml` runs format, generated-artifact checks, lint, image cache tests, Tracker
 tests, Cloudflare config and R2 tests, deployment-baseline tests, standalone Worker dry runs, and
-the site build. Production deployment runs after verification on pushes and PR merges to `main`
+the site build. Verification runs `pnpm build` for PRs and `pnpm build --mode prod` for pushes
+and manual dispatches. Both include `pnpm check`. A production build failure here skips deployment
+so it does not count as a partial rollout for curation recovery. The deploy job rebuilds the
+verified revision in production mode without repeating the type checks.
+
+Production deployment runs after verification on pushes and PR merges to `main`
 in the maintainer repository. Maintainers can also dispatch the workflow from `main`:
 
 ```sh
