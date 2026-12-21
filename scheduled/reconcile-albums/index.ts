@@ -354,7 +354,15 @@ const reconcileAlbum = async ({
     return result;
   }
 
-  const validation = validateAlbumManifest(await manifestObject.json(), album);
+  let value: unknown;
+  try {
+    value = await manifestObject.json();
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    result.manifestCriticalIssues.push("manifest is not valid JSON");
+    return result;
+  }
+  const validation = validateAlbumManifest(value, album);
 
   result.manifestCriticalIssues = validation.criticalIssues;
   result.manifestWarnings = validation.warnings;
@@ -463,9 +471,18 @@ const reconcileAlbum = async ({
     }
   }
 
-  for (const job of missingVariantJobs) {
+  const initialJobs = missingVariantJobs.length;
+  let failedImage: ManifestImage | undefined;
+  for (const [index, job] of missingVariantJobs.entries()) {
     if (dryRun || generationBudget.remaining <= 0) {
       result.skippedVariants += 1;
+      continue;
+    }
+
+    // Widths are grouped by image. Give later images a turn before trying
+    // another width of a failed source. Requeued jobs cannot be deferred twice.
+    if (index < initialJobs && job.image === failedImage) {
+      missingVariantJobs.push(job);
       continue;
     }
 
@@ -476,6 +493,7 @@ const reconcileAlbum = async ({
       const original = await env.PHOTO_BUCKET.get(job.image.objectKey);
 
       if (!original) {
+        failedImage = job.image;
         result.missingOriginals.push(job.image.objectKey);
         result.skippedVariants += 1;
         continue;
@@ -492,6 +510,7 @@ const reconcileAlbum = async ({
       });
       result.generatedVariants += 1;
     } catch (error) {
+      failedImage = job.image;
       result.transformFailures.push({
         error: error instanceof Error ? error.message : "Unknown transform error",
         format: job.format,
