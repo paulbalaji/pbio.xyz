@@ -5,6 +5,9 @@ import { isAlbumPasswordHash, type AlbumAuthEnv } from "@shared/auth/album-sessi
 export type AlbumConfigEnv = AlbumAuthEnv & {
   ALBUM_PASSWORD_HASHES?: string;
   PRIVATE_ALBUMS?: string;
+  PRIVATE_ALBUMS_2?: string;
+  PRIVATE_ALBUMS_3?: string;
+  ALBUM_PASSWORD_HASHES_2?: string;
 };
 
 type PrivateAlbumConfig = {
@@ -136,18 +139,53 @@ const parsePrivateAlbums = (json: string | undefined): PrivateAlbumConfig | unde
   return { albums: privateAlbums, previews };
 };
 
-let privateAlbumsCache:
-  | { json: string | undefined; data: PrivateAlbumConfig | undefined }
-  | undefined;
-let passwordHashesCache: { json: string | undefined; data: unknown } | undefined;
-
-const getPrivateAlbumConfig = (env: AlbumConfigEnv) => {
-  if (!privateAlbumsCache || privateAlbumsCache.json !== env.PRIVATE_ALBUMS) {
-    privateAlbumsCache = { json: env.PRIVATE_ALBUMS, data: parsePrivateAlbums(env.PRIVATE_ALBUMS) };
+// Each Worker secret is limited to 5 KB. Validate each part before merging.
+const loadPrivateAlbums = (parts: string[]) => {
+  const merged: PrivateAlbumConfig = { albums: new Map(), previews: new Map() };
+  for (const json of parts) {
+    const part = parsePrivateAlbums(json);
+    if (!part) return undefined;
+    for (const [slug, album] of part.albums) {
+      if (merged.albums.has(slug)) return undefined;
+      merged.albums.set(slug, album);
+    }
+    for (const [slug, preview] of part.previews) merged.previews.set(slug, preview);
   }
-
-  return privateAlbumsCache.data;
+  return merged;
 };
+
+const loadPasswordHashes = (parts: string[]) => {
+  const hashes = new Map<string, unknown>();
+  for (const json of parts) {
+    const part = parseJson(json);
+    if (!isRecord(part)) return undefined;
+    for (const [slug, hash] of Object.entries(part)) {
+      if (hashes.has(slug)) return undefined;
+      hashes.set(slug, hash);
+    }
+  }
+  return hashes;
+};
+
+const cacheParts = <T>(load: (parts: string[]) => T) => {
+  let cache: { parts: string[]; data: T } | undefined;
+  return (...values: (string | undefined)[]) => {
+    const parts = values.filter((value) => value !== undefined);
+    if (
+      !cache ||
+      cache.parts.length !== parts.length ||
+      parts.some((part, i) => part !== cache?.parts[i])
+    ) {
+      cache = { parts, data: load(parts) };
+    }
+    return cache.data;
+  };
+};
+
+const privateAlbums = cacheParts(loadPrivateAlbums);
+const passwordHashes = cacheParts(loadPasswordHashes);
+const getPrivateAlbumConfig = (env: AlbumConfigEnv) =>
+  privateAlbums(env.PRIVATE_ALBUMS, env.PRIVATE_ALBUMS_2, env.PRIVATE_ALBUMS_3);
 
 export const getRuntimeAlbumBySlug = (slug: string, env: AlbumConfigEnv) =>
   getAlbumBySlug(slug) ?? getPrivateAlbumConfig(env)?.albums.get(slug);
@@ -167,16 +205,8 @@ export const getAlbumPasswordHash = (album: AlbumConfig, env: AlbumConfigEnv) =>
     return undefined;
   }
 
-  if (!passwordHashesCache || passwordHashesCache.json !== env.ALBUM_PASSWORD_HASHES) {
-    passwordHashesCache = {
-      json: env.ALBUM_PASSWORD_HASHES,
-      data: parseJson(env.ALBUM_PASSWORD_HASHES),
-    };
-  }
-
-  const hashes = passwordHashesCache.data;
-  const hash =
-    isRecord(hashes) && Object.hasOwn(hashes, album.slug) ? hashes[album.slug] : undefined;
-
+  const hash = passwordHashes(env.ALBUM_PASSWORD_HASHES, env.ALBUM_PASSWORD_HASHES_2)?.get(
+    album.slug,
+  );
   return typeof hash === "string" && isAlbumPasswordHash(hash) ? hash : undefined;
 };

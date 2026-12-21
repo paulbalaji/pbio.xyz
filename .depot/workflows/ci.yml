@@ -124,11 +124,11 @@ jobs:
         run: |
           for worker in pbio-xyz-site pbio-xyz-images; do
             pnpm exec cf workers secrets list --worker "$worker" |
-              jq -e 'map(.name) as $names | (["ALBUM_AUTH_SECRET", "ALBUM_PASSWORD_HASHES", "PRIVATE_ALBUMS"] - $names) == []' >/dev/null ||
+              jq -e 'map(.name) as $names | (["ALBUM_AUTH_SECRET", "ALBUM_PASSWORD_HASHES", "ALBUM_PASSWORD_HASHES_2", "PRIVATE_ALBUMS", "PRIVATE_ALBUMS_2", "PRIVATE_ALBUMS_3"] - $names) == []' >/dev/null ||
               { echo "::error::Missing private gallery bindings on $worker."; exit 1; }
           done
           pnpm exec cf workers secrets list --worker pbio-reconcile-albums |
-            jq -e 'any(.[]; .name == "PRIVATE_ALBUMS")' >/dev/null ||
+            jq -e 'map(.name) as $names | (["PRIVATE_ALBUMS", "PRIVATE_ALBUMS_2", "PRIVATE_ALBUMS_3"] - $names) == []' >/dev/null ||
             { echo "::error::Missing private gallery binding on the album reconciler."; exit 1; }
       - name: Find last successful production revision
         env:

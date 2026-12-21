@@ -30,7 +30,10 @@ export default defineConfig({
     env: {
       ALBUM_AUTH_SECRET: bindings.secret(),
       ALBUM_PASSWORD_HASHES: bindings.secret(),
+      ALBUM_PASSWORD_HASHES_2: bindings.secret(),
       PRIVATE_ALBUMS: bindings.secret(),
+      PRIVATE_ALBUMS_2: bindings.secret(),
+      PRIVATE_ALBUMS_3: bindings.secret(),
       PHOTO_BUCKET: bindings.r2({
         name: "photo-gallery-weur",
       }),

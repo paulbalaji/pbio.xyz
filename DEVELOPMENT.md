@@ -311,8 +311,15 @@ Set `PRIVATE_ALBUMS` on the site, preview, image, and reconciliation Workers for
 It holds a JSON object with `albums` (an array of `AlbumConfig` records with `listed: false` and
 `visibility` set to `unlisted` or `password`) and `previews` (a map of private album slugs to
 `{ cover, featured }` records, which can be empty). Each image reference uses `src`, `objectKey`,
-`alt`, `width`, and `height` as in the public cover map. Keep password verifiers in
-`ALBUM_PASSWORD_HASHES` only.
+`alt`, `width`, and `height` as in the public cover map. Store password verifiers separately.
+
+Each Worker secret is limited to 5 KB. Split private albums across `PRIVATE_ALBUMS`,
+`PRIVATE_ALBUMS_2` and `PRIVATE_ALBUMS_3` on the same four Workers. Each part uses the same JSON
+format and must keep each album with its previews. Split verifiers across `ALBUM_PASSWORD_HASHES`
+and `ALBUM_PASSWORD_HASHES_2` on the site, preview and image Workers. Use each slug once per
+set. Duplicate slugs invalidate the set. Update only the part that owns the changed record.
+For unused parts, set `{"albums":[],"previews":{}}` for albums and `{}` for verifiers. An empty
+string invalidates the set.
 
 Deploys preserve existing Worker secrets. Configure secrets on new Worker targets before publishing
 protected albums. Keep plaintext passwords, verifiers, and hidden album records out of Git.
