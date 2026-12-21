@@ -38,7 +38,7 @@
     "tracker:posters:upload": "node scripts/upload-tracker-posters.mjs",
     "tracker:test": "node --experimental-loader ./scripts/ts-extension-loader.mjs scripts/test-tracker-status.mjs",
     "images:cache:test": "node scripts/test-image-cache.mjs",
-    "cloudflare:test": "node --test scripts/test-r2-objects.mjs && node scripts/test-cloudflare.mjs",
+    "cloudflare:test": "node --test scripts/test-r2-objects.mjs && node scripts/test-cloudflare.mjs && node --experimental-loader ./scripts/ts-extension-loader.mjs scripts/test-reconcile.mjs",
     "deployment:test": "node scripts/test-deployment-baseline.mjs"
   },
   "dependencies": {
