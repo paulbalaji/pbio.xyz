@@ -454,7 +454,12 @@ Worker preview or production origin.
 
 `.depot/workflows/ci.yml` runs format, generated-artifact checks, lint, image cache tests, Tracker
 tests, Cloudflare config and R2 tests, deployment-baseline tests, standalone Worker dry runs, and
-the site build. Production deployment runs after verification on pushes and PR merges to `main`
+the site build. Verification runs `pnpm build` for PRs and `pnpm build --mode prod` for pushes
+and manual dispatches. Both include `pnpm check`. A production build failure here skips deployment
+so it does not count as a partial rollout for curation recovery. The deploy job rebuilds the
+verified revision in production mode without repeating the type checks.
+
+Production deployment runs after verification on pushes and PR merges to `main`
 in the maintainer repository. Maintainers can also dispatch the workflow from `main`:
 
 ```sh
@@ -468,9 +473,6 @@ Track the returned run using `depot ci status <run-id> --org <depot-org>` and
 `depot ci logs <run-id> --org <depot-org> --job deploy`. Retry only failed jobs with
 `depot ci retry <run-id> --failed --org <depot-org>`.
 
-The verify job runs `pnpm check` through `pnpm build`. The deploy job builds the same revision
-with `pnpm exec astro build --mode prod` before making any production changes.
-
 Production rollout is ordered:
 
 1. Deploy `pbio-xyz-images` with the current album allowlist.
@@ -481,7 +483,7 @@ Production rollout is ordered:
 4. Rebuild and upload `manifests/site/v1/*.json` only when committed curation config changes, or
    manual dispatch explicitly selects `publish_site_config`. Purge images again after cover-preview
    changes or explicit config republishing, because preview access also reads the live R2 cover map.
-5. Deploy `pbio-xyz-www-redirect`, then deploy `pbio-xyz-site`.
+5. Build production, deploy `pbio-xyz-www-redirect`, then deploy `pbio-xyz-site`.
 6. Run bounded site/album probes and cache warming against the actual production Worker at
    `https://pbio-xyz-site.pbio.workers.dev`, then check canonical DNS/homepage/www aliases.
 

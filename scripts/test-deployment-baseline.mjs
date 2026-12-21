@@ -113,6 +113,11 @@ try {
   assert.equal(result.code, 0);
   assert.equal(result.env, `DEPLOY_BASE_SHA=${revisions[2]}\nFAILED_DEPLOY_SHAS=${revisions[1]}\n`);
 
+  // A failed production build in verify skips deploy and leaves live curation untouched.
+  checksBySha[revisions[1]] = [check(6, "failure", "CI / verify"), check(7, "skipped")];
+  result = await run();
+  assert.equal(result.env, `DEPLOY_BASE_SHA=${revisions[2]}\nFAILED_DEPLOY_SHAS=\n`);
+
   // Preview results and spoofed names from other apps cannot hide a failed release.
   checksBySha[revisions[1]] = [
     check(12, "skipped"),
