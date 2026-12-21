@@ -28,25 +28,30 @@ const empty = page.querySelector<HTMLElement>("#tracker-empty")!;
 // toggles `hidden`, so a filter click or keystroke never re-sorts or re-appends the grid.
 type Card = { card: HTMLButtonElement; entry: TrackerIslandEntry; search?: string };
 const cardsById = new Map<string, Card>();
-// content-visibility skips offscreen cards, which also delays native lazy-loading until a card is
-// nearly on screen. Start poster downloads ~2500px ahead so fast scrolls on slow links stay filled.
-const posterPrefetch = new IntersectionObserver(
-  (observed) => {
-    for (const { isIntersecting, target } of observed) {
-      if (!isIntersecting) continue;
-      posterPrefetch.unobserve(target);
-      const image = target.querySelector("img");
-      if (image?.loading === "lazy") image.loading = "eager";
-    }
-  },
-  { rootMargin: "2500px 0px" },
-);
 // The grid and island share the same build-time order.
 grid.querySelectorAll<HTMLButtonElement>("[data-entry]").forEach((card, index) => {
   const entry = island.entries[index];
   cardsById.set(entry.id, { card, entry });
-  posterPrefetch.observe(card);
 });
+
+// Native lazy loading covers the first viewport. Once scrolling starts, look farther ahead
+// because content-visibility can delay offscreen posters during a fast scroll.
+const startPosterPrefetch = () => {
+  const posterPrefetch = new IntersectionObserver(
+    (observed) => {
+      for (const { isIntersecting, target } of observed) {
+        if (!isIntersecting) continue;
+        posterPrefetch.unobserve(target);
+        const image = target.querySelector("img");
+        if (image?.loading === "lazy") image.loading = "eager";
+      }
+    },
+    { rootMargin: "2500px 0px" },
+  );
+  for (const { card } of cardsById.values()) posterPrefetch.observe(card);
+};
+if (window.scrollY > 0) startPosterPrefetch();
+else window.addEventListener("scroll", startPosterPrefetch, { once: true });
 
 let kind: TrackerKind | "all" | "progress" = "all";
 let highRated = false;
