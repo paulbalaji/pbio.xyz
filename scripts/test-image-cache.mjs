@@ -104,13 +104,16 @@ export default {
 
     const useRotatedHash = url.pathname.startsWith('/__rotated/');
     const useMalformedPrivateConfig = url.pathname.startsWith('/__invalid-config/');
+    const duplicateAlbum = url.pathname.startsWith('/__duplicate-album/');
+    const duplicateHash = url.pathname.startsWith('/__duplicate-hash/');
 
-    if (useRotatedHash || useMalformedPrivateConfig) {
+    if (useRotatedHash || useMalformedPrivateConfig || duplicateAlbum || duplicateHash) {
       url.pathname = url.pathname.replace(/^\\/[^/]+/, '');
       return worker.fetch(new Request(url, request), {
         ...env,
-        ALBUM_PASSWORD_HASHES: useRotatedHash ? env.ROTATED_PASSWORD_HASHES : env.ALBUM_PASSWORD_HASHES,
-        PRIVATE_ALBUMS: useMalformedPrivateConfig ? 'invalid' : env.PRIVATE_ALBUMS
+        ALBUM_PASSWORD_HASHES_2: useRotatedHash ? env.ROTATED_PASSWORD_HASHES : env.ALBUM_PASSWORD_HASHES_2,
+        ALBUM_PASSWORD_HASHES: duplicateHash ? env.ALBUM_PASSWORD_HASHES_2 : env.ALBUM_PASSWORD_HASHES,
+        PRIVATE_ALBUMS: useMalformedPrivateConfig ? 'invalid' : duplicateAlbum ? env.PRIVATE_ALBUMS_3 : env.PRIVATE_ALBUMS
       }, ctx);
     }
 
@@ -152,9 +155,18 @@ const mf = new Miniflare(
     r2Buckets: ["PHOTO_BUCKET"],
     bindings: {
       ALBUM_AUTH_SECRET: randomBytes(32).toString("base64url"),
-      ALBUM_PASSWORD_HASHES: passwordHashes,
+      ALBUM_PASSWORD_HASHES: "{}",
+      ALBUM_PASSWORD_HASHES_2: passwordHashes,
       IMAGE_WORKER_ORIGIN: "https://pbio.xyz",
-      PRIVATE_ALBUMS: JSON.stringify(privateAlbums),
+      PRIVATE_ALBUMS: JSON.stringify({ albums: [], previews: {} }),
+      PRIVATE_ALBUMS_2: JSON.stringify({
+        albums: [privateAlbums.albums[1]],
+        previews: { [unlistedAlbumSlug]: privateAlbums.previews[unlistedAlbumSlug] },
+      }),
+      PRIVATE_ALBUMS_3: JSON.stringify({
+        albums: [privateAlbums.albums[0]],
+        previews: { [passwordAlbumSlug]: privateAlbums.previews[passwordAlbumSlug] },
+      }),
       ROTATED_PASSWORD_HASHES: rotatedPasswordHashes,
     },
     ratelimits: {
@@ -318,6 +330,9 @@ try {
   assert.equal(r.status, 404);
   r = await fetch(`/__invalid-config${priv}`, { Cookie: cookie });
   assert.equal(r.status, 404);
+  assert.equal((await fetch("/__duplicate-album" + priv, { Cookie: cookie })).status, 404);
+  assert.equal((await fetch("/__duplicate-hash" + priv, { Cookie: cookie })).status, 404);
+  assert.equal((await fetch(priv, { Cookie: cookie })).status, 200);
   const head = await mf.dispatchFetch(`https://pbio.xyz${priv}`, { method: "HEAD" });
   assert.equal(head.status, 404);
   console.log("Authorized private cache HIT retains no-store and anonymous request denied: PASS");

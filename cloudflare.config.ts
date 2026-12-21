@@ -25,7 +25,10 @@ export default defineConfig(({ mode }) => ({
       ASSETS: bindings.assets(),
       ALBUM_AUTH_SECRET: bindings.secret(),
       ALBUM_PASSWORD_HASHES: bindings.secret(),
+      ALBUM_PASSWORD_HASHES_2: bindings.secret(),
       PRIVATE_ALBUMS: bindings.secret(),
+      PRIVATE_ALBUMS_2: bindings.secret(),
+      PRIVATE_ALBUMS_3: bindings.secret(),
       // Workers Rate Limiting only supports 10s or 60s periods.
       ALBUM_AUTH_RATE_LIMIT: bindings.rateLimit({
         namespace: mode === "prod" ? "1001" : "1002",

@@ -36,6 +36,15 @@ assert.equal(imageConfig.worker.env.ALBUM_AUTH_SECRET.type, "secret");
 assert.equal(imageConfig.worker.env.ALBUM_PASSWORD_HASHES.type, "secret");
 assert.equal(imageConfig.worker.env.PRIVATE_ALBUMS.type, "secret");
 assert.equal(reconcileConfig.worker.env.PRIVATE_ALBUMS.type, "secret");
+for (const { env } of [
+  siteConfig({ mode: "prod", isPreview: false }).worker,
+  imageConfig.worker,
+  reconcileConfig.worker,
+]) {
+  assert.equal(env.PRIVATE_ALBUMS_2.type, "secret");
+  assert.equal(env.PRIVATE_ALBUMS_3.type, "secret");
+  if (env !== reconcileConfig.worker.env) assert.equal(env.ALBUM_PASSWORD_HASHES_2.type, "secret");
+}
 assert.deepEqual(imageConfig.worker.triggers, [
   { type: "fetch", pattern: "pbio.xyz/r2/*", zone: "pbio.xyz" },
 ]);

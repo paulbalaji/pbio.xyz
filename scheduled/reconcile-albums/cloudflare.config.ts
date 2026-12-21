@@ -35,6 +35,8 @@ export default defineConfig({
       }),
       IMAGES: bindings.images({}),
       PRIVATE_ALBUMS: bindings.secret(),
+      PRIVATE_ALBUMS_2: bindings.secret(),
+      PRIVATE_ALBUMS_3: bindings.secret(),
     },
   },
 });
