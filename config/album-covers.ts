@@ -48,7 +48,49 @@ export type AlbumSlug =
   | "munich"
   | "new-york"
   | "washington"
-  | "shoreditch-carols";
+  | "shoreditch-carols"
+  | "ic-hack-23"
+  | "p-57f5a069b92e"
+  | "p-8c021157cfeb"
+  | "p-98d18f29ac2b"
+  | "p-4e428a4f2df3"
+  | "p-34f110245e78"
+  | "p-2f2076a09402"
+  | "p-4a476f00c401"
+  | "p-608aa277c804"
+  | "p-189a45828ee9"
+  | "p-2764dcaabae0"
+  | "p-92f805788a47"
+  | "p-bd2a2bf4fd49"
+  | "p-497a95758fb7"
+  | "p-ccf7f7988703"
+  | "p-3c89b66e5349"
+  | "p-e44b6811b283"
+  | "p-175a03fa928c"
+  | "p-537414329e9c"
+  | "p-7fcb1b778946"
+  | "p-eaf431b4ddc1"
+  | "p-fbc033fbabac"
+  | "p-6fb74b5e702b"
+  | "p-257118e7a96b"
+  | "p-f0db593244a1"
+  | "p-ea8813bd6c20"
+  | "p-cc76cec8b837"
+  | "p-e774e21af189"
+  | "p-6ec0b6079a29"
+  | "p-168d43854ed0"
+  | "p-20c443e2205c"
+  | "p-cd2003f3560c"
+  | "p-c7b3d6a504f7"
+  | "p-63b563245b33"
+  | "p-ea6603ef21e9"
+  | "p-7cb794de1bdb"
+  | "p-8127f54b8b1f"
+  | "p-889d962e9eeb"
+  | "p-f722b61be93d"
+  | "p-cdf8dc16e0fc"
+  | "p-46d42bfa0c42"
+  | "p-7ef18a1b2720";
 
 export const albumCovers = {
   jerub: {
@@ -1071,6 +1113,426 @@ export const albumCovers = {
         height: 4640,
       },
     ],
+  },
+  "ic-hack-23": {
+    cover: {
+      src: "/r2/albums/ic-hack-23/41aeae8d7890937ce53a0b5d.jpg",
+      objectKey: "albums/ic-hack-23/41aeae8d7890937ce53a0b5d.jpg",
+      alt: "IC Hack 23 photograph",
+      width: 9504,
+      height: 6336,
+    },
+    featured: [],
+  },
+  "p-57f5a069b92e": {
+    cover: {
+      src: "/r2/albums/p-57f5a069b92e/d98134d4ee0e2e632212c8a3.jpg",
+      objectKey: "albums/p-57f5a069b92e/d98134d4ee0e2e632212c8a3.jpg",
+      alt: "IC Hack 22 photograph",
+      width: 8192,
+      height: 5464,
+    },
+    featured: [],
+  },
+  "p-8c021157cfeb": {
+    cover: {
+      src: "/r2/albums/p-8c021157cfeb/e3856a029ee1da0412d471cf.jpg",
+      objectKey: "albums/p-8c021157cfeb/e3856a029ee1da0412d471cf.jpg",
+      alt: "IC Hack 20 photograph",
+      width: 6702,
+      height: 3715,
+    },
+    featured: [],
+  },
+  "p-98d18f29ac2b": {
+    cover: {
+      src: "/r2/albums/p-98d18f29ac2b/b7bc335131dc06e8672413ce.jpg",
+      objectKey: "albums/p-98d18f29ac2b/b7bc335131dc06e8672413ce.jpg",
+      alt: "BBQ 07.07.2019 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-4e428a4f2df3": {
+    cover: {
+      src: "/r2/albums/p-4e428a4f2df3/411162ee70d0ab83d795726e.jpg",
+      objectKey: "albums/p-4e428a4f2df3/411162ee70d0ab83d795726e.jpg",
+      alt: "The Ramji-Bonardi End Of Exams Bar Night 23.05.2019 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-34f110245e78": {
+    cover: {
+      src: "/r2/albums/p-34f110245e78/d53531c875fede6bdda57f8a.jpg",
+      objectKey: "albums/p-34f110245e78/d53531c875fede6bdda57f8a.jpg",
+      alt: "Yap-Bower Valentine's Bar Night 14.02.2019 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-2f2076a09402": {
+    cover: {
+      src: "/r2/albums/p-2f2076a09402/f9a50f4ce903334d7beb7af0.jpg",
+      objectKey: "albums/p-2f2076a09402/f9a50f4ce903334d7beb7af0.jpg",
+      alt: "New Year Bar Night 17.01.2019 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-4a476f00c401": {
+    cover: {
+      src: "/r2/albums/p-4a476f00c401/8a93c2a11a2f83802fcdd325.jpg",
+      objectKey: "albums/p-4a476f00c401/8a93c2a11a2f83802fcdd325.jpg",
+      alt: "Thailand - Part 8 of 8 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-608aa277c804": {
+    cover: {
+      src: "/r2/albums/p-608aa277c804/73643b13f7bd008c08177926.jpg",
+      objectKey: "albums/p-608aa277c804/73643b13f7bd008c08177926.jpg",
+      alt: "Thailand - Part 6 of 8 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-189a45828ee9": {
+    cover: {
+      src: "/r2/albums/p-189a45828ee9/968a73d8c99efa0cdf7d1618.jpg",
+      objectKey: "albums/p-189a45828ee9/968a73d8c99efa0cdf7d1618.jpg",
+      alt: "Thailand - Part 4 of 8 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-2764dcaabae0": {
+    cover: {
+      src: "/r2/albums/p-2764dcaabae0/74e742e7161b12a1058e4d35.jpg",
+      objectKey: "albums/p-2764dcaabae0/74e742e7161b12a1058e4d35.jpg",
+      alt: "Thailand - Part 2 of 8 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-92f805788a47": {
+    cover: {
+      src: "/r2/albums/p-92f805788a47/387fbc953ebddf417b3f89e3.jpg",
+      objectKey: "albums/p-92f805788a47/387fbc953ebddf417b3f89e3.jpg",
+      alt: "Bath Sesh 20.04.2018 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-bd2a2bf4fd49": {
+    cover: {
+      src: "/r2/albums/p-bd2a2bf4fd49/a857a068b32cff09f266ebc6.jpg",
+      objectKey: "albums/p-bd2a2bf4fd49/a857a068b32cff09f266ebc6.jpg",
+      alt: "NextJump Christmas Bar Night 16.12.2017 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-497a95758fb7": {
+    cover: {
+      src: "/r2/albums/p-497a95758fb7/638e5509671a38b9e4e6c584.jpg",
+      objectKey: "albums/p-497a95758fb7/638e5509671a38b9e4e6c584.jpg",
+      alt: "Palantir Bar Night 16.11.2017 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-ccf7f7988703": {
+    cover: {
+      src: "/r2/albums/p-ccf7f7988703/cd3064fdb19b75030a13f95a.jpg",
+      objectKey: "albums/p-ccf7f7988703/cd3064fdb19b75030a13f95a.jpg",
+      alt: "Norway 2017 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-3c89b66e5349": {
+    cover: {
+      src: "/r2/albums/p-3c89b66e5349/d5a96ed9aa9e71ff924417a2.jpg",
+      objectKey: "albums/p-3c89b66e5349/d5a96ed9aa9e71ff924417a2.jpg",
+      alt: "Imperial 13.08.2017 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-e44b6811b283": {
+    cover: {
+      src: "/r2/albums/p-e44b6811b283/e8ba31f0730c624a058853d3.jpg",
+      objectKey: "albums/p-e44b6811b283/e8ba31f0730c624a058853d3.jpg",
+      alt: "SOLIDFest 2017 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-175a03fa928c": {
+    cover: {
+      src: "/r2/albums/p-175a03fa928c/29dc34b93d99ad2b32c9f561.jpg",
+      objectKey: "albums/p-175a03fa928c/29dc34b93d99ad2b32c9f561.jpg",
+      alt: "OH1: Finalist Commissioning Gathering 2017 photograph",
+      width: 4263,
+      height: 1398,
+    },
+    featured: [],
+  },
+  "p-537414329e9c": {
+    cover: {
+      src: "/r2/albums/p-537414329e9c/a7a7a353afed56f088e9180b.jpg",
+      objectKey: "albums/p-537414329e9c/a7a7a353afed56f088e9180b.jpg",
+      alt: "Power Rangers photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-7fcb1b778946": {
+    cover: {
+      src: "/r2/albums/p-7fcb1b778946/dc2814f9203ce76c1d530e98.jpg",
+      objectKey: "albums/p-7fcb1b778946/dc2814f9203ce76c1d530e98.jpg",
+      alt: "Toy Cars photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-eaf431b4ddc1": {
+    cover: {
+      src: "/r2/albums/p-eaf431b4ddc1/e8a7332d51028bd8df84ec96.jpg",
+      objectKey: "albums/p-eaf431b4ddc1/e8a7332d51028bd8df84ec96.jpg",
+      alt: "Dubai photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-fbc033fbabac": {
+    cover: {
+      src: "/r2/albums/p-fbc033fbabac/ab09f5c83d9a4dd5d38e0b46.jpg",
+      objectKey: "albums/p-fbc033fbabac/ab09f5c83d9a4dd5d38e0b46.jpg",
+      alt: "Imperial CTF 22 photograph",
+      width: 6061,
+      height: 4043,
+    },
+    featured: [],
+  },
+  "p-6fb74b5e702b": {
+    cover: {
+      src: "/r2/albums/p-6fb74b5e702b/9d42cf782549a7e56fa31abe.jpg",
+      objectKey: "albums/p-6fb74b5e702b/9d42cf782549a7e56fa31abe.jpg",
+      alt: "Roaring Revel photograph",
+      width: 4928,
+      height: 3264,
+    },
+    featured: [],
+  },
+  "p-257118e7a96b": {
+    cover: {
+      src: "/r2/albums/p-257118e7a96b/b8981c25527a6030e352d8f8.jpg",
+      objectKey: "albums/p-257118e7a96b/b8981c25527a6030e352d8f8.jpg",
+      alt: "End of Decade Bar Night 25.11.2019 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-f0db593244a1": {
+    cover: {
+      src: "/r2/albums/p-f0db593244a1/cda8cac1ae428a33217c8626.jpg",
+      objectKey: "albums/p-f0db593244a1/cda8cac1ae428a33217c8626.jpg",
+      alt: "The Summer Bar Night 15.06.2019 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-ea8813bd6c20": {
+    cover: {
+      src: "/r2/albums/p-ea8813bd6c20/873e2dd716829ceb732ce6cc.jpg",
+      objectKey: "albums/p-ea8813bd6c20/873e2dd716829ceb732ce6cc.jpg",
+      alt: "Switzerland 2019 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-cc76cec8b837": {
+    cover: {
+      src: "/r2/albums/p-cc76cec8b837/64942d5875f7ee2311f00eba.jpg",
+      objectKey: "albums/p-cc76cec8b837/64942d5875f7ee2311f00eba.jpg",
+      alt: "IC Hack 19 photograph",
+      width: 5770,
+      height: 3847,
+    },
+    featured: [],
+  },
+  "p-e774e21af189": {
+    cover: {
+      src: "/r2/albums/p-e774e21af189/42d9684c71cab68d705beb6f.jpg",
+      objectKey: "albums/p-e774e21af189/42d9684c71cab68d705beb6f.jpg",
+      alt: "Jack's BBQ 28.07.2018 photograph",
+      width: 4591,
+      height: 3061,
+    },
+    featured: [],
+  },
+  "p-6ec0b6079a29": {
+    cover: {
+      src: "/r2/albums/p-6ec0b6079a29/325bf5634c203418330a484e.jpg",
+      objectKey: "albums/p-6ec0b6079a29/325bf5634c203418330a484e.jpg",
+      alt: "Thailand - Part 7 of 8 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-168d43854ed0": {
+    cover: {
+      src: "/r2/albums/p-168d43854ed0/bb19e03ff4b0cf0f774a07e5.jpg",
+      objectKey: "albums/p-168d43854ed0/bb19e03ff4b0cf0f774a07e5.jpg",
+      alt: "Thailand - Part 5 of 8 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-20c443e2205c": {
+    cover: {
+      src: "/r2/albums/p-20c443e2205c/9a9d4f72b13b920eb6e3f940.jpg",
+      objectKey: "albums/p-20c443e2205c/9a9d4f72b13b920eb6e3f940.jpg",
+      alt: "Thailand - Part 3 of 8 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-cd2003f3560c": {
+    cover: {
+      src: "/r2/albums/p-cd2003f3560c/160278c4813e00ee99a27c46.jpg",
+      objectKey: "albums/p-cd2003f3560c/160278c4813e00ee99a27c46.jpg",
+      alt: "Thailand - Part 1 of 8 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-c7b3d6a504f7": {
+    cover: {
+      src: "/r2/albums/p-c7b3d6a504f7/3b3d2505be353b4299bc14eb.jpg",
+      objectKey: "albums/p-c7b3d6a504f7/3b3d2505be353b4299bc14eb.jpg",
+      alt: "G-Research End of Term Bar Night 24.03.18 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-63b563245b33": {
+    cover: {
+      src: "/r2/albums/p-63b563245b33/409166fa4eab45348824a2ff.jpg",
+      objectKey: "albums/p-63b563245b33/409166fa4eab45348824a2ff.jpg",
+      alt: "AlphaGo 30.11.2017 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-ea6603ef21e9": {
+    cover: {
+      src: "/r2/albums/p-ea6603ef21e9/1e6d571ecbf102485d6cae93.jpg",
+      objectKey: "albums/p-ea6603ef21e9/1e6d571ecbf102485d6cae93.jpg",
+      alt: "Palantir Workshop 16.11.2017 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-7cb794de1bdb": {
+    cover: {
+      src: "/r2/albums/p-7cb794de1bdb/f60bf8c05348e3094fbbeaf8.jpg",
+      objectKey: "albums/p-7cb794de1bdb/f60bf8c05348e3094fbbeaf8.jpg",
+      alt: "Modern Painters, New Decorators: 02.09.17 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-8127f54b8b1f": {
+    cover: {
+      src: "/r2/albums/p-8127f54b8b1f/bd56919564d940d0746eadd3.jpg",
+      objectKey: "albums/p-8127f54b8b1f/bd56919564d940d0746eadd3.jpg",
+      alt: "Luff Bro 17.07.2017 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-889d962e9eeb": {
+    cover: {
+      src: "/r2/albums/p-889d962e9eeb/a44f65d5837bd206cd9969a6.jpg",
+      objectKey: "albums/p-889d962e9eeb/a44f65d5837bd206cd9969a6.jpg",
+      alt: "F1 British Grand Prix 2017 photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-f722b61be93d": {
+    cover: {
+      src: "/r2/albums/p-f722b61be93d/c89edc0a69b7366bad89f577.jpg",
+      objectKey: "albums/p-f722b61be93d/c89edc0a69b7366bad89f577.jpg",
+      alt: "Comicave photograph",
+      width: 2448,
+      height: 3264,
+    },
+    featured: [],
+  },
+  "p-cdf8dc16e0fc": {
+    cover: {
+      src: "/r2/albums/p-cdf8dc16e0fc/56e53654cf0fb17d7e5ef753.jpg",
+      objectKey: "albums/p-cdf8dc16e0fc/56e53654cf0fb17d7e5ef753.jpg",
+      alt: "Toy Planes photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-46d42bfa0c42": {
+    cover: {
+      src: "/r2/albums/p-46d42bfa0c42/87d84631b0f6a047d1598867.jpg",
+      objectKey: "albums/p-46d42bfa0c42/87d84631b0f6a047d1598867.jpg",
+      alt: "Kodaikanal - India photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
+  },
+  "p-7ef18a1b2720": {
+    cover: {
+      src: "/r2/albums/p-7ef18a1b2720/4960873dc35193f799b6f350.jpg",
+      objectKey: "albums/p-7ef18a1b2720/4960873dc35193f799b6f350.jpg",
+      alt: "Wales photograph",
+      width: 4752,
+      height: 3168,
+    },
+    featured: [],
   },
 } as const satisfies Record<
   AlbumSlug,

@@ -6,6 +6,7 @@ import {
   getAlbumPasswordHash,
   getConfiguredAlbumPreview,
   getRuntimeAlbumBySlug,
+  getSelectionSource,
   type AlbumConfigEnv,
 } from "./config";
 import { getAlbumManifestImage, loadAlbumManifest, type AlbumImage } from "./manifest";
@@ -13,6 +14,7 @@ import { getAlbumManifestImage, loadAlbumManifest, type AlbumImage } from "./man
 export type AlbumAsset = {
   album: AlbumConfig;
   image: AlbumImage;
+  storageKey: string;
 };
 
 const publicCacheControl = "public, max-age=31536000, immutable";
@@ -180,5 +182,15 @@ export const getAlbumAssetByObjectKey = async (
   const manifest = await loadAlbumManifest(bucket, album);
   const image = manifest ? getAlbumManifestImage(manifest, objectKey) : undefined;
 
-  return image ? { album, image } : undefined;
+  if (!image) return undefined;
+  if (!album.isSelection) return { album, image, storageKey: objectKey };
+
+  // Both manifests must list this exact file. Keep the source URL and password policy separate.
+  const source = getSelectionSource(album.slug, env);
+  const file = objectKey.slice(album.prefix.length);
+  if (!source || !/^[a-z0-9_-]+\.jpg$/i.test(file)) return undefined;
+  const storageKey = source.prefix + file;
+  const original = await loadAlbumManifest(bucket, source);
+  if (!original || !getAlbumManifestImage(original, storageKey)) return undefined;
+  return { album, image, storageKey };
 };

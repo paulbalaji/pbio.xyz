@@ -125,6 +125,7 @@ export const GET: APIRoute = async ({ locals, params, request }) => {
   }
 
   const { cacheControl } = access;
+  const { storageKey } = asset;
   const derivativeOptions = getDerivativeOptions(request);
 
   if (derivativeOptions === "unsupported") {
@@ -139,7 +140,7 @@ export const GET: APIRoute = async ({ locals, params, request }) => {
   if (derivativeOptions) {
     const variant =
       !derivativeOptions.format || derivativeOptions.format === "jpeg"
-        ? await bucket.get(variantKeyFor(key, derivativeOptions.width))
+        ? await bucket.get(variantKeyFor(storageKey, derivativeOptions.width))
         : undefined;
 
     if (variant) {
@@ -182,7 +183,7 @@ export const GET: APIRoute = async ({ locals, params, request }) => {
       });
     }
 
-    const fallback = await bucket.get(variantKeyFor(key, derivativeOptions.width));
+    const fallback = await bucket.get(variantKeyFor(storageKey, derivativeOptions.width));
 
     if (fallback) {
       const response = r2ObjectResponse({
@@ -211,7 +212,7 @@ export const GET: APIRoute = async ({ locals, params, request }) => {
     return transformed;
   }
 
-  const object = await getR2ObjectForRequest(bucket, key, request);
+  const object = await getR2ObjectForRequest(bucket, storageKey, request);
 
   if (!object) {
     return notFoundResponse();

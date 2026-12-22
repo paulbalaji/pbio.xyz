@@ -209,9 +209,10 @@ export default {
     }
 
     const { cacheControl } = access;
+    const { storageKey } = asset;
 
     if (!derivativeOptions) {
-      const object = await getR2ObjectForRequest(env.PHOTO_BUCKET, key, request);
+      const object = await getR2ObjectForRequest(env.PHOTO_BUCKET, storageKey, request);
 
       if (!object) {
         return notFoundResponse();
@@ -237,12 +238,12 @@ export default {
 
     const storedVariantKey =
       derivativeOptions.format === "image/jpeg" && derivativeOptions.requestedFormat !== "auto"
-        ? variantKeyFor(key, derivativeOptions.width)
+        ? variantKeyFor(storageKey, derivativeOptions.width)
         : derivativeOptions.format === "image/avif" &&
             preGeneratedModernImageWidths.includes(
               derivativeOptions.width as (typeof preGeneratedModernImageWidths)[number],
             )
-          ? modernVariantKeyFor(key, derivativeOptions.width)
+          ? modernVariantKeyFor(storageKey, derivativeOptions.width)
           : undefined;
     const variant = storedVariantKey ? await env.PHOTO_BUCKET.get(storedVariantKey) : undefined;
 
@@ -260,7 +261,7 @@ export default {
       return cacheDerivative(derivativeCache, derivativeCacheKey, response, cacheControl, ctx);
     }
 
-    const object = await env.PHOTO_BUCKET.get(key);
+    const object = await env.PHOTO_BUCKET.get(storageKey);
 
     if (!object) {
       return notFoundResponse();
@@ -268,7 +269,7 @@ export default {
 
     const jpegFallback = async () => {
       const fallbackObject = await env.PHOTO_BUCKET.get(
-        variantKeyFor(key, derivativeOptions.width),
+        variantKeyFor(storageKey, derivativeOptions.width),
       );
 
       if (!fallbackObject) {
@@ -355,18 +356,22 @@ export default {
 
     if (shouldPersistModernVariant) {
       ctx.waitUntil(
-        env.PHOTO_BUCKET.put(modernVariantKeyFor(key, derivativeOptions.width), transformedBody, {
-          customMetadata: {
-            format: transformedContentType,
-            generatedAt: new Date().toISOString(),
-            sourceEtag: object.httpEtag,
-            width: String(derivativeOptions.width),
+        env.PHOTO_BUCKET.put(
+          modernVariantKeyFor(storageKey, derivativeOptions.width),
+          transformedBody,
+          {
+            customMetadata: {
+              format: transformedContentType,
+              generatedAt: new Date().toISOString(),
+              sourceEtag: object.httpEtag,
+              width: String(derivativeOptions.width),
+            },
+            httpMetadata: {
+              cacheControl: "public, max-age=31536000, immutable",
+              contentType: transformedContentType,
+            },
           },
-          httpMetadata: {
-            cacheControl: "public, max-age=31536000, immutable",
-            contentType: transformedContentType,
-          },
-        }).catch((error: unknown) => {
+        ).catch((error: unknown) => {
           console.error(
             JSON.stringify({
               error: error instanceof Error ? error.message : String(error),

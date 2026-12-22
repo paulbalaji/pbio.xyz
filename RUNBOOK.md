@@ -10,6 +10,17 @@ files under `tmp/`, `.astro/`, or `dist/`.
 R2 is the durable delivery store for uploaded originals and manifests. Local export folders are ingest
 inputs. Treat them as user-owned source material, not disposable build output.
 
+## Publish a selection from a protected gallery
+
+Keep the original password album in its private binding. Set its `selectionSlug` to a distinct
+public album slug with `isSelection: true`. Give the selection its own manifest and cover under
+the public prefix. Copy only approved entries, changing the prefix in `objectKey` and `src` while
+keeping each hashed filename. Never generate this manifest from the full export directory.
+
+The image routes require the file in both manifests and reuse the source bytes. Reconcile the
+source only. Verify both public and excluded images after deployment, including derivatives.
+Purge cached public images when withdrawing a selection.
+
 ## Upload A New Album
 
 1. Confirm the export directory and the cover and featured image filenames.

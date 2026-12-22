@@ -32,7 +32,10 @@ const passwordCover = ref(passwordAlbumSlug, "missing-variant");
 const unlistedCover = ref(unlistedAlbumSlug, "private");
 const privateAlbums = {
   albums: [
-    privateAlbum(passwordAlbumSlug, "password", passwordCover),
+    {
+      ...privateAlbum(passwordAlbumSlug, "password", passwordCover),
+      selectionSlug: "fixture-selection",
+    },
     privateAlbum(unlistedAlbumSlug, "unlisted", unlistedCover),
   ],
   previews: {
@@ -64,6 +67,9 @@ import {POST as vitals} from '../../src/pages/api/vitals';
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    albums.fixtureSelection = {
+      ...albums.mulimba, slug: 'fixture-selection', prefix: 'albums/fixture-selection/', isSelection:true
+    };
     const authPath = url.pathname.match(/^\\/api\\/projects\\/([^/]+)\\/auth$/);
 
     if (authPath) {
@@ -222,6 +228,46 @@ try {
     await response.arrayBuffer();
     return response;
   };
+  // Store only the selection manifest. The actual bytes belong to the password album.
+  const selection = "fixture-selection";
+  await bucket.put(
+    `manifests/albums/${selection}.json`,
+    JSON.stringify({
+      slug: selection,
+      schemaVersion: 1,
+      generatedAt: "2026-09-20T00:00:00Z",
+      images: ["old", "not-in-source"].map((id) =>
+        Object.assign(ref(selection, id), { capturedAt: "2026-09-20T00:00:00Z" }),
+      ),
+    }),
+  );
+  await bucket.put(ref(passwordAlbumSlug, "not-in-source").objectKey, "unlisted bytes");
+  await Promise.all(
+    ["", "/__site"].map(async (prefix) => {
+      const base = prefix + "/r2/albums/";
+      await Promise.all(
+        ["", "?w=480"].map(async (suffix) => {
+          const [allowed, excluded, privatePath, missing] = await Promise.all([
+            fetch(base + selection + "/old.jpg" + suffix),
+            fetch(base + selection + "/private.jpg" + suffix),
+            fetch(base + passwordAlbumSlug + "/old.jpg" + suffix),
+            fetch(base + selection + "/not-in-source.jpg" + suffix),
+          ]);
+          assert.equal(allowed.status, 200);
+          assert.match(allowed.headers.get("cache-control"), /public/);
+          for (const rejected of [excluded, privatePath, missing]) {
+            assert.equal(rejected.status, 404);
+            assert.match(rejected.headers.get("cache-control"), /no-store/);
+          }
+        }),
+      );
+    }),
+  );
+  assert.equal(
+    (await fetch("/__invalid-config/r2/albums/fixture-selection/old.jpg?w=480")).status,
+    404,
+  );
+  console.log("Public selections require both manifests and leave private URLs locked: PASS");
   await publish("old");
   await fetch("/__prime");
   const old = "/r2/albums/copenhagen/old.jpg?w=480";
