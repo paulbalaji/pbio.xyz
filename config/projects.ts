@@ -3,7 +3,7 @@ import { formatDateLabel, type DateDisplay } from "./dates";
 import { youtubeCoverSrc } from "../shared/images/local";
 import { getAlbumBySlug, getStaticAlbumPreview, listedAlbums, type AlbumConfig } from "./albums";
 
-export type ProjectType = "gallery" | "media" | "blog" | "collection";
+export type ProjectType = "gallery" | "media" | "software" | "blog" | "collection";
 
 export type ProjectCover = {
   alt: string;
@@ -37,9 +37,8 @@ export type GalleryProject = {
   albumSlug: string;
 };
 
-export type MediaProject = {
+type ProjectDetails = {
   slug: string;
-  type: "media";
   title: string;
   description: string;
   cover: ProjectCover;
@@ -48,6 +47,16 @@ export type MediaProject = {
   date: string;
   dateDisplay?: DateDisplay;
   sortDate?: string;
+};
+
+export type SoftwareProject = ProjectDetails & {
+  type: "software";
+  repository: string;
+  website: string;
+};
+
+export type MediaProject = ProjectDetails & {
+  type: "media";
   media: {
     provider: "youtube";
     videoId: string;
@@ -70,38 +79,20 @@ export type BlogBlock =
       items: string[];
     };
 
-export type BlogProject = {
-  slug: string;
+export type BlogProject = ProjectDetails & {
   type: "blog";
-  title: string;
-  description: string;
-  cover: ProjectCover;
-  listed?: boolean;
-  location?: string;
-  date: string;
-  dateDisplay?: DateDisplay;
-  sortDate?: string;
   body: BlogBlock[];
 };
 
-export type CollectionProject = {
-  slug: string;
+export type CollectionProject = ProjectDetails & {
   type: "collection";
-  title: string;
-  description: string;
-  cover: ProjectCover;
-  listed?: boolean;
-  location?: string;
-  date: string;
-  dateDisplay?: DateDisplay;
-  sortDate?: string;
   groups: {
     title?: string;
     projectSlugs: string[];
   }[];
 };
 
-export type ConfigProject = MediaProject | BlogProject | CollectionProject;
+export type ConfigProject = MediaProject | SoftwareProject | BlogProject | CollectionProject;
 export type Project = GalleryProject | ConfigProject;
 
 const coverFor = (slug: AlbumSlug): ProjectCover => albumCovers[slug].cover;
@@ -125,7 +116,101 @@ const youtubeCover = (videoId: string, alt: string): ProjectCover => ({
   width: 1280,
 });
 
+const softwareCover = (name: string, alt: string): ProjectCover => ({
+  src: `/project-covers/${name}.jpg`,
+  width: 1280,
+  height: 720,
+  alt,
+});
+
+const softwareProjects: SoftwareProject[] = [
+  {
+    type: "software",
+    slug: "airspace",
+    title: "Airspace",
+    date: "2026-12-21",
+    description:
+      "I revisited my university dissertation in Zig. Simulate drone deliveries across ten cities and see how dispatch decisions change flight times.",
+    cover: softwareCover(
+      "airspace",
+      "Airspace simulating drone traffic over Tower Bridge. Map © OpenStreetMap contributors.",
+    ),
+    repository: "https://github.com/paulbalaji/airspace",
+    website: "https://airspace.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "talos",
+    title: "Talos",
+    date: "2026-11-23",
+    description:
+      "A local review queue for GitHub pull requests. Talos watches for new commits, runs the reviewers you choose and lets you decide what to post.",
+    cover: softwareCover("talos", "The Talos site with its red helmet and pull request queue."),
+    repository: "https://github.com/paulbalaji/talos",
+    website: "https://talos.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "skills",
+    title: "Agent Skills",
+    date: "2026-08-30",
+    description:
+      "The instructions I use with coding agents to review pull requests, track down build failures and check deployments.",
+    cover: softwareCover("skills", "The searchable Agent Skills directory."),
+    repository: "https://github.com/paulbalaji/skills",
+    website: "https://skills.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "allonsy",
+    title: "Allonsy",
+    date: "2026-08-13",
+    description:
+      "A desktop app and Zig CLI for downloading video and audio. Start a download in the terminal and follow it in the same queue on your desktop.",
+    cover: softwareCover("allonsy", "The Allonsy desktop download queue."),
+    repository: "https://github.com/paulbalaji/allonsy",
+    website: "https://allonsy.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "safu",
+    title: "Safu",
+    date: "2026-10-15",
+    description:
+      "An independent coordinator for Safe accounts. Propose transactions, collect signatures and track what’s ready to execute.",
+    cover: softwareCover("safu", "Safu showing a proposed Safe transaction."),
+    repository: "https://github.com/paulbalaji/safu.biz",
+    website: "https://safu.biz/",
+  },
+  {
+    type: "software",
+    slug: "pbio",
+    title: "pbio.xyz",
+    date: "2026-11-28",
+    description:
+      "You’re already here. I built this site with Astro, Cloudflare Workers and R2 to publish my photography and share private galleries.",
+    cover: softwareCover("pbio", "Paul’s homepage with a collage of photographs."),
+    repository: "https://github.com/paulbalaji/pbio.xyz",
+    website: "https://pbio.xyz/",
+  },
+];
+
 export const configProjects: ConfigProject[] = [
+  {
+    slug: "github",
+    type: "collection",
+    title: "GitHub Projects",
+    description: "A selection of my open source work, including the code behind this site.",
+    date: "2026-12-22",
+    cover: {
+      src: "/project-covers/github.jpg",
+      width: 1100,
+      height: 585,
+      alt: "Drone routes across the Thames in Airspace. Map © OpenStreetMap contributors.",
+    },
+    groups: [{ projectSlugs: softwareProjects.map((project) => project.slug) }],
+  },
+  ...softwareProjects,
   {
     slug: "misc-youtube-edits",
     type: "collection",

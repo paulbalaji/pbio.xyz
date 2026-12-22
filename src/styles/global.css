@@ -1343,6 +1343,33 @@ body.tone-about .page-hero {
   overflow: hidden;
 }
 
+.software-card::before {
+  background: linear-gradient(
+    0deg,
+    oklch(0.09 0.02 255 / 0.98),
+    oklch(0.09 0.02 255 / 0.8) 35%,
+    transparent 65%
+  );
+}
+
+.software-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.project-hero-software p:not(.kicker) {
+  max-width: 62ch;
+  line-height: 1.6;
+}
+
+.software-preview,
+.software-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .project-embed {
   aspect-ratio: 16 / 9;
   background: oklch(0.11 0.026 255);
