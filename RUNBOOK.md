@@ -19,7 +19,11 @@ keeping each hashed filename. Never generate this manifest from the full export 
 
 The image routes require the file in both manifests and reuse the source bytes. Reconcile the
 source only. Verify both public and excluded images after deployment, including derivatives.
-Purge cached public images when withdrawing a selection.
+
+To withdraw photos, update the selection manifest and replace any affected covers. Purge the zone
+with `pnpm images:cache:purge`, then redeploy the site Worker through Depot. The purge alone leaves
+automatic Workers Caching intact. Verify anonymous requests for removed originals and derivatives
+return 404 on both pbio.xyz and the site Worker URL. Previously downloaded copies remain accessible.
 
 ## Upload A New Album
 
