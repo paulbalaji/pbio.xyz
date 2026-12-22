@@ -177,10 +177,10 @@ const softwareProjects: SoftwareProject[] = [
     title: "Safu",
     date: "2026-10-15",
     description:
-      "An independent coordinator for Safe accounts. Propose transactions, collect signatures and track what’s ready to execute.",
-    cover: softwareCover("safu", "Safu showing a proposed Safe transaction."),
+      "I built Safu to coordinate Safe transactions without relying on the Safe Transaction Service. I’ve since retired the hosted app.",
+    cover: softwareCover("safu", "A sleeping safe on Safu’s retirement page."),
     repository: "https://github.com/paulbalaji/safu.biz",
-    website: "https://safu.biz/",
+    website: "https://safu.pbio.xyz/",
   },
   {
     type: "software",
