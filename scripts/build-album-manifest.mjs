@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
-import { basename, dirname, extname, join } from "node:path";
+import { basename, dirname, extname, join, resolve as resolvePath } from "node:path";
 import { execFileSync } from "node:child_process";
 import sharp from "sharp";
 import { albumCovers } from "../config/album-covers.ts";
@@ -123,14 +123,33 @@ const hashFile = (path) =>
     stream.on("end", () => resolve(hash.digest("hex")));
   });
 
-const parseSips = (path) => {
-  const output = execFileSync(
+const readMetadata = (files) => {
+  const sips = execFileSync(
     "sips",
-    ["-g", "creation", "-g", "pixelWidth", "-g", "pixelHeight", path],
-    {
-      encoding: "utf8",
-    },
+    ["-g", "creation", "-g", "pixelWidth", "-g", "pixelHeight", ...files],
+    { encoding: "utf8" },
   );
+  const mdls = execFileSync("mdls", ["-raw", "-name", "kMDItemContentCreationDate", ...files], {
+    encoding: "utf8",
+  });
+  if (files.length === 1) return [{ sips, mdls }];
+
+  // sips prefixes each record with its absolute path. mdls -raw uses NUL separators.
+  // Fall back to single-file reads if either tool reports an unexpected layout.
+  const records = sips.split(/\n(?=\/)/);
+  const dates = mdls.split("\0");
+  if (
+    records.length !== files.length ||
+    dates.length !== files.length ||
+    files.some((file, index) => !records[index].startsWith(resolvePath(file) + "\n"))
+  ) {
+    return files.flatMap((file) => readMetadata([file]));
+  }
+
+  return records.map((record, index) => ({ sips: record, mdls: dates[index] }));
+};
+
+const parseSips = (output) => {
   const creation = output.match(/creation:\s*([0-9: ]+)/)?.[1]?.trim();
   const width = Number(output.match(/pixelWidth:\s*(\d+)/)?.[1] ?? 0);
   const height = Number(output.match(/pixelHeight:\s*(\d+)/)?.[1] ?? 0);
@@ -138,11 +157,7 @@ const parseSips = (path) => {
   return { creation, width, height };
 };
 
-const parseMdlsContentCreation = (path) => {
-  const output = execFileSync("mdls", ["-raw", "-name", "kMDItemContentCreationDate", path], {
-    encoding: "utf8",
-  }).trim();
-
+const parseMdlsContentCreation = (output) => {
   if (!output || output === "(null)") {
     return undefined;
   }
@@ -171,8 +186,8 @@ const toIsoLikeTimestamp = (creation) => {
   return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
 };
 
-const captureTimestampFor = (path, sipsCreation, fileStat) => {
-  const contentCreation = parseMdlsContentCreation(path);
+const captureTimestampFor = (mdls, sipsCreation, fileStat) => {
+  const contentCreation = parseMdlsContentCreation(mdls.trim());
 
   if (contentCreation) {
     return { capturedAt: contentCreation, source: "contentCreation" };
@@ -191,22 +206,26 @@ const captureTimestampFor = (path, sipsCreation, fileStat) => {
 };
 
 const buildAlbum = async (source) => {
-  const files = await findImages(source.directory);
   const excludedOriginalNames = new Set(source.excludeOriginalNames ?? []);
+  const files = (await findImages(source.directory)).filter(
+    (file) => !excludedOriginalNames.has(basename(file)),
+  );
   const entries = [];
+  const batchSize = 32;
+  let metadata;
 
-  for (const file of files) {
-    if (excludedOriginalNames.has(basename(file))) {
-      continue;
-    }
+  for (const [index, file] of files.entries()) {
+    const offset = index % batchSize;
+    if (offset === 0) metadata = readMetadata(files.slice(index, index + batchSize));
+    const { sips, mdls } = metadata[offset];
 
     // Keep hashing/metadata reads sequential so large album folders do not spike memory.
     // eslint-disable-next-line no-await-in-loop
     const fileStat = await stat(file);
     // eslint-disable-next-line no-await-in-loop
     const digest = await hashFile(file);
-    const { creation, width, height } = parseSips(file);
-    const { capturedAt, source: captureSource } = captureTimestampFor(file, creation, fileStat);
+    const { creation, width, height } = parseSips(sips);
+    const { capturedAt, source: captureSource } = captureTimestampFor(mdls, creation, fileStat);
     const extension =
       extname(file).toLowerCase() === ".jpeg" ? ".jpg" : extname(file).toLowerCase();
     const objectKey = `albums/${source.slug}/${digest.slice(0, 24)}${extension}`;
