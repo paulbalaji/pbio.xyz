@@ -12,6 +12,7 @@ type Props = {
   collectionTitle?: string;
   href: string;
   immediate?: boolean;
+  inCollection: boolean;
   highPriority?: boolean;
   project: ProjectSummary;
   showLock?: boolean;
@@ -22,9 +23,25 @@ const {
   highPriority = false,
   href,
   immediate = false,
+  inCollection,
   project,
   showLock = false,
 } = Astro.props;
+
+// .albums-grid has 16px gaps and caps at 1120px in collections or 1320px on /projects.
+const desktopWidth = inCollection ? 363 : 430;
+// Stored renditions are bounded on the long edge. Covering a 16:9 card needs extra
+// pixels for portraits (width) and panoramas (height).
+const ratio = project.coverWidth / project.coverHeight;
+const scale = Math.max(1, 1 / ratio, (ratio * 9) / 16);
+const slot = (width: string) =>
+  scale === 1 ? width : `calc(${width} * ${Math.ceil(scale * 100) / 100})`;
+const sizes = [
+  `(max-width: 700px) ${slot("calc(100vw - 36px)")}`,
+  `(max-device-width: 700px) ${slot("90vw")}`,
+  `(max-width: 980px) ${slot("calc(45vw - 8px)")}`,
+  slot(`min(${desktopWidth}px, 30vw - 10px)`),
+].join(", ");
 ---
 
 <a class="album-card project-card" href={href}>
@@ -35,7 +52,7 @@ const {
     data-deferred-srcset={immediate ? undefined : thumbnailSrcset(project.cover)}
     data-image-fallback={storedPreviewSrc(project.cover, 900)}
     data-image-reveal
-    sizes="(min-width: 1280px) 28vw, (min-width: 720px) 50vw, calc(100vw - 36px)"
+    sizes={sizes}
     alt={project.coverAlt}
     width={project.coverWidth}
     height={project.coverHeight}
