@@ -259,6 +259,17 @@ pnpm lint
 pnpm build
 ```
 
+Cloudflare Access protects the preview and album reconciler hostnames. Only the owner can
+sign in with an email PIN. Manual reconciliation still requires its own authorization. For a
+preview deploy or scripted preview checks, install `cloudflared` and run these commands in a
+temporary shell. Close it after verification. Public checks on `https://pbio.xyz` need no token.
+
+```sh
+preview=https://pbio-xyz-site-preview.pbio.workers.dev
+pnpm exec cf access login "$preview" >/dev/null
+export PBIO_PREVIEW_JWT="$(pnpm exec cf access token "$preview")"
+```
+
 For deployed route/layout smoke tests, install Chromium with `pnpm exec playwright install chromium`
 first:
 
@@ -480,6 +491,12 @@ CI explicitly sets `SITE_DEPLOY_VERIFY_ORIGIN=https://pbio-xyz-site.pbio.workers
 actual production deployment and its bindings through its already-enabled Worker URL. A challenged
 public zone still needs separate verification of canonical HTTP behavior.
 
+Cloudflare Access protects the production site and image `workers.dev` hostnames with a
+Service Auth policy for the Depot probe token. Scope the application to those two hostnames.
+A Worker-wide policy would also gate the public routes. Only send the service headers to the
+exact HTTPS origins and never forward them on redirects. Local production checks use the public
+domain. `pnpm production:verify` also checks all four direct hostnames without credentials.
+
 The public alias check still runs. Only in Depot CI with `PRODUCTION_ALLOW_BOT_CHALLENGE=1`, a `403`
 with the `cf-mitigated: challenge` header is reported as a warning/known limitation in logs and the
 run summary. Ordinary `403`, other errors, wrong redirects, and DNS failures still fail deployment.
@@ -524,6 +541,10 @@ Configure these secrets for the **production deployment job** in Depot CI:
   - Account: `Account Settings:Read`
   - Zone `pbio.xyz`: `Workers Routes:Write`, `Zone:Read`, and `Cache Purge`
 - `CLOUDFLARE_ACCOUNT_ID` — `<account-id>`
+- `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` for the `pbio.xyz Depot probes` service
+  token. Scope both to `paulbalaji/pbio.xyz`, `main`, `production`, `ci.yml`. Rotate the token
+  before expiry and update the matching Depot secret during the overlap window. Cloudflare
+  sends expiry and leak notifications to the account owner.
 - `ALBUM_PROBE_CONFIG` — private fixture JSON for `pnpm albums:probe`. CI requires the string fields
   `PASSWORD_KEY`, `UNLISTED_SLUG`, `UNLISTED_KEY`, and `UNLISTED_SOCIAL_PREVIEW_KEY`. The maintainer
   can supply `PASSWORD_SLUG` and `PASSWORD` from the password manager for a manual end-to-end login

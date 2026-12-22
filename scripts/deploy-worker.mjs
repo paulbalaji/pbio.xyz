@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { probeFetch, previewCookie } from "./lib/probe-fetch.mjs";
 import { spawn } from "node:child_process";
 import { access, readdir, readFile } from "node:fs/promises";
 import { resolve as resolvePath } from "node:path";
@@ -30,11 +31,15 @@ if (
 }
 
 const origin = verifyUrl.origin;
+if (preview && !skipVerify) previewCookie(origin);
 const baseEnv = {};
 const probeEnv = {};
+const accessEnv = {};
 const deployEnv = {};
 for (const [name, value] of Object.entries(process.env)) {
-  if (name.startsWith("ALBUM_PROBE_")) probeEnv[name] = value;
+  if (["CF_ACCESS_CLIENT_ID", "CF_ACCESS_CLIENT_SECRET", "PBIO_PREVIEW_JWT"].includes(name))
+    accessEnv[name] = value;
+  else if (name.startsWith("ALBUM_PROBE_")) probeEnv[name] = value;
   else if (name === "CLOUDFLARE_API_TOKEN" || name === "CLOUDFLARE_ACCOUNT_ID")
     deployEnv[name] = value;
   else baseEnv[name] = value;
@@ -149,7 +154,7 @@ const servesThisBuild = async () => {
   const pages = await prerenderedPages(builtAssetDirectory);
   const results = await Promise.all(
     [{ path: "/" }, ...pages].map(async ({ path, file }) => {
-      const html = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(15_000) })
+      const html = await probeFetch(new URL(path, origin), { signal: AbortSignal.timeout(15_000) })
         .then((response) => (response.ok ? response.text() : undefined))
         .catch(() => undefined);
       if (html === undefined) return `${path} unavailable`;
@@ -194,12 +199,13 @@ if (!skipVerify) {
 if (!skipVerify && !hasFlag("--defer-probes")) {
   await run("pnpm", ["retry", "3", "5000", "pnpm", "site:smoke"], {
     env: {
+      ...accessEnv,
       SITE_SMOKE_ORIGIN: origin,
-      SITE_SMOKE_IMAGE_WORKER_ORIGIN: "https://pbio-xyz-images.pbio.workers.dev",
     },
   });
   await run("pnpm", ["retry", "3", "5000", "pnpm", "albums:probe"], {
     env: {
+      ...accessEnv,
       ...probeEnv,
       ALBUM_PROBE_ORIGIN: origin,
     },
@@ -208,6 +214,7 @@ if (!skipVerify && !hasFlag("--defer-probes")) {
   if (browserVerify) {
     await run("pnpm", ["site:verify"], {
       env: {
+        ...accessEnv,
         SITE_VERIFY_ORIGIN: origin,
       },
     });

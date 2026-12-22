@@ -1,3 +1,4 @@
+import { probeFetch, previewCookie } from "./lib/probe-fetch.mjs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -31,7 +32,7 @@ const viewports = [
 ];
 
 const getJson = async (path) => {
-  const response = await fetch(new URL(path, origin));
+  const response = await probeFetch(new URL(path, origin));
 
   if (!response.ok) {
     throw new Error(`${path} returned HTTP ${response.status}`);
@@ -402,6 +403,8 @@ try {
           width: viewport.width,
         },
       });
+      const cookie = previewCookie(new URL(origin).origin);
+      if (cookie) await context.addCookies([cookie]);
       const page = await context.newPage();
 
       try {
