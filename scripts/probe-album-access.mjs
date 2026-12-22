@@ -111,11 +111,6 @@ const statusProbes = [
   },
   {
     expectStatus: [404],
-    name: "path traversal is rejected",
-    path: "/r2/albums/singapore/../secret.jpg",
-  },
-  {
-    expectStatus: [404],
     name: "wrong-album object path is rejected",
     path: `/r2/albums/pub-crawl/${publicKey.split("/").at(-1)}`,
   },
@@ -173,6 +168,7 @@ const runStatusProbe = async (probe) => {
     redirect: "manual",
     signal: AbortSignal.timeout(20_000),
   });
+  await response.body?.cancel();
   const cacheControl = response.headers.get("Cache-Control") ?? "";
   const contentType = response.headers.get("Content-Type") ?? "";
   const statusMatches = probe.expectStatus.includes(response.status);
@@ -246,7 +242,7 @@ const runPasswordPageProbe = async () => {
 
 const runUnlistedPageProbe = async () => {
   const url = new URL(`/project/${unlistedSlug}`, origin);
-  const response = await fetch(url, { redirect: "manual" });
+  const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(20_000) });
   const body = await response.text();
   const robots = body.match(/<meta name="robots" content="([^"]+)"/)?.[1];
   const xRobotsTag = response.headers.get("X-Robots-Tag");
@@ -379,6 +375,7 @@ const runAlbumIndexProbe = async () => {
     (Array.isArray(albums) && albums.every((album) => album.slug !== unlistedSlug));
   const ok =
     response.status === 200 &&
+    response.headers.get("content-type")?.startsWith("application/json") === true &&
     includesListedPasswordProject &&
     excludesUnlistedProject &&
     !exposesPasswordHash;

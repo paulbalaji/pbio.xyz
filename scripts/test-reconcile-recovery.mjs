@@ -88,11 +88,6 @@ test("manifest body read failures still abort reconciliation", async () => {
 
 test("a failing eager image shares the budget with later images", async () => {
   const { summary, writes } = await exercise();
-  console.log({
-    generated: summary.generatedVariants,
-    failures: summary.transformFailures,
-    skipped: summary.skippedVariants,
-  });
   assert.equal(summary.generatedVariants, 4);
   assert.equal(summary.transformFailures, 1);
   assert.equal(summary.skippedVariants, 7);

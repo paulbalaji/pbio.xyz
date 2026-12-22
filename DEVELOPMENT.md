@@ -135,7 +135,6 @@ automatic token, its pushes and PRs can trigger Depot CI validation.
 page opts back into previews with `socialPreview`. Production smoke checks assert this, scan the
 tracker HTML and scripts for structural private-evidence markers, enforce a page-specific JS budget
 (`SITE_SMOKE_TRACKER_JS_BUDGET`, default 80 KB), and fetch the first R2 poster.
-`SITE_SMOKE_TRACKER=skip` exists only for smoking an older deployment without `/tracker`.
 
 ## Album Ingest
 
@@ -557,8 +556,6 @@ Before changing production routes, deploy and verify the route-less preview:
 
 ```sh
 pnpm deploy:preview
-SITE_SMOKE_ORIGIN=https://pbio-xyz-site-preview.pbio.workers.dev pnpm site:smoke
-ALBUM_PROBE_ORIGIN=https://pbio-xyz-site-preview.pbio.workers.dev pnpm albums:probe
 ```
 
 Production cutover is a normal Worker deploy:

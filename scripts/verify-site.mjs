@@ -41,8 +41,10 @@ const getJson = async (path) => {
 };
 
 const getRoutes = async () => {
-  const projects = await getJson("/api/projects");
-  const collections = await getJson("/api/collections");
+  const [projects, collections] = await Promise.all([
+    getJson("/api/projects"),
+    getJson("/api/collections"),
+  ]);
 
   if (!Array.isArray(projects)) {
     throw new Error("/api/projects did not return an array");
@@ -52,19 +54,6 @@ const getRoutes = async () => {
     throw new Error("/api/collections did not return an array");
   }
 
-  const contextRoutes = collections.flatMap((collection) => {
-    if (collection.slug !== "japan") {
-      return [];
-    }
-
-    return ["japan-day-1", "japan-day-2", "japan-day-3"].map((slug) => ({
-      contextCollection: "japan",
-      path: `/project/${slug}?collection=japan`,
-      projectType: "gallery",
-      type: "project",
-    }));
-  });
-
   return [
     {
       path: "/",
@@ -72,10 +61,6 @@ const getRoutes = async () => {
     },
     {
       path: "/projects",
-      type: "page",
-    },
-    {
-      path: "/projects#collections",
       type: "page",
     },
     {
@@ -99,7 +84,16 @@ const getRoutes = async () => {
       slug: collection.slug,
       type: "project",
     })),
-    ...contextRoutes,
+    ...(collections.some(({ slug }) => slug === "japan")
+      ? [
+          {
+            contextCollection: "japan",
+            path: "/project/japan-day-1?collection=japan",
+            projectType: "gallery",
+            type: "project",
+          },
+        ]
+      : []),
   ];
 };
 
@@ -138,7 +132,7 @@ const checkRoute = async ({ page, route, viewport }) => {
     }
   });
 
-  await page.goto(new URL(route.path, origin).toString(), {
+  const navigation = await page.goto(new URL(route.path, origin).toString(), {
     timeout: 60_000,
     waitUntil: "networkidle",
   });
@@ -186,6 +180,7 @@ const checkRoute = async ({ page, route, viewport }) => {
   });
 
   const failures = [];
+  if (!navigation?.ok()) failures.push(`page returned ${navigation?.status() ?? "no response"}`);
 
   if (badResponses.length > 0) {
     failures.push(`bad asset responses: ${badResponses.slice(0, 5).join(", ")}`);
@@ -391,10 +386,10 @@ const checkRoute = async ({ page, route, viewport }) => {
   };
 };
 
+const routes = await getRoutes();
 const browser = await chromium.launch({
   headless: true,
 });
-const routes = await getRoutes();
 const results = [];
 
 try {

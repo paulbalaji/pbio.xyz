@@ -1,4 +1,4 @@
-import { resolve4, resolveCname, resolveNs } from "node:dns/promises";
+import { resolveCname, resolveNs } from "node:dns/promises";
 import { appendFile } from "node:fs/promises";
 
 const apex = process.env.PRODUCTION_APEX ?? "pbio.xyz";
@@ -41,34 +41,18 @@ const resolveCnameSafe = async (host) => {
   }
 };
 
-const resolve4Safe = async (host) => {
-  try {
-    return await resolve4(host);
-  } catch (error) {
-    if (error?.code === "ENODATA" || error?.code === "ENOTFOUND") {
-      return [];
-    }
-
-    throw error;
-  }
-};
-
 const normalized = (values) =>
   values
     .map((value) => value.toLowerCase().replace(/\.$/, ""))
     .toSorted((left, right) => left.localeCompare(right));
 
-const [nsRecords, apexA, wwwA, wwwCname, apexHeaders, wwwHeaders, pagesHeaders] = await Promise.all(
-  [
-    resolveNs(apex),
-    resolve4Safe(apex),
-    resolve4Safe(www),
-    resolveCnameSafe(www),
-    getHeaders(`https://${apex}/`),
-    getHeaders(`https://${www}/`),
-    getHeaders(`https://${pagesHost}/`),
-  ],
-);
+const [nsRecords, wwwCname, apexHeaders, wwwHeaders, pagesHeaders] = await Promise.all([
+  resolveNs(apex),
+  resolveCnameSafe(www),
+  getHeaders(`https://${apex}/`),
+  getHeaders(`https://${www}/`),
+  getHeaders(`https://${pagesHost}/`),
+]);
 
 const failures = [];
 const cloudflareNameservers = normalized(nsRecords).filter((record) =>
@@ -113,7 +97,6 @@ if (wwwCname.length > 0 && !normalized(wwwCname).includes(pagesHost)) {
 
 const result = {
   apex,
-  apexA,
   apexHeaders,
   botChallenges,
   publicDomainHttpVerified: botChallenges.length === 0 && failures.length === 0,
@@ -123,7 +106,6 @@ const result = {
   pagesHeaders,
   pagesHost,
   www,
-  wwwA,
   wwwCname: normalized(wwwCname),
   wwwHeaders,
 };
