@@ -809,6 +809,21 @@ const getPhotoSizes = (ratio: number) =>
         rowSpan: number;
       };
 
+      const nearestRatioDistance = (ratios: number[], target: number) => {
+        // Log distance increases on either side of the target. Only its two neighbours matter.
+        let low = 0;
+        let high = ratios.length;
+        while (low < high) {
+          const middle = (low + high) >>> 1;
+          if (ratios[middle] < target) low = middle + 1;
+          else high = middle;
+        }
+        const distance = (i: number) => Math.abs(Math.log(ratios[i] / target));
+        if (low === 0) return distance(0);
+        if (low === ratios.length) return distance(low - 1);
+        return Math.min(distance(low - 1), distance(low));
+      };
+
       const getMosaicProfile = (): MosaicProfile => {
         if (window.matchMedia("(min-aspect-ratio: 2/1)").matches) {
           return { key: "wide", columns: 9, rows: 3, seedOffset: 900 };
@@ -1561,21 +1576,6 @@ const getPhotoSizes = (ratio: number) =>
         };
 
         let sortedPhotoRatios: number[] | undefined;
-        const nearestRatioDistance = (ratios: number[], target: number) => {
-          // Log distance increases on either side of the target. Only its two neighbours matter.
-          let low = 0;
-          let high = ratios.length;
-          while (low < high) {
-            const middle = (low + high) >>> 1;
-            if (ratios[middle] < target) low = middle + 1;
-            else high = middle;
-          }
-          const distance = (i: number) => Math.abs(Math.log(ratios[i] / target));
-          if (low === 0) return distance(0);
-          if (low === ratios.length) return distance(low - 1);
-          return Math.min(distance(low - 1), distance(low));
-        };
-
         const applyMosaicTopology = (compositionIndex: number, markEntering = false) => {
           const profile = getMosaicProfile();
           const enteringTiles: HTMLElement[] = [];
@@ -1610,7 +1610,7 @@ const getPhotoSizes = (ratio: number) =>
           };
           const availablePhotoRatios = (sortedPhotoRatios ??= [
             ...new Set(lightboxItems.map((item) => item.ratio || 1)),
-          ].sort((a, b) => a - b));
+          ].toSorted((a, b) => a - b));
           const ultrawidePhotoRatios = availablePhotoRatios.filter((ratio) => ratio >= 2.05);
           const featureUltrawide = ultrawidePhotoRatios.length > 0 && compositionIndex % 3 === 0;
           const topologyScore = (candidateRectangles: MosaicRectangle[]) => {
