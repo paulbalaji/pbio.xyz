@@ -2041,26 +2041,22 @@ const getPhotoSizes = (ratio: number) =>
             });
           }
 
-          const swapFullImage = () => {
+          void loadSlideshowImage(lightboxItem).then(async (loaded) => {
             if (imageLoadId !== nextLoadId || !dialog.hasAttribute("open")) {
               return;
             }
 
-            fullImageApplied = true;
-            lightboxImage.setAttribute("src", source);
-            lightboxImage.setAttribute("srcset", photoSrcset(source));
-            lightboxImage.setAttribute("alt", lightboxItem.alt);
-            lightboxImage.setAttribute("aria-busy", "false");
-            lightboxImage.dataset.ready = "true";
-            lightboxImage.classList.remove("is-loading");
-            lightboxImage.classList.remove("is-failed");
-            preloadAdjacentImages();
-            queueSlideshowAdvance();
-          };
-
-          void loadSlideshowImage(lightboxItem).then(async (loaded) => {
             if (loaded) {
-              swapFullImage();
+              fullImageApplied = true;
+              lightboxImage.setAttribute("src", source);
+              lightboxImage.setAttribute("srcset", photoSrcset(source));
+              lightboxImage.setAttribute("alt", lightboxItem.alt);
+              lightboxImage.setAttribute("aria-busy", "false");
+              lightboxImage.dataset.ready = "true";
+              lightboxImage.classList.remove("is-loading");
+              lightboxImage.classList.remove("is-failed");
+              preloadAdjacentImages();
+              queueSlideshowAdvance();
               return;
             }
 
