@@ -53,10 +53,8 @@ jobs:
         run: pnpm images:cache:test
       - name: Tracker data and status
         run: pnpm tracker:test
-      - name: Cloudflare configuration and R2 CLI
+      - name: Cloudflare configuration, R2 CLI and reconciliation
         run: pnpm cloudflare:test
-      - name: Album reconciliation recovery
-        run: node --experimental-loader ./scripts/ts-extension-loader.mjs --test scripts/test-reconcile-recovery.mjs
       - name: Production deployment history
         run: pnpm deployment:test
       - name: Validate standalone Worker builds

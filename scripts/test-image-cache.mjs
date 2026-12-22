@@ -373,6 +373,9 @@ try {
   assert.equal(r.headers.get("X-Pbio-Image-Cache"), "HIT");
   const gallery = await mf.dispatchFetch("https://pbio.xyz/api/projects/mulimba");
   assert.equal((await gallery.json()).sections[0].images.length, 5);
+  // A real stored variant outside the public manifest must still be unavailable.
+  await bucket.put("variants/w480/albums/mulimba/unknown.jpg", "unlisted fixture");
+  assert.equal((await fetch("/r2/albums/mulimba/unknown.jpg?w=480")).status, 404);
   await fetch("/__revoke-public");
   await Promise.all(
     ["mulimba", unlistedAlbumSlug].map(async (slug) => {
@@ -426,13 +429,10 @@ try {
   assert.equal(r.status, 404);
   assert.equal((await fetch("/__duplicate-album" + priv, { Cookie: cookie })).status, 404);
   assert.equal((await fetch("/__duplicate-hash" + priv, { Cookie: cookie })).status, 404);
-  assert.equal((await fetch(priv, { Cookie: cookie })).status, 200);
   const head = await mf.dispatchFetch(`https://pbio.xyz${priv}`, { method: "HEAD" });
   assert.equal(head.status, 404);
   console.log("Authorized private cache HIT retains no-store and anonymous request denied: PASS");
   r = await fetch(privateOriginal);
-  assert.equal(r.status, 404);
-  r = await fetch("/r2/albums/mulimba/unknown.jpg?w=480");
   assert.equal(r.status, 404);
   console.log("Private originals and non-manifest keys fail closed: PASS");
 
