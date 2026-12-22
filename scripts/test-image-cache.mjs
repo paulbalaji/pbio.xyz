@@ -123,9 +123,10 @@ export default {
       }, ctx);
     }
 
-    if (url.pathname === '/__purge-selection') {
+    if (url.pathname === '/__purge-selection' || url.pathname === '/__purge-source') {
+      const slug = url.pathname === '/__purge-selection' ? 'fixture-selection' : 'fixture-password';
       const cache = await caches.open('pbio-album-manifests-v1');
-      await cache.delete('https://pbio.xyz/__pbio-album-manifest-cache/fixture-selection.json');
+      await cache.delete('https://pbio.xyz/__pbio-album-manifest-cache/' + slug + '.json');
       return new Response(null, { status: 204 });
     }
     if (url.pathname.endsWith('/mulimba/new.jpg') || url.pathname.endsWith('/fixture-selection/old.jpg')) {
@@ -285,6 +286,21 @@ try {
     await bucket.head("variants/avif/w480/" + ref(passwordAlbumSlug, "old").objectKey),
     null,
   );
+  // Replace the source without changing its timestamp, size or selected bytes.
+  // A cached derivative must stop working as soon as either membership changes.
+  const sourceKey = `manifests/albums/${passwordAlbumSlug}.json`;
+  const source = await (await bucket.get(sourceKey)).text();
+  await bucket.put(sourceKey, source.replaceAll("/old.jpg", "/alt.jpg"));
+  await fetch("/__purge-source");
+  assert.equal((await fetch(selected + "?w=480")).status, 404);
+  assert.equal((await fetch("/__site" + selected)).status, 404);
+  const removed = await (
+    await mf.dispatchFetch("https://pbio.xyz/api/projects/fixture-selection")
+  ).json();
+  assert.deepEqual(removed.sections, []);
+  await bucket.put(sourceKey, source);
+  await fetch("/__purge-source");
+  assert.equal((await fetch(selected + "?w=480")).status, 200);
   await bucket.delete("manifests/albums/fixture-selection.json");
   await fetch("/__purge-selection");
   assert.equal((await fetch(selected + "?w=480")).status, 404);

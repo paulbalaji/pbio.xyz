@@ -1,7 +1,7 @@
 import type { AlbumConfig } from "@config/albums";
 import { formatDateLabel } from "@config/dates";
 import type { AlbumConfigEnv } from "./config";
-import { type AlbumManifest, loadAlbumContent } from "./manifest";
+import { type AlbumImage, loadAlbumImages } from "./manifest";
 
 export type AlbumSection = {
   title: string;
@@ -18,19 +18,16 @@ export type AlbumView = AlbumConfig & {
   sections: AlbumSection[];
 };
 
-const getAlbumSections = (
-  album: AlbumConfig,
-  manifest: AlbumManifest | undefined,
-): AlbumSection[] => {
-  if (!manifest || manifest.images.length === 0) {
+const getAlbumSections = (album: AlbumConfig, photos: AlbumImage[]): AlbumSection[] => {
+  if (photos.length === 0) {
     return [];
   }
 
-  const imageKey = (image: AlbumManifest["images"][number]) =>
+  const imageKey = (image: AlbumImage) =>
     album.dedupeBy === "capture-time-and-dimensions"
       ? `${image.capturedAt}|${image.width}x${image.height}`
       : image.src;
-  const images = [...new Map(manifest.images.map((image) => [imageKey(image), image])).values()];
+  const images = [...new Map(photos.map((image) => [imageKey(image), image])).values()];
 
   return [
     {
@@ -50,10 +47,10 @@ export const getAlbumView = async (
   album: AlbumConfig,
   env: AlbumConfigEnv & { PHOTO_BUCKET?: R2Bucket },
 ): Promise<AlbumView> => {
-  const content = await loadAlbumContent(album, env.PHOTO_BUCKET, env);
+  const photos = await loadAlbumImages(album, env.PHOTO_BUCKET, env);
 
   return {
     ...album,
-    sections: getAlbumSections(album, content?.manifest),
+    sections: getAlbumSections(album, photos),
   };
 };

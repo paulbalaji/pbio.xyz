@@ -24,6 +24,9 @@ export type AlbumManifestValidation = {
 };
 
 const manifestCache = new Map<string, { expiresAt: number; manifest?: AlbumManifest }>();
+// Only selection lookups bypass the in-isolate TTL. Always read both current edge
+// responses, but reuse validation and indexes for identical JSON documents.
+const selectionDocuments = new Map<string, { text: string; manifest: AlbumManifest }>();
 const manifestPending = new Map<string, Promise<AlbumManifest | undefined>>();
 const manifestImageIndexes = new WeakMap<AlbumManifest, Map<string, AlbumImage>>();
 const manifestCacheTtlMs = 60_000;
@@ -36,7 +39,7 @@ export const getAlbumManifestKey = (album: Pick<AlbumConfig, "slug">) =>
 const getAlbumManifestEdgeCacheKey = (album: Pick<AlbumConfig, "slug">) =>
   new Request(new URL(`/__pbio-album-manifest-cache/${album.slug}.json`, "https://pbio.xyz"));
 
-export const getAlbumManifestImage = (manifest: AlbumManifest, objectKey: string) => {
+const getAlbumManifestImage = (manifest: AlbumManifest, objectKey: string) => {
   let imageIndex = manifestImageIndexes.get(manifest);
 
   if (!imageIndex) {
@@ -185,10 +188,18 @@ const loadAlbumManifest = async (
         const cachedResponse = await edgeCache.match(edgeCacheKey);
 
         if (cachedResponse) {
-          const validation = validateAlbumManifest(await cachedResponse.json(), album);
-
-          if (validation.manifest) {
-            return validation.manifest;
+          if (edgeOnly) {
+            const text = await cachedResponse.text();
+            const previous = selectionDocuments.get(album.slug);
+            if (previous?.text === text) return previous.manifest;
+            const { manifest } = validateAlbumManifest(JSON.parse(text), album);
+            if (manifest) {
+              selectionDocuments.set(album.slug, { text, manifest });
+              return manifest;
+            }
+          } else {
+            const { manifest } = validateAlbumManifest(await cachedResponse.json(), album);
+            if (manifest) return manifest;
           }
         }
       } catch {
@@ -238,14 +249,14 @@ const loadAlbumManifest = async (
   }
 };
 
-export const loadAlbumContent = async (
+const loadAlbumContent = async (
   album: AlbumConfig,
   bucket: R2Bucket | undefined,
   env: AlbumConfigEnv,
 ) => {
   if (!album.isSelection) {
     const manifest = await loadAlbumManifest(bucket, album);
-    return manifest && { manifest, storagePrefix: album.prefix };
+    return manifest && { manifest, sourceKey: undefined };
   }
 
   const source = getSelectionSource(album.slug, env);
@@ -255,12 +266,35 @@ export const loadAlbumContent = async (
     loadAlbumManifest(bucket, source, true),
   ]);
   if (!selection || !original) return undefined;
-  // Use the same intersection for the gallery, API and both image routes.
-  const images = selection.images.filter(({ objectKey }) => {
+  const sourceKey = ({ objectKey }: AlbumImage) => {
     const file = objectKey.slice(album.prefix.length);
-    return (
-      /^[a-z0-9_-]+\.jpg$/i.test(file) && getAlbumManifestImage(original, source.prefix + file)
-    );
-  });
-  return { manifest: { ...selection, images }, storagePrefix: source.prefix };
+    if (!/^[a-z0-9_-]+\.jpg$/i.test(file)) return undefined;
+    return getAlbumManifestImage(original, source.prefix + file)?.objectKey;
+  };
+  return { manifest: selection, sourceKey };
+};
+
+export const loadAlbumImages = async (
+  album: AlbumConfig,
+  bucket: R2Bucket | undefined,
+  env: AlbumConfigEnv,
+) => {
+  const content = await loadAlbumContent(album, bucket, env);
+  if (!content) return [];
+  const { manifest, sourceKey } = content;
+  return sourceKey ? manifest.images.filter(sourceKey) : manifest.images;
+};
+
+export const loadAlbumImage = async (
+  album: AlbumConfig,
+  objectKey: string,
+  bucket: R2Bucket | undefined,
+  env: AlbumConfigEnv,
+) => {
+  const content = await loadAlbumContent(album, bucket, env);
+  if (!content) return undefined;
+  const image = getAlbumManifestImage(content.manifest, objectKey);
+  if (!image) return undefined;
+  const storageKey = content.sourceKey ? content.sourceKey(image) : objectKey;
+  return storageKey ? { image, storageKey } : undefined;
 };

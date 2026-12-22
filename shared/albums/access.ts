@@ -8,7 +8,7 @@ import {
   getRuntimeAlbumBySlug,
   type AlbumConfigEnv,
 } from "./config";
-import { getAlbumManifestImage, loadAlbumContent, type AlbumImage } from "./manifest";
+import { loadAlbumImage, type AlbumImage } from "./manifest";
 
 export type AlbumAsset = {
   album: AlbumConfig;
@@ -178,10 +178,6 @@ export const getAlbumAssetByObjectKey = async (
     return undefined;
   }
 
-  const content = await loadAlbumContent(album, bucket, env);
-  if (!content) return undefined;
-  const image = getAlbumManifestImage(content.manifest, objectKey);
-  if (!image) return undefined;
-  const storageKey = content.storagePrefix + objectKey.slice(album.prefix.length);
-  return { album, image, storageKey };
+  const asset = await loadAlbumImage(album, objectKey, bucket, env);
+  return asset && { album, ...asset };
 };
