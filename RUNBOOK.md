@@ -239,9 +239,16 @@ Collections live in `config/projects.ts` with `type: "collection"`.
 
 ## Variant Generation And Reconciliation
 
-The site uses three derivative widths from `shared/images/variants.ts`: `480`, `900`, and `1400`.
+The standard grid widths in `shared/images/variants.ts` are `480`, `900` and `1400`.
 Critical cover, featured, and first-two eager gallery images have stored AVIF variants at the standard
 grid widths.
+
+For originals of 20,000,000 bytes or more, the local variant build also writes a full-screen
+JPEG at `variants/w2200/<original-key>`. It matches the lightbox width, respects EXIF rotation and
+never upscales. The image Worker serves it before attempting a Cloudflare Images transform,
+which has a 20 MB input limit. If a full-screen `f=auto` transform fails without a stored
+full-screen JPEG, the Worker falls back to the stored 1400 JPEG. The reconciler cannot transform oversized
+originals, so generate their full-screen JPEGs locally.
 
 For a publish that must look correct immediately, generate and upload variants locally with:
 

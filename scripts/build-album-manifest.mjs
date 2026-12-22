@@ -5,12 +5,12 @@ import { basename, dirname, extname, join, resolve as resolvePath } from "node:p
 import { execFileSync } from "node:child_process";
 import sharp from "sharp";
 import { albumCovers } from "../config/album-covers.ts";
+import { jpegWidthsFor, writeJpegVariant } from "./lib/album-jpeg.mjs";
 import { getR2Object } from "./lib/r2-objects.mjs";
 
 const albumSourcesPath = "config/album-sources.local.json";
 const imageExtensions = new Set([".jpg", ".jpeg"]);
 const manifestSchemaVersion = 1;
-const variantWidths = [480, 900, 1400];
 const modernVariantWidths = [480, 900, 1400];
 const bucket = process.env.PHOTO_BUCKET ?? "photo-gallery-weur";
 const remoteManifestDir = join("tmp", "album-manifests-r2");
@@ -460,11 +460,7 @@ const buildVariant = async (entry, width) => {
   }
 
   await mkdir(dirname(localPath), { recursive: true });
-  await sharp(entry.localPath)
-    .rotate()
-    .resize(width, width, { fit: "inside", withoutEnlargement: true })
-    .jpeg({ quality: 82, mozjpeg: true })
-    .toFile(localPath);
+  await writeJpegVariant(entry.localPath, width, localPath);
 
   return {
     contentType: "image/jpeg",
@@ -623,7 +619,7 @@ const main = async () => {
           bytes: entry.bytes,
         });
 
-        for (const width of generateVariants ? variantWidths : []) {
+        for (const width of generateVariants ? jpegWidthsFor(entry.bytes) : []) {
           // Generate derivatives into ignored tmp/ storage; they are uploaded to R2, not committed.
           // eslint-disable-next-line no-await-in-loop
           const variant = await buildVariant(entry, width);

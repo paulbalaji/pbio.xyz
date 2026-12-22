@@ -1,4 +1,4 @@
-import { albumSocialPreviewWidth } from "./variants.ts";
+import { albumSocialPreviewWidth, fullscreenWidth } from "./variants.ts";
 
 export const placeholderImage = "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
 
@@ -63,7 +63,7 @@ export const thumbnailSrcset = (src: string) => {
 };
 
 export const photoSrcset = (src: string) =>
-  `${transformedImageSrc(src, 900, 80)} 900w, ${transformedImageSrc(src, 1400, 82)} 1400w, ${transformedImageSrc(src, 2200, 84)} 2200w`;
+  `${transformedImageSrc(src, 900, 80)} 900w, ${transformedImageSrc(src, 1400, 82)} 1400w, ${transformedImageSrc(src, fullscreenWidth, 84)} ${fullscreenWidth}w`;
 
 export const socialImage = (
   image: { src: string; width: number; height: number },
