@@ -1,3 +1,5 @@
+import { probeFetch } from "./lib/probe-fetch.mjs";
+
 const origin = process.env.SITE_SMOKE_ORIGIN;
 
 if (!origin) {
@@ -5,7 +7,7 @@ if (!origin) {
 }
 
 const fetchBounded = (path, init) =>
-  fetch(new URL(path, origin), {
+  probeFetch(new URL(path, origin), {
     ...init,
     signal: AbortSignal.timeout(20_000),
   });
@@ -308,7 +310,7 @@ if (!compatibilityRedirectResult.ok) failures.push(compatibilityRedirectResult);
       // passes, so probe it directly. Previews share the production image Worker, which only picks
       // up new posters on merge, so there a miss is a warning rather than a failure.
       const imageWorkerUrl = new URL(posterPath, imageWorkerOrigin);
-      const imageWorkerPoster = await fetch(imageWorkerUrl, {
+      const imageWorkerPoster = await probeFetch(imageWorkerUrl, {
         headers: { Accept: "image/avif,image/webp,image/*,*/*;q=0.8" },
         signal: AbortSignal.timeout(20_000),
       });

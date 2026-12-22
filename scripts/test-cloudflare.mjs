@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { probeRequest } from "./lib/probe-fetch.mjs";
 import siteConfig from "../cloudflare.config.ts";
 import imageConfig from "../workers/images/cloudflare.config.ts";
 import reconcileConfig from "../scheduled/reconcile-albums/cloudflare.config.ts";
@@ -71,6 +72,41 @@ for (const [path, expected] of [
   assert.equal(response.headers.get("Location"), expected);
 }
 console.log("www redirect keeps the canonical host for double-slash and encoded paths: PASS");
+
+const credentials = {
+  CF_ACCESS_CLIENT_ID: "test-id",
+  CF_ACCESS_CLIENT_SECRET: "test-secret",
+  PBIO_PREVIEW_JWT: "test-preview",
+};
+const init = { headers: { Cookie: "album=fixture", Accept: "image/avif" } };
+for (const host of ["pbio-xyz-site", "pbio-xyz-images"]) {
+  const url = `https://${host}.pbio.workers.dev/r2/example`;
+  const request = probeRequest(url, init, credentials);
+  assert.equal(request.headers.get("CF-Access-Client-Id"), credentials.CF_ACCESS_CLIENT_ID);
+  assert.equal(request.headers.get("CF-Access-Client-Secret"), credentials.CF_ACCESS_CLIENT_SECRET);
+  assert.equal(request.headers.get("Cookie"), "album=fixture");
+  assert.equal(request.headers.get("Accept"), "image/avif");
+  assert.equal(request.redirect, "manual");
+  assert.throws(() => probeRequest(url, init, {}), /Missing Cloudflare Access/);
+}
+const preview = "https://pbio-xyz-site-preview.pbio.workers.dev";
+const request = probeRequest(preview, init, credentials);
+assert.equal(request.headers.get("Cookie"), "album=fixture; CF_Authorization=test-preview");
+assert.equal(request.headers.has("CF-Access-Client-Secret"), false);
+assert.equal(request.redirect, "manual");
+assert.throws(() => probeRequest(preview, init, {}), /PBIO_PREVIEW_JWT/);
+for (const url of [
+  "https://pbio.xyz",
+  "http://pbio-xyz-site.pbio.workers.dev",
+  "https://pbio-xyz-images.pbio.workers.dev.example.org",
+  `${preview}:8443`,
+]) {
+  assert.deepEqual(
+    [...probeRequest(url, init, credentials).headers],
+    [...new Headers(init.headers)],
+  );
+}
+console.log("Probe credentials are isolated by origin and never follow redirects: PASS");
 
 // Exercise real cf argument parsing and byte handling without credentials or remote writes.
 const directory = resolve("tmp/cf-cli-tests");

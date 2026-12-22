@@ -424,9 +424,9 @@ ALBUM_PROBE_ORIGIN=https://pbio.xyz pnpm albums:probe
 SITE_VERIFY_ORIGIN=https://pbio.xyz pnpm site:verify
 pnpm exec cf workers deployments list --worker pbio-xyz-images
 pnpm exec cf workers deployments list --worker pbio-reconcile-albums
-curl -I 'https://pbio-xyz-images.pbio.workers.dev/r2/albums/<slug>/<hash>.jpg?w=480&q=82'
+curl -I 'https://pbio.xyz/r2/albums/<slug>/<hash>.jpg?w=480&q=82'
 ```
 
-If `pbio-xyz-images.pbio.workers.dev` returns 404 for a newly added public album, deploy
+If the public derivative returns 404 for a newly added public album, check the Depot deploy of
 `workers/images`. If scheduled reconciliation does not mention the new album, deploy
 `scheduled/reconcile-albums`.

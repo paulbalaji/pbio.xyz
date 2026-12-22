@@ -55,6 +55,29 @@ const [nsRecords, wwwCname, apexHeaders, wwwHeaders, pagesHeaders] = await Promi
 ]);
 
 const failures = [];
+// Check Access independently of the authenticated smoke tests. A bot challenge
+// or a Worker's own 404 cannot establish that its Access policy is active.
+await Promise.all(
+  ["pbio-xyz-site", "pbio-xyz-images", "pbio-xyz-site-preview", "pbio-reconcile-albums"].map(
+    async (name) => {
+      const host = `${name}.pbio.workers.dev`;
+      const response = await fetch(`https://${host}/?access-check=${Date.now()}`, {
+        method: "HEAD",
+        redirect: "manual",
+        signal: AbortSignal.timeout(20_000),
+      });
+      const serviceOnly = name === "pbio-xyz-site" || name === "pbio-xyz-images";
+      const protectedHost = serviceOnly
+        ? response.status === 403 && response.headers.has("cf-access-aud")
+        : response.status === 302 &&
+          response.headers.get("location")?.split("?")[0] ===
+            `https://pbio-xyz.cloudflareaccess.com/cdn-cgi/access/login/${host}`;
+      if (!protectedHost)
+        failures.push(`${host} did not enforce Cloudflare Access (${response.status})`);
+    },
+  ),
+);
+
 const cloudflareNameservers = normalized(nsRecords).filter((record) =>
   record.endsWith(".ns.cloudflare.com"),
 );

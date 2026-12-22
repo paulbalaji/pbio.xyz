@@ -1,3 +1,5 @@
+import { probeFetch } from "./lib/probe-fetch.mjs";
+
 const origin = process.env.ALBUM_PROBE_ORIGIN;
 let privateFixtures;
 try {
@@ -163,7 +165,7 @@ if (unlistedSocialPreviewKey) {
 
 const runStatusProbe = async (probe) => {
   const url = new URL(probe.path, origin);
-  const response = await fetch(url, {
+  const response = await probeFetch(url, {
     headers: probe.headers,
     redirect: "manual",
     signal: AbortSignal.timeout(20_000),
@@ -201,7 +203,7 @@ const runStatusProbe = async (probe) => {
 
 const runPasswordPageProbe = async () => {
   const url = new URL(`/project/${passwordSlug}`, origin);
-  const response = await fetch(url, {
+  const response = await probeFetch(url, {
     redirect: "manual",
     signal: AbortSignal.timeout(20_000),
   });
@@ -242,7 +244,10 @@ const runPasswordPageProbe = async () => {
 
 const runUnlistedPageProbe = async () => {
   const url = new URL(`/project/${unlistedSlug}`, origin);
-  const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(20_000) });
+  const response = await probeFetch(url, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(20_000),
+  });
   const body = await response.text();
   const robots = body.match(/<meta name="robots" content="([^"]+)"/)?.[1];
   const xRobotsTag = response.headers.get("X-Robots-Tag");
@@ -272,7 +277,7 @@ const runPasswordAuthProbe = async () => {
   const url = new URL(`/api/projects/${passwordSlug}/auth`, origin);
   const redirectTo = `/project/${passwordSlug}`;
   const cookieName = `album_auth_${passwordSlug}=`;
-  const response = await fetch(url, {
+  const response = await probeFetch(url, {
     body: new URLSearchParams({
       password,
       redirectTo,
@@ -296,7 +301,7 @@ const runPasswordAuthProbe = async () => {
   let unlocksGallery = false;
   let unlocksOriginal = false;
   if (loggedIn) {
-    const gallery = await fetch(new URL(redirectTo, origin), {
+    const gallery = await probeFetch(new URL(redirectTo, origin), {
       headers: { Accept: "text/html", Cookie: cookie },
       redirect: "manual",
       signal: AbortSignal.timeout(20_000),
@@ -314,7 +319,7 @@ const runPasswordAuthProbe = async () => {
     if (unlocksGallery && assetPath) {
       const assetUrl = new URL(assetPath, origin);
       const checkAsset = (headers) =>
-        fetch(assetUrl, {
+        probeFetch(assetUrl, {
           headers,
           method: "HEAD",
           redirect: "manual",
@@ -343,7 +348,7 @@ const runPasswordAuthProbe = async () => {
 
 const runPasswordAuthGetProbe = async () => {
   const url = new URL(`/api/projects/${passwordSlug}/auth`, origin);
-  const response = await fetch(url, {
+  const response = await probeFetch(url, {
     redirect: "manual",
     signal: AbortSignal.timeout(20_000),
   });
@@ -360,7 +365,7 @@ const runPasswordAuthGetProbe = async () => {
 
 const runAlbumIndexProbe = async () => {
   const url = new URL("/api/projects", origin);
-  const response = await fetch(url, {
+  const response = await probeFetch(url, {
     redirect: "manual",
     signal: AbortSignal.timeout(20_000),
   });
