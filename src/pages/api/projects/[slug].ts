@@ -13,7 +13,7 @@ export const GET: APIRoute = async ({ params }) => {
   // Gallery responses use the manifest and committed album config only.
   if (album) {
     if (album.visibility === "public") {
-      return Response.json(await getAlbumView(album, bucket), { headers });
+      return Response.json(await getAlbumView(album, siteEnv), { headers });
     }
   } else {
     const projects = await loadSiteProjects(bucket);

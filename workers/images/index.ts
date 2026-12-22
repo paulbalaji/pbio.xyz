@@ -347,6 +347,7 @@ export default {
     });
 
     const shouldPersistModernVariant =
+      !asset.album.isSelection &&
       response.ok &&
       derivativeOptions.format === "image/avif" &&
       transformedContentType === "image/avif" &&

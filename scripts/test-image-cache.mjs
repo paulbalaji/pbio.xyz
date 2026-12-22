@@ -123,7 +123,12 @@ export default {
       }, ctx);
     }
 
-    if (url.pathname.endsWith('/mulimba/new.jpg')) {
+    if (url.pathname === '/__purge-selection') {
+      const cache = await caches.open('pbio-album-manifests-v1');
+      await cache.delete('https://pbio.xyz/__pbio-album-manifest-cache/fixture-selection.json');
+      return new Response(null, { status: 204 });
+    }
+    if (url.pathname.endsWith('/mulimba/new.jpg') || url.pathname.endsWith('/fixture-selection/old.jpg')) {
       return worker.fetch(request, {
         ...env,
         IMAGES: {
@@ -267,6 +272,23 @@ try {
     (await fetch("/__invalid-config/r2/albums/fixture-selection/old.jpg?w=480")).status,
     404,
   );
+  const detail = await (
+    await mf.dispatchFetch("https://pbio.xyz/api/projects/fixture-selection")
+  ).json();
+  assert.deepEqual(
+    detail.sections.flatMap((section) => section.images.map((image) => image.src)),
+    [ref(selection, "old").src],
+  );
+  const selected = ref(selection, "old").src;
+  assert.equal((await fetch(selected + "?w=480&f=avif&q=40")).status, 200);
+  assert.equal(
+    await bucket.head("variants/avif/w480/" + ref(passwordAlbumSlug, "old").objectKey),
+    null,
+  );
+  await bucket.delete("manifests/albums/fixture-selection.json");
+  await fetch("/__purge-selection");
+  assert.equal((await fetch(selected + "?w=480")).status, 404);
+  assert.equal((await fetch("/__site" + selected)).status, 404);
   console.log("Public selections require both manifests and leave private URLs locked: PASS");
   await publish("old");
   await fetch("/__prime");
