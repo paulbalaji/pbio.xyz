@@ -186,8 +186,12 @@ const waitForCurrentBuild = async () => {
 };
 
 if (!skipVerify) {
-  console.log(`Verifying and warming ${workerName} at ${origin}. Public URL: ${publicOrigin}`);
+  console.log(`Waiting for ${workerName} at ${origin}.`);
   await waitForCurrentBuild();
+}
+
+// Depot runs these as separate steps so only the album probe receives its fixtures.
+if (!skipVerify && !hasFlag("--defer-probes")) {
   await run("pnpm", ["retry", "3", "5000", "pnpm", "site:smoke"], {
     env: {
       SITE_SMOKE_ORIGIN: origin,
@@ -201,13 +205,6 @@ if (!skipVerify) {
     },
   });
 
-  await run("pnpm", ["site:cache:warm"], {
-    env: {
-      SITE_WARM_ORIGIN: origin,
-      SITE_WARM_ASSET_DIRECTORY: builtAssetDirectory,
-    },
-  });
-
   if (browserVerify) {
     await run("pnpm", ["site:verify"], {
       env: {
@@ -217,4 +214,4 @@ if (!skipVerify) {
   }
 }
 
-console.log(`Deployed: ${publicOrigin}. Verification/cache-warm origin: ${origin}`);
+console.log(`Deployed: ${publicOrigin}. Verification origin: ${origin}`);

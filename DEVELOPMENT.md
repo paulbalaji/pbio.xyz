@@ -216,28 +216,10 @@ album cookies so their cached HTML is safe for every visitor. Public gallery and
 project pages are also cacheable; query-string variants, authorization requests, collections, and
 protected or unlisted galleries are not.
 
-Cloudflare's cache is demand-filled rather than globally push-replicated. `pnpm run deploy` therefore
-finishes by warming every public HTML route plus the homepage, project-index, font, avatar, cover,
-and hashed assets at the calling edge. Run the larger bounded pass after a substantial gallery
-publish or cache purge to request every responsive derivative referenced by every public gallery:
-
-```sh
-SITE_WARM_ORIGIN=https://pbio.xyz pnpm site:cache:warm -- --all-images
-```
-
-Use `--plan` first to count the public pages and derivatives without fetching the assets. The warmer
-never visits collection, protected, or unlisted pages and never requests untransformed R2 originals.
-It improves the populated edge and upper-tier path, but it cannot force every object into every
-Cloudflare lower-tier data center; first-contact latency in a new region still depends on the small,
-cache-safe Worker/R2 cold path.
-
-Site deployments require `cache.crossVersionCache: false` in the generated Cloudflare build output,
-so each Worker version starts with an isolated HTML cache. During activation, successive requests can
-briefly reach different versions. Deployment warming checks every public page's hashed asset references
-against the uploaded build using `SITE_WARM_ASSET_DIRECTORY`, waits up to 30 seconds per page for the
-ordinary cached URL to become coherent. It does not bypass HTML caching or accept missing assets:
-persistent stale references and asset HTTP failures still fail the rollout. Standalone warming without
-that variable retains its usual behavior.
+Site deployments require `cache.crossVersionCache: false` in the generated Cloudflare build output.
+Each Worker version starts with an isolated HTML cache. The deploy script waits for three consecutive
+matches on the homepage asset references and prerendered pages before running the probes.
+Other pages and image variants enter the cache on demand.
 
 When `CLOUDFLARE_API_TOKEN` is available, `pnpm site-config:publish` purges Cache API documents with the
 `site-config` tag after all R2 documents upload. This zone purge does not invalidate automatic Workers
@@ -374,8 +356,7 @@ pnpm run deploy
 ```
 
 On `main`, this builds with `astro build --mode prod`, deploys the prebuilt production target as
-`pbio-xyz-site`, runs bounded site and album probes against `https://pbio.xyz`, then warms all public
-HTML and the critical render assets.
+`pbio-xyz-site` and runs bounded site and album probes against `https://pbio.xyz`.
 
 Useful options:
 
@@ -440,8 +421,7 @@ diagnostics through `X-Pbio-Private-Cache: HIT` and never relaxes album access c
 Critical cover, featured, and first two gallery photographs are stored as AVIF at every standard grid
 width in addition to the existing JPEG variants. The ingest script generates them for new local
 publishes, while the album reconciler backfills missing modern variants from R2 within its existing
-generation budget and warms the image Worker's cache through its service binding after each generated
-derivative. The job uses small 15-minute batches so each cursor advance completes within the Worker
+generation budget. The job uses small 15-minute batches so each cursor advance completes within the Worker
 CPU limit instead of risking a large hourly transform burst.
 
 ## Field Performance Telemetry
@@ -491,7 +471,9 @@ Production rollout is ordered:
    manual dispatch explicitly selects `publish_site_config`. Purge images again after cover-preview
    changes or explicit config republishing, because preview access also reads the live R2 cover map.
 5. Build production, deploy `pbio-xyz-www-redirect`, then deploy `pbio-xyz-site`.
-6. Run bounded site/album probes and cache warming against the actual production Worker at
+   CI uses `--defer-probes` to wait for the build before handing off to separate smoke and album
+   checks. The default local deploy runs both.
+6. Run bounded site and album probes against the actual production Worker at
    `https://pbio-xyz-site.pbio.workers.dev`, then check canonical DNS/homepage/www aliases.
 
 Cloudflare Bot Fight Mode remains enabled on `pbio.xyz` and may challenge cloud-runner traffic.

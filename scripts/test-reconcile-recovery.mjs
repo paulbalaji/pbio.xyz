@@ -53,7 +53,6 @@ const exercise = async ({ firstManifest, count = 2, dryRun = false } = {}) => {
         };
       },
     },
-    IMAGE_SERVICE: { fetch: async () => new Response("ok") },
   };
   const response = await worker.fetch(
     new Request(`https://example.org/reconcile?limit=5&maxImages=${count}&dryRun=${dryRun}`, {
