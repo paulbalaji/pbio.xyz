@@ -145,7 +145,9 @@ const prerenderedPages = async (directory, prefix = "/") => {
     if (entry.isDirectory() && entry.name !== "_astro")
       // eslint-disable-next-line no-await-in-loop
       pages.push(...(await prerenderedPages(path, `${prefix}${entry.name}/`)));
-    else if (entry.name === "index.html") pages.push({ path: prefix, file: path });
+    // Static assets drop trailing slashes. Credentialed probes never follow redirects.
+    else if (entry.name === "index.html")
+      pages.push({ path: prefix.slice(0, -1) || "/", file: path });
   }
   return pages;
 };
