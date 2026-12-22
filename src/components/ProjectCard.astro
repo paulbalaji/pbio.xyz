@@ -44,7 +44,10 @@ const sizes = [
 ].join(", ");
 ---
 
-<a class="album-card project-card" href={href}>
+<a
+  class:list={["album-card", "project-card", { "software-card": project.type === "software" }]}
+  href={href}
+>
   <img
     src={immediate ? thumbnailSrc(project.cover) : placeholderImage}
     srcset={immediate ? thumbnailSrcset(project.cover) : undefined}
@@ -66,7 +69,11 @@ const sizes = [
     </span>
   )}
   <div class="album-card-body">
-    <span class="album-meta">{projectMeta(project, { collectionTitle })}</span>
+    <span class="album-meta">
+      {projectMeta(project, {
+        collectionTitle: inCollection && project.type === "software" ? undefined : collectionTitle,
+      })}
+    </span>
     <h3>{project.title}</h3>
   </div>
 </a>

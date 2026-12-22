@@ -181,7 +181,7 @@ const objectKeyAlbum = (objectKey: string) =>
   allAlbums().find((album) => objectKey.startsWith(album.prefix));
 
 const isAllowedRawSiteImageSrc = (src: string) => {
-  if (resolveProjectCoverSrc(src) !== src) {
+  if (/^\/project-covers\/[a-z0-9-]+\.jpg$/.test(src) || resolveProjectCoverSrc(src) !== src) {
     return true;
   }
 

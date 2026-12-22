@@ -298,6 +298,20 @@ const checkRoute = async ({ page, route, viewport }) => {
           () => !document.querySelector("[data-lightbox-dialog]")?.hasAttribute("open"),
         );
       }
+    } else if (route.projectType === "software") {
+      const links = await page
+        .locator(".software-actions a")
+        .evaluateAll((anchors) => anchors.map((anchor) => anchor.href));
+      if (!links.some((href) => href.startsWith("https://github.com/paulbalaji/"))) {
+        failures.push("software project is missing its repository");
+      }
+      if (
+        !links.some(
+          (href) => href.startsWith("https://") && new URL(href).hostname !== "github.com",
+        )
+      ) {
+        failures.push("software project is missing its live site");
+      }
     } else if (route.projectType === "media") {
       const mediaMetrics = await page.evaluate(() => {
         const iframe = document.querySelector(".project-embed iframe");
