@@ -491,6 +491,8 @@ Production rollout is ordered:
    manual dispatch explicitly selects `publish_site_config`. Purge images again after cover-preview
    changes or explicit config republishing, because preview access also reads the live R2 cover map.
 5. Build production, deploy `pbio-xyz-www-redirect`, then deploy `pbio-xyz-site`.
+   CI uses `--defer-probes` to wait for the build before handing off to separate smoke, album and
+   cache steps. The default local deploy still runs all three.
 6. Run bounded site/album probes and cache warming against the actual production Worker at
    `https://pbio-xyz-site.pbio.workers.dev`, then check canonical DNS/homepage/www aliases.
 

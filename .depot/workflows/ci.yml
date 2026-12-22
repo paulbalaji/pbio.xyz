@@ -194,15 +194,28 @@ jobs:
           fi
       - name: Build production site
         run: pnpm exec astro build --mode prod
-      - name: Deploy site and www redirect, probe and warm production Worker
+      - name: Deploy site and www redirect and wait for the current build
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SITE_DEPLOY_VERIFY_ORIGIN: https://pbio-xyz-site.pbio.workers.dev
+        run: pnpm run deploy --skip-build --defer-probes
+      - name: Smoke test production Workers
+        env:
+          SITE_SMOKE_ORIGIN: https://pbio-xyz-site.pbio.workers.dev
+          SITE_SMOKE_IMAGE_WORKER_ORIGIN: https://pbio-xyz-images.pbio.workers.dev
+        run: pnpm retry 3 5000 pnpm site:smoke
+      - name: Probe production album access
+        env:
+          ALBUM_PROBE_ORIGIN: https://pbio-xyz-site.pbio.workers.dev
           ALBUM_PROBE_CONFIG: ${{ secrets.ALBUM_PROBE_CONFIG }}
           ALBUM_PROBE_REQUIRE_PRIVATE: "1"
-          # Check the actual production Worker; zone Bot Fight Mode challenges cloud runners.
-          SITE_DEPLOY_VERIFY_ORIGIN: https://pbio-xyz-site.pbio.workers.dev
-        run: pnpm run deploy --skip-build
+        run: pnpm retry 3 5000 pnpm albums:probe
+      - name: Warm production caches
+        env:
+          SITE_WARM_ORIGIN: https://pbio-xyz-site.pbio.workers.dev
+          SITE_WARM_ASSET_DIRECTORY: .cloudflare/output/v1/workers/default/assets
+        run: pnpm site:cache:warm
       - name: Verify production aliases and report public domain challenges
         env:
           PRODUCTION_ALLOW_BOT_CHALLENGE: "1"

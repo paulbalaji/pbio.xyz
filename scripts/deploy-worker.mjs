@@ -186,8 +186,12 @@ const waitForCurrentBuild = async () => {
 };
 
 if (!skipVerify) {
-  console.log(`Verifying and warming ${workerName} at ${origin}. Public URL: ${publicOrigin}`);
+  console.log(`Waiting for ${workerName} at ${origin}.`);
   await waitForCurrentBuild();
+}
+
+// Depot runs these as separate steps so only the album probe receives its fixtures.
+if (!skipVerify && !hasFlag("--defer-probes")) {
   await run("pnpm", ["retry", "3", "5000", "pnpm", "site:smoke"], {
     env: {
       SITE_SMOKE_ORIGIN: origin,
