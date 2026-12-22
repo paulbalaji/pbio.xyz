@@ -30,7 +30,7 @@ const albumConfig = getRuntimeAlbumBySlug(slug, siteEnv);
 // Public gallery manifests are independent of collection membership and cover curation.
 const [siteProjects, publicAlbum] = await Promise.all([
   loadSiteProjects(bucket),
-  albumConfig?.visibility === "public" ? getAlbumView(albumConfig, bucket) : undefined,
+  albumConfig?.visibility === "public" ? getAlbumView(albumConfig, siteEnv) : undefined,
 ]);
 const { albumPreviews } = siteProjects;
 const project =
@@ -85,7 +85,7 @@ if (project.type === "gallery") {
   needsPassword = isPasswordAlbum && !hasAlbumSession;
   album = needsPassword
     ? { ...albumConfig, sections: [] }
-    : (publicAlbum ?? (await getAlbumView(albumConfig, bucket)));
+    : (publicAlbum ?? (await getAlbumView(albumConfig, siteEnv)));
 
   const coverImage =
     albumConfig.listed === false
@@ -168,7 +168,7 @@ if (project.type === "gallery") {
       ),
       // Keep collection order and leave room for other Workers subrequests.
       mapWithConcurrency(galleries, 4, async ({ member, config }) => {
-        const view = await getAlbumView(config, bucket);
+        const view = await getAlbumView(config, siteEnv);
         return {
           projectSlug: member.slug,
           photos: view.sections.flatMap((section) =>

@@ -8,11 +8,12 @@ import {
   getRuntimeAlbumBySlug,
   type AlbumConfigEnv,
 } from "./config";
-import { getAlbumManifestImage, loadAlbumManifest, type AlbumImage } from "./manifest";
+import { getAlbumManifestImage, loadAlbumContent, type AlbumImage } from "./manifest";
 
 export type AlbumAsset = {
   album: AlbumConfig;
   image: AlbumImage;
+  storageKey: string;
 };
 
 const publicCacheControl = "public, max-age=31536000, immutable";
@@ -177,8 +178,10 @@ export const getAlbumAssetByObjectKey = async (
     return undefined;
   }
 
-  const manifest = await loadAlbumManifest(bucket, album);
-  const image = manifest ? getAlbumManifestImage(manifest, objectKey) : undefined;
-
-  return image ? { album, image } : undefined;
+  const content = await loadAlbumContent(album, bucket, env);
+  if (!content) return undefined;
+  const image = getAlbumManifestImage(content.manifest, objectKey);
+  if (!image) return undefined;
+  const storageKey = content.storagePrefix + objectKey.slice(album.prefix.length);
+  return { album, image, storageKey };
 };

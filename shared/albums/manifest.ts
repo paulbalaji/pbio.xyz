@@ -1,4 +1,5 @@
 import type { AlbumConfig } from "@config/albums";
+import { getSelectionSource, type AlbumConfigEnv } from "./config";
 
 export type AlbumImage = {
   src: string;
@@ -152,18 +153,23 @@ export const validateAlbumManifest = (
   };
 };
 
-export const loadAlbumManifest = async (bucket: R2Bucket | undefined, album: AlbumConfig) => {
+const loadAlbumManifest = async (
+  bucket: R2Bucket | undefined,
+  album: AlbumConfig,
+  edgeOnly = false,
+) => {
   if (!bucket) {
     return undefined;
   }
 
-  const cached = manifestCache.get(album.slug);
+  // Selection membership must reflect edge purges even on an already warm Worker.
+  const cached = edgeOnly ? undefined : manifestCache.get(album.slug);
 
   if (cached && cached.expiresAt > Date.now()) {
     return cached.manifest;
   }
 
-  const pending = manifestPending.get(album.slug);
+  const pending = edgeOnly ? undefined : manifestPending.get(album.slug);
 
   if (pending) {
     return pending;
@@ -182,10 +188,6 @@ export const loadAlbumManifest = async (bucket: R2Bucket | undefined, album: Alb
           const validation = validateAlbumManifest(await cachedResponse.json(), album);
 
           if (validation.manifest) {
-            manifestCache.set(album.slug, {
-              expiresAt: Date.now() + manifestCacheTtlMs,
-              manifest: validation.manifest,
-            });
             return validation.manifest;
           }
         }
@@ -197,10 +199,6 @@ export const loadAlbumManifest = async (bucket: R2Bucket | undefined, album: Alb
     const object = await bucket.get(getAlbumManifestKey(album));
 
     if (!object) {
-      manifestCache.set(album.slug, {
-        expiresAt: Date.now() + manifestCacheTtlMs,
-        manifest: undefined,
-      });
       return undefined;
     }
 
@@ -223,21 +221,46 @@ export const loadAlbumManifest = async (bucket: R2Bucket | undefined, album: Alb
       }
     }
 
-    manifestCache.set(album.slug, {
-      expiresAt: Date.now() + manifestCacheTtlMs,
-      manifest,
-    });
-
     return manifest;
   })();
 
+  if (edgeOnly) return request;
   manifestPending.set(album.slug, request);
 
   try {
-    return await request;
+    const manifest = await request;
+    manifestCache.set(album.slug, { expiresAt: Date.now() + manifestCacheTtlMs, manifest });
+    return manifest;
   } finally {
     if (manifestPending.get(album.slug) === request) {
       manifestPending.delete(album.slug);
     }
   }
+};
+
+export const loadAlbumContent = async (
+  album: AlbumConfig,
+  bucket: R2Bucket | undefined,
+  env: AlbumConfigEnv,
+) => {
+  if (!album.isSelection) {
+    const manifest = await loadAlbumManifest(bucket, album);
+    return manifest && { manifest, storagePrefix: album.prefix };
+  }
+
+  const source = getSelectionSource(album.slug, env);
+  if (!source) return undefined;
+  const [selection, original] = await Promise.all([
+    loadAlbumManifest(bucket, album, true),
+    loadAlbumManifest(bucket, source, true),
+  ]);
+  if (!selection || !original) return undefined;
+  // Use the same intersection for the gallery, API and both image routes.
+  const images = selection.images.filter(({ objectKey }) => {
+    const file = objectKey.slice(album.prefix.length);
+    return (
+      /^[a-z0-9_-]+\.jpg$/i.test(file) && getAlbumManifestImage(original, source.prefix + file)
+    );
+  });
+  return { manifest: { ...selection, images }, storagePrefix: source.prefix };
 };

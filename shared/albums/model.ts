@@ -1,6 +1,7 @@
 import type { AlbumConfig } from "@config/albums";
 import { formatDateLabel } from "@config/dates";
-import { type AlbumManifest, loadAlbumManifest } from "./manifest";
+import type { AlbumConfigEnv } from "./config";
+import { type AlbumManifest, loadAlbumContent } from "./manifest";
 
 export type AlbumSection = {
   title: string;
@@ -45,11 +46,14 @@ const getAlbumSections = (
   ];
 };
 
-export const getAlbumView = async (album: AlbumConfig, bucket?: R2Bucket): Promise<AlbumView> => {
-  const manifest = await loadAlbumManifest(bucket, album);
+export const getAlbumView = async (
+  album: AlbumConfig,
+  env: AlbumConfigEnv & { PHOTO_BUCKET?: R2Bucket },
+): Promise<AlbumView> => {
+  const content = await loadAlbumContent(album, env.PHOTO_BUCKET, env);
 
   return {
     ...album,
-    sections: getAlbumSections(album, manifest),
+    sections: getAlbumSections(album, content?.manifest),
   };
 };

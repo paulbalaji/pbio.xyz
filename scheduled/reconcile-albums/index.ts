@@ -551,7 +551,8 @@ const reconcileAlbums = async ({
   maxImages: number;
   resetCursor?: boolean;
 }) => {
-  const albumEntries = getRuntimeAlbums(env);
+  // Reconcile shared originals and variants once, under their owning album.
+  const albumEntries = getRuntimeAlbums(env).filter((album) => !album.isSelection);
   const currentCursor = dryRun || resetCursor ? sanitizeCursor(undefined) : await loadCursor(env);
   let albumIndex = Math.min(currentCursor.albumIndex, albumEntries.length - 1);
   let imageIndex = currentCursor.imageIndex;

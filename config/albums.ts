@@ -17,12 +17,26 @@ export type AlbumConfig = {
   sortDate?: string;
   dedupeBy?: "capture-time-and-dimensions";
   imageSlug?: string;
+  // A selection has its own manifest but shares the source album’s images.
+  isSelection?: boolean;
 };
 
 const coverFor = (slug: AlbumSlug) => albumCovers[slug].cover.src;
 
 export const getStaticAlbumPreview = (slug: string | undefined) =>
   slug && Object.hasOwn(albumCovers, slug) ? albumCovers[slug as AlbumSlug] : undefined;
+
+const flickrAlbum = (slug: AlbumSlug, title: string, date: string): AlbumConfig => ({
+  slug,
+  title,
+  date,
+  description: "",
+  prefix: `albums/${slug}/`,
+  visibility: "public",
+  listed: true,
+  cover: coverFor(slug),
+  imageSlug: slug,
+});
 
 export const albums: Record<string, AlbumConfig> = {
   shoreditchCarols: {
@@ -571,6 +585,76 @@ export const albums: Record<string, AlbumConfig> = {
     sortDate: "2019-01-06T11:29:27Z",
     imageSlug: "washington",
   },
+  "ic-hack-23": { ...flickrAlbum("ic-hack-23", "IC Hack 23", "2023-02-04"), isSelection: true },
+  "p-fbc033fbabac": flickrAlbum("p-fbc033fbabac", "Imperial CTF 22", "2022-06-11"),
+  "p-57f5a069b92e": flickrAlbum("p-57f5a069b92e", "IC Hack 22", "2022-02-05"),
+  "p-6fb74b5e702b": flickrAlbum("p-6fb74b5e702b", "Roaring Revel", "2020-03-03"),
+  "p-8c021157cfeb": flickrAlbum("p-8c021157cfeb", "IC Hack 20", "2020-02-08"),
+  "p-257118e7a96b": flickrAlbum(
+    "p-257118e7a96b",
+    "End of Decade Bar Night 25.11.2019",
+    "2019-11-25",
+  ),
+  "p-98d18f29ac2b": flickrAlbum("p-98d18f29ac2b", "BBQ 07.07.2019", "2019-07-07"),
+  "p-f0db593244a1": flickrAlbum("p-f0db593244a1", "The Summer Bar Night 15.06.2019", "2019-06-15"),
+  "p-4e428a4f2df3": flickrAlbum(
+    "p-4e428a4f2df3",
+    "The Ramji-Bonardi End Of Exams Bar Night 23.05.2019",
+    "2019-05-23",
+  ),
+  "p-ea8813bd6c20": flickrAlbum("p-ea8813bd6c20", "Switzerland 2019", "2019-04-15"),
+  "p-34f110245e78": flickrAlbum(
+    "p-34f110245e78",
+    "Yap-Bower Valentine's Bar Night 14.02.2019",
+    "2019-02-14",
+  ),
+  "p-cc76cec8b837": flickrAlbum("p-cc76cec8b837", "IC Hack 19", "2019-01-26"),
+  "p-2f2076a09402": flickrAlbum("p-2f2076a09402", "New Year Bar Night 17.01.2019", "2019-01-17"),
+  "p-e774e21af189": flickrAlbum("p-e774e21af189", "Jack's BBQ 28.07.2018", "2018-07-28"),
+  "p-4a476f00c401": flickrAlbum("p-4a476f00c401", "Thailand - Part 8 of 8", "2018-07-19"),
+  "p-6ec0b6079a29": flickrAlbum("p-6ec0b6079a29", "Thailand - Part 7 of 8", "2018-07-17"),
+  "p-608aa277c804": flickrAlbum("p-608aa277c804", "Thailand - Part 6 of 8", "2018-07-17"),
+  "p-168d43854ed0": flickrAlbum("p-168d43854ed0", "Thailand - Part 5 of 8", "2018-07-17"),
+  "p-189a45828ee9": flickrAlbum("p-189a45828ee9", "Thailand - Part 4 of 8", "2018-07-17"),
+  "p-20c443e2205c": flickrAlbum("p-20c443e2205c", "Thailand - Part 3 of 8", "2018-07-12"),
+  "p-2764dcaabae0": flickrAlbum("p-2764dcaabae0", "Thailand - Part 2 of 8", "2018-07-12"),
+  "p-cd2003f3560c": flickrAlbum("p-cd2003f3560c", "Thailand - Part 1 of 8", "2018-07-10"),
+  "p-92f805788a47": flickrAlbum("p-92f805788a47", "Bath Sesh 20.04.2018", "2018-04-20"),
+  "p-c7b3d6a504f7": flickrAlbum(
+    "p-c7b3d6a504f7",
+    "G-Research End of Term Bar Night 24.03.18",
+    "2018-03-24",
+  ),
+  "p-bd2a2bf4fd49": flickrAlbum(
+    "p-bd2a2bf4fd49",
+    "NextJump Christmas Bar Night 16.12.2017",
+    "2017-12-16",
+  ),
+  "p-63b563245b33": flickrAlbum("p-63b563245b33", "AlphaGo 30.11.2017", "2017-11-30"),
+  "p-ea6603ef21e9": flickrAlbum("p-ea6603ef21e9", "Palantir Workshop 16.11.2017", "2017-11-16"),
+  "p-497a95758fb7": flickrAlbum("p-497a95758fb7", "Palantir Bar Night 16.11.2017", "2017-11-16"),
+  "p-ccf7f7988703": flickrAlbum("p-ccf7f7988703", "Norway 2017", "2017-09-09"),
+  "p-7cb794de1bdb": flickrAlbum(
+    "p-7cb794de1bdb",
+    "Modern Painters, New Decorators: 02.09.17",
+    "2017-09-02",
+  ),
+  "p-3c89b66e5349": flickrAlbum("p-3c89b66e5349", "Imperial 13.08.2017", "2017-08-13"),
+  "p-8127f54b8b1f": flickrAlbum("p-8127f54b8b1f", "Luff Bro 17.07.2017", "2017-07-17"),
+  "p-889d962e9eeb": flickrAlbum("p-889d962e9eeb", "F1 British Grand Prix 2017", "2017-07-15"),
+  "p-e44b6811b283": flickrAlbum("p-e44b6811b283", "SOLIDFest 2017", "2017-07-08"),
+  "p-175a03fa928c": flickrAlbum(
+    "p-175a03fa928c",
+    "OH1: Finalist Commissioning Gathering 2017",
+    "2017-06-10",
+  ),
+  "p-46d42bfa0c42": flickrAlbum("p-46d42bfa0c42", "Kodaikanal - India", "2015-08-23"),
+  "p-f722b61be93d": flickrAlbum("p-f722b61be93d", "Comicave", "2015-07-28"),
+  "p-eaf431b4ddc1": flickrAlbum("p-eaf431b4ddc1", "Dubai", "2015-07-27"),
+  "p-7ef18a1b2720": flickrAlbum("p-7ef18a1b2720", "Wales", "2015-04-04"),
+  "p-cdf8dc16e0fc": flickrAlbum("p-cdf8dc16e0fc", "Toy Planes", "2012-06-22"),
+  "p-537414329e9c": flickrAlbum("p-537414329e9c", "Power Rangers", "2012-06-22"),
+  "p-7fcb1b778946": flickrAlbum("p-7fcb1b778946", "Toy Cars", "2012-06-20"),
 };
 
 export const listedAlbums = Object.values(albums).filter((album) => album.listed !== false);

@@ -11,7 +11,7 @@ export type AlbumConfigEnv = AlbumAuthEnv & {
 };
 
 type PrivateAlbumConfig = {
-  albums: Map<string, AlbumConfig>;
+  albums: Map<string, AlbumConfig & { selectionSlug?: string }>;
   previews: Map<string, { cover: AlbumImageReference; featured: AlbumImageReference[] }>;
 };
 
@@ -79,6 +79,10 @@ const isPrivateAlbum = (value: unknown): value is AlbumConfig => {
     (dateDisplay === undefined || dateDisplay === "day" || dateDisplay === "month") &&
     (dedupeBy === undefined || dedupeBy === "capture-time-and-dimensions") &&
     (imageSlug === undefined || imageSlug === slug) &&
+    (value.selectionSlug === undefined ||
+      (visibility === "password" &&
+        typeof value.selectionSlug === "string" &&
+        slugPattern.test(value.selectionSlug))) &&
     !Object.hasOwn(value, "passwordHash")
   );
 };
@@ -189,6 +193,13 @@ const getPrivateAlbumConfig = (env: AlbumConfigEnv) =>
 
 export const getRuntimeAlbumBySlug = (slug: string, env: AlbumConfigEnv) =>
   getAlbumBySlug(slug) ?? getPrivateAlbumConfig(env)?.albums.get(slug);
+
+export const getSelectionSource = (slug: string, env: AlbumConfigEnv) => {
+  const sources = [...(getPrivateAlbumConfig(env)?.albums.values() ?? [])].filter(
+    (album) => album.selectionSlug === slug,
+  );
+  return sources.length === 1 ? sources[0] : undefined;
+};
 
 export const getRuntimeAlbums = (env: AlbumConfigEnv) => [
   ...Object.values(albums),
