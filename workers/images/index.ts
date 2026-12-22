@@ -1,79 +1,19 @@
-import { isAllowedImageWidth, preGeneratedModernImageWidths } from "../../shared/images/variants";
-import { getR2ObjectForRequest, r2ObjectResponse } from "../../shared/r2/responses";
-import { getAlbumAssetAccess, getAlbumAssetByObjectKey } from "../../shared/albums/access";
+import { preGeneratedModernImageWidths } from "../../shared/images/variants";
+import { r2ObjectResponse } from "../../shared/r2/responses";
 import type { AlbumConfigEnv } from "../../shared/albums/config";
 import {
-  isTrackerNamespaceKey,
-  trackerPosterResponse,
-} from "../../shared/images/tracker-poster-response";
+  type ImageFormat,
+  resolveImageRequest,
+  notFoundResponse,
+  variantKeyFor,
+  jpegFallbackResponse,
+} from "../../shared/images/request";
 
 export type Env = AlbumConfigEnv & {
   IMAGES: ImagesBinding;
   PHOTO_BUCKET: R2Bucket;
 };
 
-type ImageFormat = "image/avif" | "image/jpeg" | "image/webp";
-
-const resolveImageFormat = (
-  request: Request,
-  requestedFormat: string | null,
-): ImageFormat | "unsupported" => {
-  if (requestedFormat && !["auto", "avif", "jpeg", "webp"].includes(requestedFormat)) {
-    return "unsupported";
-  }
-
-  if (requestedFormat === "avif") {
-    return "image/avif";
-  }
-
-  if (requestedFormat === "webp") {
-    return "image/webp";
-  }
-
-  if (requestedFormat === "jpeg" || !requestedFormat) {
-    return "image/jpeg";
-  }
-
-  const accept = request.headers.get("Accept") ?? "";
-
-  if (accept.includes("image/avif")) {
-    return "image/avif";
-  }
-
-  return accept.includes("image/webp") ? "image/webp" : "image/jpeg";
-};
-
-const getDerivativeOptions = (request: Request) => {
-  const url = new URL(request.url);
-
-  if (!url.searchParams.has("w")) {
-    return undefined;
-  }
-
-  const width = Number(url.searchParams.get("w"));
-  const quality = Number(url.searchParams.get("q") ?? 82);
-  const requestedFormat = url.searchParams.get("f");
-  const format = resolveImageFormat(request, requestedFormat);
-
-  if (!Number.isFinite(width) || format === "unsupported") {
-    return "unsupported";
-  }
-
-  const roundedWidth = Math.round(width);
-
-  if (!isAllowedImageWidth(roundedWidth)) {
-    return "unsupported";
-  }
-
-  return {
-    width: roundedWidth,
-    quality: Math.min(Math.max(Number.isFinite(quality) ? Math.round(quality) : 82, 40), 92),
-    format,
-    requestedFormat,
-  };
-};
-
-const variantKeyFor = (key: string, width: number) => `variants/w${width}/${key}`;
 const modernVariantKeyFor = (key: string, width: number) => `variants/avif/w${width}/${key}`;
 const derivativeCacheRequest = (
   key: string,
@@ -159,72 +99,14 @@ const cacheDerivative = (
   return derivativeResponse(response, cacheControl, "MISS");
 };
 
-const notFoundResponse = () =>
-  new Response("Not found", {
-    status: 404,
-    headers: {
-      "Cache-Control": "private, no-store",
-    },
-  });
-
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
     const key = url.pathname.replace(/^\/r2\//, "");
 
-    if (key && !key.includes("..") && isTrackerNamespaceKey(key)) {
-      return trackerPosterResponse({
-        bucket: env.PHOTO_BUCKET,
-        key,
-        request,
-        waitUntil: (promise) => ctx.waitUntil(promise),
-      });
-    }
-
-    if (!key || key.includes("..") || !key.startsWith("albums/")) {
-      return notFoundResponse();
-    }
-
-    const asset = await getAlbumAssetByObjectKey(key, env.PHOTO_BUCKET, env);
-
-    if (!asset) {
-      return notFoundResponse();
-    }
-
-    const access = await getAlbumAssetAccess(asset, request, env, env.PHOTO_BUCKET);
-
-    if (!access.canRead) {
-      return notFoundResponse();
-    }
-
-    const derivativeOptions = getDerivativeOptions(request);
-
-    if (derivativeOptions === "unsupported") {
-      return new Response("Unsupported image width", {
-        status: 400,
-        headers: {
-          "Cache-Control": "private, no-store",
-        },
-      });
-    }
-
-    const { cacheControl } = access;
-    const { storageKey } = asset;
-
-    if (!derivativeOptions) {
-      const object = await getR2ObjectForRequest(env.PHOTO_BUCKET, storageKey, request);
-
-      if (!object) {
-        return notFoundResponse();
-      }
-
-      return r2ObjectResponse({
-        cacheControl,
-        contentType: "image/jpeg",
-        object,
-      });
-    }
-
+    const resolved = await resolveImageRequest(key, request, env, ctx);
+    if (resolved instanceof Response) return resolved;
+    const { storageKey, cacheControl, derivativeOptions } = resolved;
     const derivativeCacheKey = derivativeCacheRequest(key, derivativeOptions);
     const derivativeCache = await caches.open("pbio-image-derivatives-v2");
 
@@ -276,26 +158,11 @@ export default {
         return notFoundResponse();
       }
 
-      const response = r2ObjectResponse({
+      const response = jpegFallbackResponse(
+        fallbackObject,
         cacheControl,
-        contentType: "image/jpeg",
-        object: fallbackObject,
-      });
-
-      if (derivativeOptions.requestedFormat === "auto") {
-        response.headers.set("Vary", "Accept");
-
-        if (cacheControl.startsWith("public")) {
-          response.headers.set("Cache-Control", "public, max-age=3600");
-          response.headers.set(
-            "Cloudflare-CDN-Cache-Control",
-            "public, max-age=60, stale-while-revalidate=240",
-          );
-        }
-
-        response.headers.set("X-Pbio-Image-Fallback", "jpeg");
-      }
-
+        derivativeOptions.requestedFormat,
+      );
       return cacheDerivative(derivativeCache, derivativeCacheKey, response, cacheControl, ctx);
     };
 
@@ -347,7 +214,7 @@ export default {
     });
 
     const shouldPersistModernVariant =
-      !asset.album.isSelection &&
+      !resolved.isSelection &&
       response.ok &&
       derivativeOptions.format === "image/avif" &&
       transformedContentType === "image/avif" &&

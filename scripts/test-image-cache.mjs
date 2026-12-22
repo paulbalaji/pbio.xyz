@@ -251,6 +251,14 @@ try {
   await Promise.all(
     ["", "/__site"].map(async (prefix) => {
       const base = prefix + "/r2/albums/";
+      const original = base + selection + "/old.jpg";
+      const partial = await fetch(original, { Range: "bytes=1-3" });
+      assert.equal(partial.status, 206);
+      assert.equal(partial.headers.get("content-range"), "bytes 1-3/8");
+      const invalid = await fetch(original + "?w=480&f=unknown");
+      assert.equal(invalid.status, 400);
+      assert.match(invalid.headers.get("cache-control"), /no-store/);
+      assert.equal((await fetch(base + passwordAlbumSlug + "/old.jpg?w=1")).status, 404);
       await Promise.all(
         ["", "?w=480"].map(async (suffix) => {
           const [allowed, excluded, privatePath, missing] = await Promise.all([
@@ -366,11 +374,13 @@ try {
   const gallery = await mf.dispatchFetch("https://pbio.xyz/api/projects/mulimba");
   assert.equal((await gallery.json()).sections[0].images.length, 5);
   await fetch("/__revoke-public");
-  for (const slug of ["mulimba", unlistedAlbumSlug]) {
-    const denied = await fetch(`/api/projects/${slug}`);
-    assert.equal(denied.status, 404);
-    assert.equal(denied.headers.get("Cache-Control"), "private, no-store");
-  }
+  await Promise.all(
+    ["mulimba", unlistedAlbumSlug].map(async (slug) => {
+      const denied = await fetch(`/api/projects/${slug}`);
+      assert.equal(denied.status, 404);
+      assert.equal(denied.headers.get("Cache-Control"), "private, no-store");
+    }),
+  );
   r = await fetch(pub);
   assert.equal(r.status, 404);
   assert.match(r.headers.get("Cache-Control"), /no-store/);
