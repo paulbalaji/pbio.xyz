@@ -1560,6 +1560,22 @@ const getPhotoSizes = (ratio: number) =>
           mosaicWall.style.setProperty("--mosaic-wide-rows", wideRows);
         };
 
+        let sortedPhotoRatios: number[] | undefined;
+        const nearestRatioDistance = (ratios: number[], target: number) => {
+          // Log distance increases on either side of the target. Only its two neighbours matter.
+          let low = 0;
+          let high = ratios.length;
+          while (low < high) {
+            const middle = (low + high) >>> 1;
+            if (ratios[middle] < target) low = middle + 1;
+            else high = middle;
+          }
+          const distance = (i: number) => Math.abs(Math.log(ratios[i] / target));
+          if (low === 0) return distance(0);
+          if (low === ratios.length) return distance(low - 1);
+          return Math.min(distance(low - 1), distance(low));
+        };
+
         const applyMosaicTopology = (compositionIndex: number, markEntering = false) => {
           const profile = getMosaicProfile();
           const enteringTiles: HTMLElement[] = [];
@@ -1592,17 +1608,15 @@ const getPhotoSizes = (ratio: number) =>
 
             return height > 0 ? width / height : 1;
           };
-          const availablePhotoRatios = lightboxItems.map((item) => item.ratio || 1);
+          const availablePhotoRatios = (sortedPhotoRatios ??= [
+            ...new Set(lightboxItems.map((item) => item.ratio || 1)),
+          ].sort((a, b) => a - b));
           const ultrawidePhotoRatios = availablePhotoRatios.filter((ratio) => ratio >= 2.05);
           const featureUltrawide = ultrawidePhotoRatios.length > 0 && compositionIndex % 3 === 0;
           const topologyScore = (candidateRectangles: MosaicRectangle[]) => {
             const framingScore = candidateRectangles.reduce((total, rectangle) => {
               const ratio = rectangleRatio(rectangle);
-              const nearestPhotoDistance = availablePhotoRatios.reduce(
-                (nearest, photoRatio) => Math.min(nearest, Math.abs(Math.log(photoRatio / ratio))),
-                Number.POSITIVE_INFINITY,
-              );
-
+              const nearestPhotoDistance = nearestRatioDistance(availablePhotoRatios, ratio);
               return total + nearestPhotoDistance ** 2;
             }, 0);
 
@@ -1613,11 +1627,7 @@ const getPhotoSizes = (ratio: number) =>
             const ultrawideImpactScore = candidateRectangles.reduce(
               (bestRectangleScore, rectangle) => {
                 const ratio = rectangleRatio(rectangle);
-                const nearestUltrawideDistance = ultrawidePhotoRatios.reduce(
-                  (nearest, photoRatio) =>
-                    Math.min(nearest, Math.abs(Math.log(photoRatio / ratio))),
-                  Number.POSITIVE_INFINITY,
-                );
+                const nearestUltrawideDistance = nearestRatioDistance(ultrawidePhotoRatios, ratio);
                 const widthCoverage = rectangle.columnSpan / profile.columns;
 
                 return Math.min(
@@ -1630,15 +1640,16 @@ const getPhotoSizes = (ratio: number) =>
 
             return framingScore + ultrawideImpactScore;
           };
-          const topologyCandidates = Array.from({ length: 12 }, (_, seedAttempt) =>
-            createMosaicTopology(profile, compositionIndex, seedAttempt),
-          );
-          const rectangles = topologyCandidates.toSorted(
-            (left, right) => topologyScore(left) - topologyScore(right),
-          )[0];
-
-          if (!rectangles) {
-            return enteringTiles;
+          // Keep the first candidate on equal scores, as in a stable sort.
+          let rectangles = createMosaicTopology(profile, compositionIndex);
+          let bestScore = topologyScore(rectangles);
+          for (let seedAttempt = 1; seedAttempt < 12; seedAttempt++) {
+            const candidate = createMosaicTopology(profile, compositionIndex, seedAttempt);
+            const score = topologyScore(candidate);
+            if (score < bestScore) {
+              rectangles = candidate;
+              bestScore = score;
+            }
           }
 
           const availableRectangles = rectangles.map((rectangle) => ({
