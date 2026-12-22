@@ -148,7 +148,7 @@ git push origin main
     album reconciler, publishes changed committed R2 site configuration, then deploys the www
     redirect and site. A new album allowlist therefore exists before public curation references it.
     No local deployment commands are needed. Missing credentials or failed production Worker
-    probes fail the job. Post-deploy CI probes/warming use the actual production Worker URL;
+    probes fail the job. Post-deploy CI probes use the actual production Worker URL;
     canonical HTTP checks may report a Bot Fight Mode challenge warning rather than public-domain
     verification. Keep Bot Fight Mode enabled and verify canonical behavior in a browser when
     challenged. See `DEVELOPMENT.md` for manual workflow dispatch and config-republish recovery.
@@ -161,8 +161,8 @@ git push origin main
     ```
 
     The exact new cover derivative must return `200` on production before the publish is done.
-    Depot CI already runs site/album probes and critical cache warming on the production Worker URL;
-    this does not prove or warm canonical HTML when its requests are challenged. A broken new project-card
+    Depot CI probes the production Worker URL. Verify the canonical domain separately when CI
+    reports a challenge. A broken new project-card
     image usually means an outdated image allowlist or missing uploaded derivative; inspect the
     image Worker deployment step and exact object before redeploying through Depot CI.
 
@@ -241,7 +241,7 @@ Collections live in `config/projects.ts` with `type: "collection"`.
 
 The site uses three derivative widths from `shared/images/variants.ts`: `480`, `900`, and `1400`.
 Critical cover, featured, and first-two eager gallery images have stored AVIF variants at the standard
-grid widths; the reconciler also warms the image Worker cache after generating a missing derivative.
+grid widths.
 
 For a publish that must look correct immediately, generate and upload variants locally with:
 

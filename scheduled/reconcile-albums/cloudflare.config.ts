@@ -30,9 +30,6 @@ export default defineConfig({
       PHOTO_BUCKET: bindings.r2({
         name: "photo-gallery-weur",
       }),
-      IMAGE_SERVICE: bindings.worker({
-        worker: "pbio-xyz-images",
-      }),
       IMAGES: bindings.images({}),
       PRIVATE_ALBUMS: bindings.secret(),
       PRIVATE_ALBUMS_2: bindings.secret(),

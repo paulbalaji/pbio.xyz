@@ -18,7 +18,6 @@ import { loadAlbumPreviews, type AlbumPreviewMap } from "../../shared/site-confi
 
 export type Env = AlbumConfigEnv & {
   AUDIT_CONCURRENCY?: string;
-  IMAGE_SERVICE: Fetcher;
   MAX_IMAGES_PER_RUN?: string;
   IMAGES: ImagesBinding;
   PHOTO_BUCKET: R2Bucket;
@@ -71,41 +70,6 @@ const maxSourceScanLimit = 5000;
 const variantKeyFor = (objectKey: string, width: number) => `variants/w${width}/${objectKey}`;
 const modernVariantKeyFor = (objectKey: string, width: number) =>
   `variants/avif/w${width}/${objectKey}`;
-
-const warmVariant = async ({
-  env,
-  format,
-  objectKey,
-  width,
-}: {
-  env: Env;
-  format: "image/avif" | "image/jpeg";
-  objectKey: string;
-  width: number;
-}) => {
-  const quality = format === "image/avif" ? (width === 480 ? 78 : width === 900 ? 80 : 82) : 82;
-  const params = new URLSearchParams({
-    f: format === "image/avif" ? "auto" : "jpeg",
-    ...(format === "image/avif" ? { v: "2" } : {}),
-    w: String(width),
-    q: String(quality),
-  });
-  const response = await env.IMAGE_SERVICE.fetch(
-    new Request(`https://pbio.xyz/r2/${objectKey}?${params.toString()}`, {
-      headers:
-        format === "image/avif"
-          ? { Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8" }
-          : undefined,
-    }),
-  );
-
-  if (!response.ok) {
-    await response.body?.cancel();
-    throw new Error(`Image cache warm returned ${response.status}`);
-  }
-
-  await response.arrayBuffer();
-};
 
 const parseLimit = (value: string | undefined, fallback: number) => {
   const parsed = Number(value ?? fallback);
@@ -231,14 +195,12 @@ const generateVariant = async ({
   env,
   objectKey,
   original,
-  warm,
   width,
   format,
 }: {
   env: Env;
   objectKey: string;
   original: R2ObjectBody;
-  warm: boolean;
   width: number;
   format: "image/avif" | "image/jpeg";
 }) => {
@@ -274,24 +236,6 @@ const generateVariant = async ({
       contentType: result.contentType(),
     },
   });
-
-  if (!warm) {
-    return;
-  }
-
-  try {
-    await warmVariant({ env, format, objectKey, width });
-  } catch (error) {
-    console.warn(
-      JSON.stringify({
-        error: error instanceof Error ? error.message : "Unknown cache warm error",
-        event: "image-cache-warm-failed",
-        format,
-        objectKey,
-        width,
-      }),
-    );
-  }
 };
 
 const reconcileAlbum = async ({
@@ -519,7 +463,6 @@ const reconcileAlbum = async ({
         env,
         objectKey: job.image.objectKey,
         original,
-        warm: album.listed !== false && album.visibility === "public",
         width: job.width,
         format: job.format,
       });

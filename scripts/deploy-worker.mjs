@@ -205,13 +205,6 @@ if (!skipVerify && !hasFlag("--defer-probes")) {
     },
   });
 
-  await run("pnpm", ["site:cache:warm"], {
-    env: {
-      SITE_WARM_ORIGIN: origin,
-      SITE_WARM_ASSET_DIRECTORY: builtAssetDirectory,
-    },
-  });
-
   if (browserVerify) {
     await run("pnpm", ["site:verify"], {
       env: {
@@ -221,4 +214,4 @@ if (!skipVerify && !hasFlag("--defer-probes")) {
   }
 }
 
-console.log(`Deployed: ${publicOrigin}. Verification/cache-warm origin: ${origin}`);
+console.log(`Deployed: ${publicOrigin}. Verification origin: ${origin}`);

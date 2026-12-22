@@ -211,11 +211,6 @@ jobs:
           ALBUM_PROBE_CONFIG: ${{ secrets.ALBUM_PROBE_CONFIG }}
           ALBUM_PROBE_REQUIRE_PRIVATE: "1"
         run: pnpm retry 3 5000 pnpm albums:probe
-      - name: Warm production caches
-        env:
-          SITE_WARM_ORIGIN: https://pbio-xyz-site.pbio.workers.dev
-          SITE_WARM_ASSET_DIRECTORY: .cloudflare/output/v1/workers/default/assets
-        run: pnpm site:cache:warm
       - name: Verify production aliases and report public domain challenges
         env:
           PRODUCTION_ALLOW_BOT_CHALLENGE: "1"
@@ -226,7 +221,7 @@ jobs:
             echo "Production: https://pbio.xyz"
             echo "Commit: $GITHUB_SHA"
             echo "Images, album reconciler, www redirect, and site deployed; R2 curation published only when requested or changed."
-            echo "Production Worker smoke/album probes and cache warming passed at https://pbio-xyz-site.pbio.workers.dev."
+            echo "Production Worker smoke and album probes passed at https://pbio-xyz-site.pbio.workers.dev."
             if [ "$PUBLIC_DOMAIN_CHALLENGED" = "true" ]; then
               echo "Canonical public-domain HTTP checks remain unverified from this runner because of Cloudflare bot challenges; see the warning above."
             else

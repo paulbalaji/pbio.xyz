@@ -28,7 +28,6 @@
     "production:verify": "node scripts/verify-production-cutover.mjs",
     "site:verify": "node scripts/verify-site.mjs",
     "site:smoke": "node scripts/smoke-site.mjs",
-    "site:cache:warm": "node scripts/warm-site-cache.mjs",
     "site-config:build": "node --experimental-loader ./scripts/ts-extension-loader.mjs scripts/build-site-config.mjs",
     "site-config:upload": "node scripts/upload-site-config.mjs",
     "site-config:publish": "pnpm site-config:build && pnpm site-config:upload",

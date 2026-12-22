@@ -87,7 +87,7 @@ Read these repo docs before edits:
 
    CI deploys `workers/images/` first, purges caches after access-policy changes, deploys
    `scheduled/reconcile-albums/`, publishes changed R2 curation, then deploys the www redirect and
-   site and runs probes/cache warming against the actual production Worker's `workers.dev` URL.
+   site and runs probes against the actual production Worker's `workers.dev` URL.
    Public alias checks report explicit Bot Fight Mode challenges as unverified in Depot CI; keep
    Bot Fight Mode enabled. Manual local deployment still verifies canonical production strictly.
    Source export uploads must finish before the code merge;
