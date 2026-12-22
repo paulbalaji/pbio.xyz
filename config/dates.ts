@@ -1,5 +1,7 @@
 export type DateDisplay = "day" | "month";
 
+const formatters: Partial<Record<DateDisplay, Intl.DateTimeFormat>> = {};
+
 const parseDate = (date: string) => {
   const [year, month, day] = date.split("-").map(Number);
 
@@ -21,10 +23,13 @@ export const formatDateLabel = (date: string | undefined, display: DateDisplay =
     return undefined;
   }
 
-  return new Intl.DateTimeFormat("en-GB", {
-    day: display === "day" ? "numeric" : undefined,
+  const style = display === "day" ? "day" : "month";
+  formatters[style] ??= new Intl.DateTimeFormat("en-GB", {
+    day: style === "day" ? "numeric" : undefined,
     month: "long",
     timeZone: "UTC",
     year: "numeric",
-  }).format(parsed);
+  });
+
+  return formatters[style].format(parsed);
 };
