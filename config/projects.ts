@@ -126,17 +126,31 @@ const softwareCover = (name: string, alt: string): ProjectCover => ({
 const softwareProjects: SoftwareProject[] = [
   {
     type: "software",
-    slug: "airspace",
-    title: "Airspace",
-    date: "2026-12-21",
+    slug: "code",
+    title: "Code",
+    date: "2026-12-22",
     description:
-      "I revisited my university dissertation in Zig. Simulate drone deliveries across ten cities and see how dispatch decisions change flight times.",
+      "An interactive directory of my software projects. Filter by category or search for anything from my sixth form physics experiments to the tools I use at work.",
     cover: softwareCover(
-      "airspace",
-      "Airspace simulating drone traffic over Tower Bridge. Map © OpenStreetMap contributors.",
+      "code",
+      "The Code directory with a dotted wave above a grid of projects. Map © OpenStreetMap contributors.",
     ),
-    repository: "https://github.com/paulbalaji/airspace",
-    website: "https://airspace.pbio.xyz/",
+    repository: "https://github.com/paulbalaji/code.pbio.xyz",
+    website: "https://code.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "hyperlane",
+    title: "My work at Hyperlane",
+    date: "2026-12-22",
+    description:
+      "Explore my work on governance reviews, cross-chain message pricing and relayer infrastructure. Browse the pull requests, reviews and issues by month or repository.",
+    cover: softwareCover(
+      "hyperlane",
+      "The Hyperlane portfolio with a purple logo and a breakdown of my GitHub contributions.",
+    ),
+    repository: "https://github.com/paulbalaji/hyperlane.pbio.xyz",
+    website: "https://hyperlane.pbio.xyz/",
   },
   {
     type: "software",
@@ -151,6 +165,17 @@ const softwareProjects: SoftwareProject[] = [
   },
   {
     type: "software",
+    slug: "allonsy",
+    title: "Allonsy",
+    date: "2026-08-13",
+    description:
+      "A desktop app and Zig CLI for downloading video and audio. Start a download in the terminal and follow it in the same queue on your desktop.",
+    cover: softwareCover("allonsy", "The Allonsy desktop download queue."),
+    repository: "https://github.com/paulbalaji/allonsy",
+    website: "https://allonsy.pbio.xyz/",
+  },
+  {
+    type: "software",
     slug: "skills",
     title: "Agent Skills",
     date: "2026-08-30",
@@ -162,14 +187,112 @@ const softwareProjects: SoftwareProject[] = [
   },
   {
     type: "software",
-    slug: "allonsy",
-    title: "Allonsy",
-    date: "2026-08-13",
+    slug: "airspace",
+    title: "Airspace",
+    date: "2026-12-21",
     description:
-      "A desktop app and Zig CLI for downloading video and audio. Start a download in the terminal and follow it in the same queue on your desktop.",
-    cover: softwareCover("allonsy", "The Allonsy desktop download queue."),
-    repository: "https://github.com/paulbalaji/allonsy",
-    website: "https://allonsy.pbio.xyz/",
+      "I revisited my university dissertation in Zig. Simulate drone deliveries across ten cities and see how dispatch decisions change flight times.",
+    cover: softwareCover(
+      "airspace",
+      "Airspace simulating drone traffic over Tower Bridge. Map © OpenStreetMap contributors.",
+    ),
+    repository: "https://github.com/paulbalaji/airspace",
+    website: "https://airspace.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "lab",
+    title: "Lab",
+    date: "2026-12-22",
+    description:
+      "Three generative art experiments. Bend a flow field, layer moiré patterns or draw with a harmonograph, then share the settings or save a print.",
+    cover: softwareCover("lab", "Orange particle trails curling around a vortex in Lab."),
+    repository: "https://github.com/paulbalaji/lab.pbio.xyz",
+    website: "https://lab.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "hopfield",
+    title: "Hopfield",
+    date: "2017-03-06",
+    description:
+      "Draw a pattern, store it in a Hopfield network and scramble the pixels. Step through the recall process one neuron at a time.",
+    cover: softwareCover(
+      "hopfield",
+      "A noisy blue heart beside three patterns stored in a Hopfield network.",
+    ),
+    repository: "https://github.com/paulbalaji/hopfield_networks",
+    website: "https://hopfield.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "arm-snake",
+    title: "ARM Snake",
+    date: "2015-06-19",
+    description:
+      "A browser version of our Raspberry Pi game from 2015. Play Snake and step through the ARM instructions that move it across the screen.",
+    cover: softwareCover(
+      "arm-snake",
+      "A green snake on a dark grid beside the direction controls.",
+    ),
+    repository: "https://github.com/paulbalaji/SnakeARMSummer2015",
+    website: "https://arm-snake.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "wacc",
+    title: "WACC",
+    date: "2015-12-22",
+    description:
+      "We wrote a WACC compiler in TypeScript at Imperial. Try it in the browser, inspect the syntax tree and see the ARM assembly it produces.",
+    cover: softwareCover(
+      "wacc",
+      "A Fibonacci program and the ARM assembly generated by the WACC compiler.",
+    ),
+    repository: "https://github.com/paulbalaji/WACC",
+    website: "https://wacc.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "6f-cosmicray",
+    title: "Cosmic Rays",
+    date: "2015-10-26",
+    description:
+      "I turned 76 hours of readings from three cosmic ray detectors into sound. Listen to the events and follow each detector on the graph.",
+    cover: softwareCover(
+      "6f-cosmicray",
+      "Three coloured traces and an audio waveform from the cosmic ray detectors.",
+    ),
+    repository: "https://github.com/paulbalaji/cosmic_ray_project",
+    website: "https://6f-cosmicray.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "6f-shm",
+    title: "Simple harmonic motion",
+    date: "2015-10-26",
+    description:
+      "My A-level computing project. Adjust a spring or pendulum and see how damping changes its displacement, velocity and acceleration.",
+    cover: softwareCover(
+      "6f-shm",
+      "A pendulum above its motion graph with controls for length, gravity and damping.",
+    ),
+    repository: "https://github.com/paulbalaji/A2_Project_SHM",
+    website: "https://6f-shm.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "votepaul2016",
+    title: "Vote Paul 2016",
+    date: "2016-02-26",
+    description:
+      "My campaign site for DoCSoc Vice President at Imperial. The 2016 manifesto and the jokes are still there.",
+    cover: softwareCover(
+      "votepaul2016",
+      "The red opening screen of my 2016 DoCSoc campaign website.",
+    ),
+    repository: "https://github.com/paulbalaji/votepaul2016",
+    website: "https://votepaul2016.pbio.xyz/",
   },
   {
     type: "software",
@@ -419,6 +542,7 @@ export const configProjects: ConfigProject[] = [
           "kca-carol-service-2026",
           "kca-carol-service-2025",
           "kca-carol-service-2024",
+          "kca-carol-service-2023",
         ],
       },
     ],
@@ -426,6 +550,7 @@ export const configProjects: ConfigProject[] = [
   youtubeProject("kca-carol-service-2026", "KCA Carol Service 2026", "2026-12-18", "WxfV_4Urwi0"),
   youtubeProject("kca-carol-service-2025", "KCA Carol Service 2025", "2025-12-19", "7tgMnP50-I8"),
   youtubeProject("kca-carol-service-2024", "KCA Carol Service 2024", "2024-12-15", "_X9o6dGYDGc"),
+  youtubeProject("kca-carol-service-2023", "KCA Carol Service 2023", "2023-12-22", "IlcNC53Lqp8"),
   {
     slug: "ic-hack",
     type: "collection",
