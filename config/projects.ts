@@ -174,7 +174,10 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-08-13",
     description:
       "A desktop app and Zig CLI for downloading video and audio. Start a download in the terminal and follow it in the same queue on your desktop.",
-    cover: softwareCover("allonsy.png", "The Allonsy downloads queue.", 2180, 1650),
+    cover: softwareCover(
+      "allonsy.png",
+      "Allonsy’s mint chevrons beside the words “Video you can keep.”",
+    ),
     repository: "https://github.com/paulbalaji/allonsy",
     website: "https://allonsy.pbio.xyz/",
   },
