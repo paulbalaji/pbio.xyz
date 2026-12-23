@@ -17,6 +17,7 @@ export type ProjectSummary = {
   title: string;
   description: string;
   href: string;
+  website?: string;
   cover: string;
   coverAlt: string;
   coverHeight: number;
@@ -766,6 +767,7 @@ export const projectSummaryFromConfig = (project: ConfigProject): ProjectSummary
   date: project.date,
   sortDate: project.sortDate,
   href: `/project/${project.slug}`,
+  website: project.type === "software" ? project.website : undefined,
   location: project.location,
   locked: false,
   slug: project.slug,
