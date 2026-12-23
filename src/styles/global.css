@@ -1444,6 +1444,11 @@ body.tone-about .page-hero {
   height: 93.333%;
 }
 
+.software-card img[src$="/loom.svg"] {
+  object-fit: contain;
+  background: #f8f5ec;
+}
+
 .software-card::before {
   background: linear-gradient(
     0deg,

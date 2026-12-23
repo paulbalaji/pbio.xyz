@@ -23,7 +23,11 @@ else
     gallery=true
   fi
   for name in code lab hyperlane; do
-    if ! git diff --quiet "$BASE" HEAD -- "sites/$name" ":!sites/$name/README.md" ":!sites/$name/scripts"; then
+    paths=("sites/$name" ":!sites/$name/README.md" ":!sites/$name/scripts")
+    if [[ $name == code ]]; then
+      paths+=(public/project-covers/neuro.png public/project-covers/{silvergrain,loom}.svg)
+    fi
+    if ! git diff --quiet "$BASE" HEAD -- "${paths[@]}"; then
       sites="${sites:+$sites }$name"
     fi
   done

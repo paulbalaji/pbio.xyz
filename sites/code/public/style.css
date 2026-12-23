@@ -288,6 +288,12 @@ article {
 #skills {
   --bg: #eceafc;
 }
+#loom {
+  --bg: #f8f5ec;
+}
+#loom img {
+  object-fit: contain;
+}
 #lab img {
   object-position: center 51%;
 }

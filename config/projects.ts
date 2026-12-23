@@ -52,9 +52,8 @@ type ProjectDetails = {
 
 export type SoftwareProject = ProjectDetails & {
   type: "software";
-  repository: string;
   website: string;
-};
+} & ({ repository: string } | { sourceUrl: string });
 
 export type MediaProject = ProjectDetails & {
   type: "media";
@@ -153,6 +152,39 @@ const softwareProjects: SoftwareProject[] = [
     cover: softwareCover("hyperlane.png", "My work at Hyperlane, with the purple Hyperlane mark."),
     repository: "https://github.com/paulbalaji/pbio.xyz/tree/main/sites/hyperlane",
     website: "https://hyperlane.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "neuro",
+    title: "Neuro",
+    date: "2026-12-23",
+    description:
+      "Draw a memory, train a neural network or trace a search result. Nine machine learning experiments run in your browser with Zig and WebAssembly.",
+    cover: softwareCover("neuro.png", "Neuro’s blue wireframe loss surface."),
+    sourceUrl: "https://neuro.pbio.xyz/source/main.zig",
+    website: "https://neuro.pbio.xyz/",
+  },
+  {
+    type: "software",
+    slug: "silvergrain",
+    title: "Silvergrain",
+    date: "2026-12-23",
+    description:
+      "A local darkroom for Mac. Import a shoot, pick your favourite frames, make reversible edits and export JPEGs or original RAW files.",
+    cover: softwareCover("silvergrain.svg", "An alpine refuge on a ridge at sunset.", 1560, 680),
+    repository: "https://github.com/paulbalaji/silvergrain",
+    website: "https://silvergrain.cc/",
+  },
+  {
+    type: "software",
+    slug: "loom",
+    title: "Loom",
+    date: "2026-12-23",
+    description:
+      "Search emails, notes, calendars and chat exports in one local archive. Follow a citation back to the exact record behind an answer.",
+    cover: softwareCover("loom.svg", "Loom’s interwoven strands of coloured thread.", 784, 784),
+    repository: "https://github.com/paulbalaji/loom",
+    website: "https://loom.party/",
   },
   {
     type: "software",
@@ -341,8 +373,8 @@ export const configProjects: ConfigProject[] = [
     slug: "github",
     type: "collection",
     title: "GitHub Projects",
-    description: "A selection of my open source work, including the code behind this site.",
-    date: "2026-12-22",
+    description: "My software projects and experiments, including the code behind this site.",
+    date: "2026-12-23",
     cover: airspaceCover,
     groups: [{ projectSlugs: softwareProjects.map((project) => project.slug) }],
   },

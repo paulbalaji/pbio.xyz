@@ -12,7 +12,15 @@ for (const engine of [chromium, webkit]) {
     p.on("pageerror", (err) => errors.push(err.message));
     await p.goto(url);
     const projects = p.locator(".project");
-    assert.equal(await projects.count(), 12);
+    assert.equal(await projects.count(), 15);
+    for (const [id, website, source] of [
+      ["neuro", "https://neuro.pbio.xyz/", "https://neuro.pbio.xyz/source/main.zig"],
+      ["silvergrain", "https://silvergrain.cc/", "https://github.com/paulbalaji/silvergrain"],
+      ["loom", "https://loom.party/", "https://github.com/paulbalaji/loom"],
+    ]) {
+      assert.equal(await p.locator(`#${id} .project`).getAttribute("href"), website);
+      assert.equal(await p.locator(`#${id} .source`).getAttribute("href"), source);
+    }
     for (const link of await projects.all()) {
       const art = link.locator(".art");
       const id = await link.evaluate((e) => e.parentElement.id);
@@ -41,7 +49,7 @@ for (const engine of [chromium, webkit]) {
     await p.keyboard.press("Escape");
     await p.locator("#list").click();
     await p.locator('[data-category="Tools"]').click();
-    assert.equal(await p.locator(".list article:visible").count(), 4);
+    assert.equal(await p.locator(".list article:visible").count(), 6);
     await p.locator("#grid").click();
     await p.locator("#list").focus();
     await p.keyboard.press(engine === webkit ? "Alt+Tab" : "Tab");
@@ -54,11 +62,11 @@ for (const engine of [chromium, webkit]) {
     assert.deepEqual(errors, []);
     const fallback = await browser.newPage({ javaScriptEnabled: false });
     await fallback.goto(url);
-    assert.equal(await fallback.locator(".art img").count(), 12);
+    assert.equal(await fallback.locator(".art img").count(), 15);
     await fallback.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
     console.log(
       engine.name(),
-      "12 previews, filters, keyboard, reduced motion and static fallback passed",
+      "15 previews, filters, keyboard, reduced motion and static fallback passed",
     );
   } finally {
     await browser.close();

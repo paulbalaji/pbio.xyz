@@ -23,6 +23,25 @@ const projects = [
     "pbio.xyz/tree/main/sites/lab",
   ],
   [
+    "neuro",
+    "Neuro",
+    "Experiments",
+    "Train a neural network and explore nine machine learning labs in Zig and WebAssembly.",
+    "https://neuro.pbio.xyz/source/main.zig",
+  ],
+  [
+    "silvergrain",
+    "Silvergrain",
+    "Tools",
+    "Cull a shoot, develop your picks and export photos in a local darkroom for Mac.",
+  ],
+  [
+    "loom",
+    "Loom",
+    "Tools",
+    "Search your emails, notes and chats locally and trace answers back to the originals.",
+  ],
+  [
     "allonsy",
     "Allonsy",
     "Tools",
@@ -90,13 +109,23 @@ const filter = categories
       `<button aria-pressed="${i === 0}" data-category="${label}">${label}<span>${i === 0 ? projects.length : projects.filter((p) => p[2] === label).length}</span></button>`,
   )
   .join("");
+const domains = { allonsy: "allonsy.download", silvergrain: "silvergrain.cc", loom: "loom.party" };
+const sharedCovers = { neuro: "neuro.png", silvergrain: "silvergrain.svg", loom: "loom.svg" };
+rmSync("dist", { force: true, recursive: true });
+cpSync("public", "dist", { recursive: true });
+for (const file of Object.values(sharedCovers)) {
+  cpSync("../../public/project-covers/" + file, "dist/art/" + file);
+}
 const gallery = projects
   .map(([id, title, category, description, repo = id], i) => {
     const ext =
       id === "airspace" ? "webp" : ["skills", "safu", "talos"].includes(id) ? "svg" : "jpg";
-    const origin = id === "allonsy" ? "allonsy.download" : id + ".pbio.xyz";
-    const image = "art/" + id + "." + ext;
-    const body = readFileSync("public/" + image);
+    const origin = domains[id] ?? id + ".pbio.xyz";
+    const github = !repo.startsWith("https://");
+    const source = github ? "https://github.com/paulbalaji/" + repo : repo;
+    const label = github ? "GitHub" : "Source";
+    const image = "art/" + (sharedCovers[id] ?? id + "." + ext);
+    const body = readFileSync("dist/" + image);
     if (!body.length) throw Error("Missing preview for " + title);
     const diagram = ["lab", "6f-cosmicray", "arm-snake", "hopfield", "6f-shm"].includes(id);
     const thumb = `<img alt="" src="/${image}" ${i >= 3 ? 'loading="lazy"' : ""}>`;
@@ -106,14 +135,12 @@ const gallery = projects
  <h2>${title}<span aria-hidden="true">↗</span></h2>
  <p>${description}</p>
  </a>
- <a class="source" href="https://github.com/paulbalaji/${repo}" aria-label="${title} on GitHub">GitHub ↗</a>
+ <a class="source" href="${source}" aria-label="${title} ${label}">${label} ↗</a>
  </article>`;
   })
   .join("\n");
 const html = readFileSync("template.html", "utf8")
   .replace("<!--filters-->", filter)
   .replace("<!--projects-->", gallery);
-rmSync("dist", { force: true, recursive: true });
-cpSync("public", "dist", { recursive: true });
 writeFileSync("dist/index.html", html);
 console.log("Built", projects.length, "projects");
