@@ -410,9 +410,9 @@ page.querySelector("#clear-filters")!.addEventListener("click", () => {
 let modalTrigger: HTMLElement | undefined;
 let modalScroll = { x: 0, y: 0 };
 let previousOverflow = "";
-let openedAt = 0;
-let backdropPress = false;
-const openEntry = (id?: string, trigger?: HTMLElement) => {
+let openingClick: MouseEvent | undefined;
+let backdropPress: PointerEvent | undefined;
+const openEntry = (id: string | undefined, trigger: HTMLElement, event: MouseEvent) => {
   // Opening is synchronous, but guard anyway: showModal() on an open dialog throws.
   const entry = id ? cardsById.get(id)?.entry : undefined;
   if (!entry || dialog.open) return;
@@ -423,7 +423,7 @@ const openEntry = (id?: string, trigger?: HTMLElement) => {
   dialog.dataset.favourite = String(!!entry.favourite);
   detail.innerHTML = renderTrackerDetail(entry, cardPoster(entry.id, trackerDetailSizes));
   dialog.showModal();
-  openedAt = performance.now();
+  openingClick = event.detail ? event : undefined;
   detailShell.scrollTop = 0;
   updateMotion();
   detail.querySelector<HTMLElement>("#detail-title")?.focus({ preventScroll: true });
@@ -431,7 +431,7 @@ const openEntry = (id?: string, trigger?: HTMLElement) => {
 };
 grid.addEventListener("click", (event) => {
   const card = (event.target as HTMLElement).closest<HTMLElement>("[data-entry]");
-  if (card) openEntry(card.dataset.entry, card);
+  if (card) openEntry(card.dataset.entry, card, event);
 });
 deck.addEventListener("click", (event) => {
   if (suppressDeckClick) {
@@ -443,9 +443,9 @@ deck.addEventListener("click", (event) => {
   stoppedByUser = true;
   // The drift stops for good, so don't leave it frozen mid-step behind the modal.
   settleDeck(cover);
-  openEntry(cover.dataset.featuredEntry, cover);
+  openEntry(cover.dataset.featuredEntry, cover, event);
 });
-const outsideDialog = (event: MouseEvent) => {
+const outsideDialog = (event: MouseEvent | Touch) => {
   const bounds = dialog.getBoundingClientRect();
   return (
     event.clientX < bounds.left ||
@@ -454,28 +454,43 @@ const outsideDialog = (event: MouseEvent) => {
     event.clientY > bounds.bottom
   );
 };
-// Close on the backdrop only when the press and the click both land there, and never on the
-// second click of the double-click/double-tap that opened the modal.
+// Ignore a double-tap on the opener, but allow an immediate tap elsewhere.
 dialog.addEventListener("pointerdown", (event) => {
-  backdropPress = event.target === dialog && outsideDialog(event);
+  backdropPress = undefined;
+  if (!event.isPrimary || event.target !== dialog || !outsideDialog(event)) return;
+  if (
+    openingClick &&
+    event.timeStamp - openingClick.timeStamp < 400 &&
+    Math.hypot(event.clientX - openingClick.clientX, event.clientY - openingClick.clientY) < 24
+  )
+    return;
+  backdropPress = event;
+});
+dialog.addEventListener("pointercancel", () => {
+  backdropPress = undefined;
+});
+// Handle a touch directly, even if the browser never synthesizes a backdrop click.
+// Consume the tap so it cannot activate a card underneath the closing dialog.
+dialog.addEventListener("touchend", (event) => {
+  const start = backdropPress;
+  backdropPress = undefined;
+  const end = event.changedTouches[0];
+  if (!start || !end || event.touches.length || !outsideDialog(end)) return;
+  if (Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 12) return;
+  event.preventDefault();
+  dialog.close();
 });
 // A press on the backdrop would otherwise move focus from the dialog's content to the dialog.
 dialog.addEventListener("mousedown", (event) => {
   if (event.target === dialog) event.preventDefault();
 });
 dialog.addEventListener("click", (event) => {
-  const pressed = backdropPress;
-  backdropPress = false;
-  if (
-    pressed &&
-    event.target === dialog &&
-    outsideDialog(event) &&
-    event.detail < 2 &&
-    performance.now() - openedAt > 400
-  )
-    dialog.close();
+  if (backdropPress && event.target === dialog && outsideDialog(event)) dialog.close();
+  backdropPress = undefined;
 });
 dialog.addEventListener("close", () => {
+  openingClick = undefined;
+  backdropPress = undefined;
   document.documentElement.style.overflow = previousOverflow;
   if (modalTrigger?.isConnected && !modalTrigger.hidden)
     modalTrigger.focus({ preventScroll: true });

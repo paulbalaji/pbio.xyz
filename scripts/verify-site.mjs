@@ -211,6 +211,15 @@ const checkRoute = async ({ page, route, viewport }) => {
     );
   }
 
+  if (route.path === "/tracker" && viewport.isMobile) {
+    const dialog = page.locator("#tracker-dialog");
+    await page.locator("#tracker-grid [data-entry]:visible").first().tap();
+    await dialog.waitFor({ state: "visible" });
+    await page.touchscreen.tap(viewport.width / 2, 6);
+    if (await dialog.isVisible())
+      failures.push("tapping the backdrop did not close Tracker details");
+  }
+
   if (route.path === "/projects") {
     const cards = page.locator("#projects .project-card:visible");
     const visibleLinks = () =>
@@ -459,6 +468,7 @@ try {
     for (const viewport of viewports) {
       const context = await browser.newContext({
         isMobile: viewport.isMobile ?? false,
+        hasTouch: route.path === "/tracker" && !!viewport.isMobile,
         viewport: {
           height: viewport.height,
           width: viewport.width,
