@@ -60,14 +60,14 @@ let pageImageWidth = 1280;
 let pageImageHeight = 720;
 let pageRobots: string | undefined;
 let kicker = "";
-let kickerCollection: { href: string; title: string } | undefined;
 let collectionSlideshow: CollectionSlideshow = [];
 let collectionGroups: { title?: string; projects: ProjectSummary[] }[] = [];
 let unlockedCollectionProjectSlugs = new Set<string>();
-let collectionContext: ProjectCollectionContext | undefined =
+const collectionContext: ProjectCollectionContext | undefined =
   project.type === "collection"
     ? undefined
     : siteProjects.getPrimaryProjectCollectionContext(project.slug, collectionSlug);
+const kickerCollection = collectionContext?.collection;
 
 if (project.type === "gallery") {
   if (!albumConfig) {
@@ -114,7 +114,6 @@ if (project.type === "gallery") {
   pageImageWidth = projectPreview?.width ?? 1280;
   pageImageHeight = projectPreview?.height ?? 720;
   pageRobots = albumConfig.listed === false ? "noindex, nofollow, noarchive" : undefined;
-  kickerCollection = collectionContext?.collection;
   kicker = [
     collectionContext
       ? undefined
@@ -137,7 +136,6 @@ if (project.type === "gallery") {
   pageImageAlt = project.cover.alt;
   pageImageWidth = project.cover.width;
   pageImageHeight = project.cover.height;
-  if (project.type === "software") kickerCollection = collectionContext?.collection;
   kicker = projectMeta(
     {
       date: project.date,
@@ -146,9 +144,8 @@ if (project.type === "gallery") {
       title: project.title,
     },
     {
-      collectionTitle: kickerCollection ? undefined : collectionContext?.collection.title,
       dateStyle: "exact",
-      includeLocation: true,
+      includeLocation: !kickerCollection,
     },
   );
 
