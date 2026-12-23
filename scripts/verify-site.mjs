@@ -56,6 +56,8 @@ const getRoutes = async () => {
     throw new Error("/api/collections did not return an array");
   }
 
+  const softwareSites = projects.filter((p) => p.type === "software").map((p) => p.website);
+
   return [
     {
       path: "/",
@@ -85,6 +87,7 @@ const getRoutes = async () => {
       path: collection.href ?? `/project/${collection.slug}`,
       projectType: collection.type,
       slug: collection.slug,
+      softwareSites,
       type: "project",
     })),
     ...(collections.some(({ slug }) => slug === "japan")
@@ -214,7 +217,9 @@ const checkRoute = async ({ page, route, viewport }) => {
     const overview = await visibleLinks();
     const types = { albums: "gallery", videos: "media", github: "software", blog: "blog" };
     for (const [key, type] of Object.entries(types)) {
-      const expected = route.projects.filter((p) => p.type === type).map((p) => p.href);
+      const expected = route.projects
+        .filter((p) => p.type === type)
+        .map((p) => (type === "software" ? p.website : p.href));
       const link = page.locator(`.project-filters a[data-filter="${key}"]`);
       if ((await link.count()) !== (expected.length ? 1 : 0)) {
         failures.push(`unexpected filter availability for ${key}`);
@@ -385,7 +390,18 @@ const checkRoute = async ({ page, route, viewport }) => {
         failures.push("collection project has no child project cards");
       }
 
-      if (collectionMetrics.childHrefs.some((href) => !href.includes(`collection=${route.slug}`))) {
+      if (route.slug === "github") {
+        if (
+          !isDeepStrictEqual(
+            collectionMetrics.childHrefs.toSorted(),
+            route.softwareSites.toSorted(),
+          )
+        ) {
+          failures.push("GitHub cards must link directly to the project websites");
+        }
+      } else if (
+        collectionMetrics.childHrefs.some((href) => !href.includes(`collection=${route.slug}`))
+      ) {
         failures.push("collection child cards do not preserve collection context");
       }
 

@@ -49,7 +49,7 @@ const sizes = [
 
 <a
   class:list={["album-card", "project-card", { "software-card": project.type === "software" }]}
-  href={href}
+  href={project.website ?? href}
   data-project-filters={filters?.join(" ")}
   hidden={hidden}
 >
