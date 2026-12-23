@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      circle { animation: rise 2.4s ease-in infinite; }
+      #second { animation-delay: -1.2s; }
+      @keyframes rise {
+        from { transform: translateY(6px); opacity: 0 }
+        30%,65% { opacity: 1 }
+        to { transform: translateY(-13px); opacity: 0 }
+      }
+    }
+  </style>
+  <rect width="40" height="40" rx="9" fill="#ff8457"/>
+  <path d="M15 8h10m-8 0v9L9 30q-1 2 2 2h18q3 0 2-2l-8-13V8" fill="none" stroke="#161617" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M10 30l4-6q3 2 7 0t6 0l3 6z" fill="#161617"/>
+  <circle cx="19" cy="20" r="2.4" fill="#fff3be"/>
+  <circle id="second" cx="22" cy="25" r="1.7" fill="#fff3be"/>
+</svg>

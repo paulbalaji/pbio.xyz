@@ -1,0 +1,15 @@
+{
+  "name": "project-site-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node visual.mjs",
+    "cards": "node cards.mjs",
+    "measure": "node measure.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.11.1",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0"
+  }
+}

@@ -1,0 +1,53 @@
+name: Refresh public Hyperlane activity
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: public-activity
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'paulbalaji/pbio.xyz' && !github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: sites/hyperlane
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Test generator
+        run: node --test scripts/activity.test.mjs
+      - name: Read public GitHub activity
+        env:
+          PUBLIC_SEARCH_TOKEN: ${{ github.token }}
+        run: node scripts/activity.mjs
+      - name: Check out the published data branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: hyperlane-activity
+          path: snapshot
+          persist-credentials: false
+      - name: Publish complete snapshot
+        working-directory: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cp ../sites/hyperlane/data/activity.json activity.json
+          git add -- activity.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(data): refresh public Hyperlane activity"
+          git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:hyperlane-activity

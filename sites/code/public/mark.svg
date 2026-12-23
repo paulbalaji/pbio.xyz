@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+ <style>
+ @media(prefers-reduced-motion:no-preference) {
+   .input { animation: type .85s steps(3) 2; }
+   @keyframes type { from { stroke-dashoffset: 12 } to { stroke-dashoffset: 0 } }
+ }
+ </style>
+ <rect width="40" height="40" fill="#3045fc" rx="8"/>
+ <g stroke="#fff" stroke-width="3.2" fill="none">
+  <path d="m8 10 10 10-10 10"/>
+  <path class="input" stroke-dasharray="12 12" d="M20 28h12"/>
+ </g>
+</svg>
