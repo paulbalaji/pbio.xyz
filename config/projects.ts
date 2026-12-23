@@ -145,7 +145,7 @@ const softwareProjects: SoftwareProject[] = [
   {
     type: "software",
     slug: "hyperlane",
-    title: "My work at Hyperlane",
+    title: "Hyperlane",
     date: "2026-12-22",
     description:
       "Explore my work on governance reviews, cross-chain message pricing and relayer infrastructure. Browse the pull requests, reviews and issues by month or repository.",
@@ -589,6 +589,34 @@ export const configProjects: ConfigProject[] = [
   },
   youtubeProject("new-wine-2025", "New Wine Festival 2025 Highlights", "2025-08-12", "sCAp4m0b9nM"),
   youtubeProject("new-wine-2024", "New Wine Festival 2024 Highlights", "2025-02-28", "05_iCA3ydb8"),
+  {
+    slug: "docsoc",
+    type: "collection",
+    title: "DoCSoc",
+    description: "Bar nights, BBQs and other DoCSoc events at Imperial from 2017 to 2019.",
+    date: "2019-11-25",
+    dateDisplay: "month",
+    sortDate: "2019-11-25T00:00:00Z",
+    cover: coverFor("summer-bbq"),
+    groups: [
+      {
+        projectSlugs: [
+          "p-257118e7a96b",
+          "summer-bbq",
+          "p-98d18f29ac2b",
+          "p-f0db593244a1",
+          "p-4e428a4f2df3",
+          "p-34f110245e78",
+          "p-2f2076a09402",
+          "p-c7b3d6a504f7",
+          "p-bd2a2bf4fd49",
+          "p-63b563245b33",
+          "p-ea6603ef21e9",
+          "p-497a95758fb7",
+        ],
+      },
+    ],
+  },
   {
     slug: "japan",
     type: "collection",
