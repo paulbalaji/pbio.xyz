@@ -195,15 +195,13 @@ const softwareProjects: SoftwareProject[] = [
   },
 ];
 
-const icHackVideos: MediaProject[] = [
-  { year: 2026, date: "2026-02-01", videoId: "aEXdJyf8ock", title: "IC Hack 26 Montage" },
-  { year: 2025, date: "2025-09-22", videoId: "6W_FhufX6xk", title: "IC Hack 25 Director’s Cut" },
-  { year: 2024, date: "2024-02-06", videoId: "CCASs8BVKGA", title: "IC Hack 24 Montage" },
-  { year: 2023, date: "2023-02-05", videoId: "8x0cOVqUO64", title: "IC Hack 23 Montage" },
-  { year: 2022, date: "2022-02-06", videoId: "i3KXeb08p3E", title: "IC Hack 22 Montage" },
-  { year: 2020, date: "2020-02-09", videoId: "IeCLwKQXxX8", title: "IC Hack 20 Montage" },
-].map(({ year, date, videoId, title }) => ({
-  slug: `ic-hack-${year}`,
+const youtubeProject = (
+  slug: string,
+  title: string,
+  date: string,
+  videoId: string,
+): MediaProject => ({
+  slug,
   type: "media",
   title,
   description: "",
@@ -211,7 +209,7 @@ const icHackVideos: MediaProject[] = [
   dateDisplay: "day",
   cover: youtubeCover(videoId, `${title} video still.`),
   media: { provider: "youtube", title, videoId },
-}));
+});
 
 export const configProjects: ConfigProject[] = [
   {
@@ -407,19 +405,27 @@ export const configProjects: ConfigProject[] = [
     },
   },
   {
-    slug: "kca-carol-service-2025",
-    type: "media",
-    title: "KCA Carol Service 2025",
-    description: "",
-    date: "2025-12-19",
-    dateDisplay: "day",
-    cover: youtubeCover("7tgMnP50-I8", "KCA Carol Service 2025 video still."),
-    media: {
-      provider: "youtube",
-      title: "KCA Carol Service 2025",
-      videoId: "7tgMnP50-I8",
-    },
+    slug: "kca-carols",
+    type: "collection",
+    title: "KCA Carols",
+    description: "Carol services at King’s Church Amersham.",
+    date: "2026-12-18",
+    dateDisplay: "month",
+    sortDate: "2026-12-18T00:00:00Z",
+    cover: youtubeCover("WxfV_4Urwi0", "KCA Carol Service 2026 video still."),
+    groups: [
+      {
+        projectSlugs: [
+          "kca-carol-service-2026",
+          "kca-carol-service-2025",
+          "kca-carol-service-2024",
+        ],
+      },
+    ],
   },
+  youtubeProject("kca-carol-service-2026", "KCA Carol Service 2026", "2026-12-18", "WxfV_4Urwi0"),
+  youtubeProject("kca-carol-service-2025", "KCA Carol Service 2025", "2025-12-19", "7tgMnP50-I8"),
+  youtubeProject("kca-carol-service-2024", "KCA Carol Service 2024", "2024-12-15", "_X9o6dGYDGc"),
   {
     slug: "ic-hack",
     type: "collection",
@@ -430,14 +436,28 @@ export const configProjects: ConfigProject[] = [
     sortDate: "2026-02-01T00:00:00Z",
     cover: coverFor("p-57f5a069b92e"),
     groups: [
-      { title: "Videos", projectSlugs: icHackVideos.map((video) => video.slug) },
       {
-        title: "Photos",
-        projectSlugs: ["ic-hack-23", "p-57f5a069b92e", "p-8c021157cfeb", "p-cc76cec8b837"],
+        projectSlugs: [
+          "ic-hack-2026",
+          "ic-hack-2025",
+          "ic-hack-2024",
+          "ic-hack-2023",
+          "ic-hack-23",
+          "ic-hack-2022",
+          "p-57f5a069b92e",
+          "ic-hack-2020",
+          "p-8c021157cfeb",
+          "p-cc76cec8b837",
+        ],
       },
     ],
   },
-  ...icHackVideos,
+  youtubeProject("ic-hack-2026", "IC Hack 26 Montage", "2026-02-01", "aEXdJyf8ock"),
+  youtubeProject("ic-hack-2025", "IC Hack 25 Director’s Cut", "2025-09-22", "6W_FhufX6xk"),
+  youtubeProject("ic-hack-2024", "IC Hack 24 Montage", "2024-02-06", "CCASs8BVKGA"),
+  youtubeProject("ic-hack-2023", "IC Hack 23 Montage", "2023-02-05", "8x0cOVqUO64"),
+  youtubeProject("ic-hack-2022", "IC Hack 22 Montage", "2022-02-06", "i3KXeb08p3E"),
+  youtubeProject("ic-hack-2020", "IC Hack 20 Montage", "2020-02-09", "IeCLwKQXxX8"),
   {
     slug: "new-wine",
     type: "collection",
@@ -449,34 +469,8 @@ export const configProjects: ConfigProject[] = [
     cover: youtubeCover("sCAp4m0b9nM", "New Wine Festival 2025 video still."),
     groups: [{ projectSlugs: ["new-wine-2025", "new-wine-2024"] }],
   },
-  {
-    slug: "new-wine-2025",
-    type: "media",
-    title: "New Wine Festival 2025 Highlights",
-    description: "",
-    date: "2025-08-12",
-    dateDisplay: "day",
-    cover: youtubeCover("sCAp4m0b9nM", "New Wine Festival 2025 video still."),
-    media: {
-      provider: "youtube",
-      title: "New Wine Festival 2025 Highlights",
-      videoId: "sCAp4m0b9nM",
-    },
-  },
-  {
-    slug: "new-wine-2024",
-    type: "media",
-    title: "New Wine Festival 2024 Highlights",
-    description: "",
-    date: "2025-02-28",
-    dateDisplay: "day",
-    cover: youtubeCover("05_iCA3ydb8", "New Wine Festival 2024 video still."),
-    media: {
-      provider: "youtube",
-      title: "New Wine Festival 2024 | Highlights",
-      videoId: "05_iCA3ydb8",
-    },
-  },
+  youtubeProject("new-wine-2025", "New Wine Festival 2025 Highlights", "2025-08-12", "sCAp4m0b9nM"),
+  youtubeProject("new-wine-2024", "New Wine Festival 2024 Highlights", "2025-02-28", "05_iCA3ydb8"),
   {
     slug: "japan",
     type: "collection",
