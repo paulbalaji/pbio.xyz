@@ -205,7 +205,7 @@ const emitSocialPreview = socialPreview ?? indexable;
 
       document.querySelectorAll<HTMLImageElement>("img[data-image-reveal]").forEach(registerImage);
 
-      // Only the photo wall and progressive grids insert more images after initial render.
+      // The photo wall inserts more images after initial render.
       const imageObserver = new MutationObserver((mutations) => {
         for (const { addedNodes } of mutations) {
           for (const node of addedNodes) {
@@ -219,9 +219,7 @@ const emitSocialPreview = socialPreview ?? indexable;
           }
         }
       });
-      const templates = document.querySelectorAll(
-        "template[data-wall-layers], template[data-project-batch]",
-      );
+      const templates = document.querySelectorAll("template[data-wall-layers]");
       for (const template of templates) {
         if (template.parentElement)
           imageObserver.observe(template.parentElement, { childList: true });

@@ -1,6 +1,7 @@
 import { probeFetch, previewCookie } from "./lib/probe-fetch.mjs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { chromium } from "playwright";
 
 /* eslint-disable no-await-in-loop, unicorn/consistent-function-scoping */
@@ -62,6 +63,7 @@ const getRoutes = async () => {
     },
     {
       path: "/projects",
+      projects,
       type: "page",
     },
     {
@@ -203,6 +205,34 @@ const checkRoute = async ({ page, route, viewport }) => {
     failures.push(
       `${pageMetrics.mismatchedPhotoHeights} photo tiles have mismatched image heights`,
     );
+  }
+
+  if (route.path === "/projects") {
+    const cards = page.locator("#projects .project-card:visible");
+    const visibleLinks = () =>
+      cards.evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+    const overview = await visibleLinks();
+    const types = { albums: "gallery", videos: "media", github: "software", blog: "blog" };
+    for (const [key, type] of Object.entries(types)) {
+      const expected = route.projects.filter((p) => p.type === type).map((p) => p.href);
+      const link = page.locator(`.project-filters a[data-filter="${key}"]`);
+      if ((await link.count()) !== (expected.length ? 1 : 0)) {
+        failures.push(`unexpected filter availability for ${key}`);
+        continue;
+      }
+      if (!expected.length) continue;
+      await link.click();
+      if (
+        (await link.getAttribute("aria-current")) !== "true" ||
+        !isDeepStrictEqual(await visibleLinks(), expected)
+      ) {
+        failures.push(`incorrect projects for ${key}`);
+      }
+    }
+    await page.locator('.project-filters a[data-filter="overview"]').click();
+    if (!overview.length || !isDeepStrictEqual(await visibleLinks(), overview)) {
+      failures.push("project overview did not restore the original grid");
+    }
   }
 
   if (route.type === "project") {
