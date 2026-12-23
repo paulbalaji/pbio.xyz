@@ -8,6 +8,7 @@ import {
   getConfiguredAlbumPreview,
   getRuntimeAlbumBySlug,
 } from "@shared/albums/config";
+import { getCombinedAlbum } from "@config/albums";
 import { formatDateLabel } from "@config/dates";
 import { projectMeta, type ProjectCollectionContext, type ProjectSummary } from "@config/projects";
 import { getAlbumView, type AlbumView } from "@shared/albums/model";
@@ -25,6 +26,9 @@ import {
 import { loadSiteProjects } from "@shared/site-config/runtime";
 
 const slug = Astro.params.slug ?? "";
+const combinedAlbum = getCombinedAlbum(slug);
+if (combinedAlbum) return Astro.redirect(`/project/${combinedAlbum.slug}`, 301);
+
 const bucket = siteEnv.PHOTO_BUCKET;
 const albumConfig = getRuntimeAlbumBySlug(slug, siteEnv);
 // Public gallery manifests are independent of collection membership and cover curation.
@@ -110,7 +114,7 @@ if (project.type === "gallery") {
   visibleDescription = album.description.trim();
   pageDescription = visibleDescription || `${album.title} photo gallery by Paul Balaji.`;
   pageImage = projectPreview?.src ?? album.cover;
-  pageImageAlt = coverImage?.alt ?? `${album.title} photograph`;
+  pageImageAlt = albumConfig.coverAlt ?? coverImage?.alt ?? `${album.title} photograph`;
   pageImageWidth = projectPreview?.width ?? 1280;
   pageImageHeight = projectPreview?.height ?? 720;
   pageRobots = albumConfig.listed === false ? "noindex, nofollow, noarchive" : undefined;

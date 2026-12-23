@@ -738,7 +738,7 @@ const galleryProjectFromAlbum = (album: AlbumConfig): GalleryProject => ({
 
 const projectSummaryFromAlbum = (album: AlbumConfig): ProjectSummary => ({
   cover: album.cover,
-  coverAlt: `${album.title} project cover`,
+  coverAlt: album.coverAlt ?? `${album.title} project cover`,
   coverHeight: getStaticAlbumPreview(album.imageSlug)?.cover.height ?? 720,
   coverWidth: getStaticAlbumPreview(album.imageSlug)?.cover.width ?? 1280,
   description: album.description,

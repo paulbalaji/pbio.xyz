@@ -234,6 +234,40 @@ try {
     await response.arrayBuffer();
     return response;
   };
+  const parts = [
+    "p-cd2003f3560c",
+    "p-2764dcaabae0",
+    "p-20c443e2205c",
+    "p-189a45828ee9",
+    "p-168d43854ed0",
+    "p-608aa277c804",
+    "p-6ec0b6079a29",
+    "p-4a476f00c401",
+  ];
+  const capturedAt = "2018-07-10T12:55:22Z";
+  await Promise.all(
+    [...parts, "thailand"].map((slug) =>
+      bucket.put(
+        `manifests/albums/${slug}.json`,
+        JSON.stringify({
+          schemaVersion: 1,
+          generatedAt: capturedAt,
+          slug,
+          images: [{ ...ref(slug, "photo"), capturedAt }],
+        }),
+      ),
+    ),
+  );
+  const trip = await (await mf.dispatchFetch("https://pbio.xyz/api/projects/thailand")).json();
+  assert.equal(trip.sections.length, 1);
+  assert.deepEqual(
+    trip.sections[0].images.map((image) => image.src),
+    parts.map((slug) => ref(slug, "photo").src),
+  );
+  // The combined page does not introduce an additional public storage prefix.
+  await bucket.put("variants/w480/albums/thailand/photo.jpg", "fixture");
+  assert.equal((await fetch("/r2/albums/thailand/photo.jpg?w=480")).status, 404);
+  console.log("Thailand combines all eight manifests in order with original image URLs: PASS");
   await bucket.put("variants/w2200/" + ref(passwordAlbumSlug, "old").objectKey, "fullscreen JPEG", {
     httpMetadata: { contentType: "image/jpeg" },
   });
