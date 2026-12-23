@@ -18,6 +18,17 @@ const [siteProjects, carousels] = await Promise.all([
   loadSiteCarousels(bucket, projects),
 ]);
 const { albumPreviews } = siteProjects;
+const groupedProjectSlugs = new Set(
+  ["github", "ic-hack", "new-wine"].flatMap((slug) => {
+    const collection = siteProjects.getProjectBySlug(slug);
+    return collection?.type === "collection"
+      ? collection.groups.flatMap((group) => group.projectSlugs)
+      : [];
+  }),
+);
+const gridProjects = siteProjects.listedWorkProjects.filter(
+  (project) => project.type === "gallery" || !groupedProjectSlugs.has(project.slug),
+);
 const featured = carousels.featured;
 const projectsPreview = socialImage(albumPreviews.singapore.cover);
 // The track renders the set twice (the second copy is aria-hidden) so the marquee loops seamlessly.
@@ -285,7 +296,7 @@ const featuredItems = [
           <h2 id="projects-title">Projects</h2>
         </div>
         <ProjectCardGrid
-          projects={siteProjects.listedWorkProjects}
+          projects={gridProjects}
           collectionTitleForProject={(slug) =>
             siteProjects.getPrimaryProjectCollectionContext(slug)?.collection.title
           }
