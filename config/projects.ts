@@ -145,7 +145,7 @@ const softwareProjects: SoftwareProject[] = [
   {
     type: "software",
     slug: "hyperlane",
-    title: "My work at Hyperlane",
+    title: "Hyperlane",
     date: "2026-12-22",
     description:
       "Explore my work on governance reviews, cross-chain message pricing and relayer infrastructure. Browse the pull requests, reviews and issues by month or repository.",
