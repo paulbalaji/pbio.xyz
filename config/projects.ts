@@ -195,6 +195,24 @@ const softwareProjects: SoftwareProject[] = [
   },
 ];
 
+const icHackVideos: MediaProject[] = [
+  { year: 2026, date: "2026-02-01", videoId: "aEXdJyf8ock", title: "IC Hack 26 Montage" },
+  { year: 2025, date: "2025-09-22", videoId: "6W_FhufX6xk", title: "IC Hack 25 Director’s Cut" },
+  { year: 2024, date: "2024-02-06", videoId: "CCASs8BVKGA", title: "IC Hack 24 Montage" },
+  { year: 2023, date: "2023-02-05", videoId: "8x0cOVqUO64", title: "IC Hack 23 Montage" },
+  { year: 2022, date: "2022-02-06", videoId: "i3KXeb08p3E", title: "IC Hack 22 Montage" },
+  { year: 2020, date: "2020-02-09", videoId: "IeCLwKQXxX8", title: "IC Hack 20 Montage" },
+].map(({ year, date, videoId, title }) => ({
+  slug: `ic-hack-${year}`,
+  type: "media",
+  title,
+  description: "",
+  date,
+  dateDisplay: "day",
+  cover: youtubeCover(videoId, `${title} video still.`),
+  media: { provider: "youtube", title, videoId },
+}));
+
 export const configProjects: ConfigProject[] = [
   {
     slug: "github",
@@ -412,46 +430,14 @@ export const configProjects: ConfigProject[] = [
     sortDate: "2026-02-01T00:00:00Z",
     cover: coverFor("p-57f5a069b92e"),
     groups: [
+      { title: "Videos", projectSlugs: icHackVideos.map((video) => video.slug) },
       {
-        projectSlugs: [
-          "ic-hack-2026",
-          "ic-hack-2025",
-          "ic-hack-23",
-          "p-57f5a069b92e",
-          "p-8c021157cfeb",
-          "p-cc76cec8b837",
-        ],
+        title: "Photos",
+        projectSlugs: ["ic-hack-23", "p-57f5a069b92e", "p-8c021157cfeb", "p-cc76cec8b837"],
       },
     ],
   },
-  {
-    slug: "ic-hack-2026",
-    type: "media",
-    title: "IC Hack 26",
-    description: "",
-    date: "2026-02-01",
-    dateDisplay: "day",
-    cover: youtubeCover("aEXdJyf8ock", "IC Hack 26 video still."),
-    media: {
-      provider: "youtube",
-      title: "IC Hack 26",
-      videoId: "aEXdJyf8ock",
-    },
-  },
-  {
-    slug: "ic-hack-2025",
-    type: "media",
-    title: "IC Hack 25",
-    description: "Director’s cut.",
-    date: "2025-09-22",
-    dateDisplay: "day",
-    cover: youtubeCover("6W_FhufX6xk", "IC Hack 25 director’s cut video still."),
-    media: {
-      provider: "youtube",
-      title: "IC Hack 2025 Directors Cut",
-      videoId: "6W_FhufX6xk",
-    },
-  },
+  ...icHackVideos,
   {
     slug: "new-wine",
     type: "collection",
