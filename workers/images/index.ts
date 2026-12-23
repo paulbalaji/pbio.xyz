@@ -1,4 +1,4 @@
-import { preGeneratedModernImageWidths } from "../../shared/images/variants";
+import { fullscreenWidth, preGeneratedModernImageWidths } from "../../shared/images/variants";
 import { r2ObjectResponse } from "../../shared/r2/responses";
 import type { AlbumConfigEnv } from "../../shared/albums/config";
 import {
@@ -17,13 +17,17 @@ export type Env = AlbumConfigEnv & {
 const modernVariantKeyFor = (key: string, width: number) => `variants/avif/w${width}/${key}`;
 const derivativeCacheRequest = (
   key: string,
-  options: { format: ImageFormat; quality: number; width: number },
+  options: { format: ImageFormat; quality: number; width: number; requestedFormat: string | null },
 ) => {
   const url = new URL(`https://pbio.xyz/__pbio-image-cache/${key}`);
 
   url.searchParams.set("format", options.format);
   url.searchParams.set("q", String(options.quality));
   url.searchParams.set("w", String(options.width));
+  // Only negotiated fullscreen requests can return a smaller preview.
+  if (options.width === fullscreenWidth && options.requestedFormat === "auto") {
+    url.searchParams.set("f", "auto");
+  }
 
   return new Request(url);
 };
@@ -118,21 +122,25 @@ export default {
       }
     }
 
-    const storedVariantKey =
-      derivativeOptions.format === "image/jpeg" && derivativeOptions.requestedFormat !== "auto"
-        ? variantKeyFor(storageKey, derivativeOptions.width)
-        : derivativeOptions.format === "image/avif" &&
-            preGeneratedModernImageWidths.includes(
-              derivativeOptions.width as (typeof preGeneratedModernImageWidths)[number],
-            )
-          ? modernVariantKeyFor(storageKey, derivativeOptions.width)
-          : undefined;
+    // Oversized originals have a local JPEG at this width. Read it before opening the original.
+    const fullscreen = derivativeOptions.width === fullscreenWidth;
+    const storedJpeg =
+      fullscreen ||
+      (derivativeOptions.format === "image/jpeg" && derivativeOptions.requestedFormat !== "auto");
+    const storedVariantKey = storedJpeg
+      ? variantKeyFor(storageKey, derivativeOptions.width)
+      : derivativeOptions.format === "image/avif" &&
+          preGeneratedModernImageWidths.includes(
+            derivativeOptions.width as (typeof preGeneratedModernImageWidths)[number],
+          )
+        ? modernVariantKeyFor(storageKey, derivativeOptions.width)
+        : undefined;
     const variant = storedVariantKey ? await env.PHOTO_BUCKET.get(storedVariantKey) : undefined;
 
     if (variant) {
       const response = r2ObjectResponse({
         cacheControl,
-        contentType: derivativeOptions.format,
+        contentType: storedJpeg ? "image/jpeg" : derivativeOptions.format,
         object: variant,
       });
 
@@ -150,8 +158,11 @@ export default {
     }
 
     const jpegFallback = async () => {
+      // Only negotiated responses have a short-lived fallback cache policy.
+      if (fullscreen && derivativeOptions.requestedFormat !== "auto") return notFoundResponse();
+
       const fallbackObject = await env.PHOTO_BUCKET.get(
-        variantKeyFor(storageKey, derivativeOptions.width),
+        variantKeyFor(storageKey, fullscreen ? 1400 : derivativeOptions.width),
       );
 
       if (!fallbackObject) {

@@ -5,6 +5,32 @@ import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promise
 import { join, resolve } from "node:path";
 import test from "node:test";
 import sharp from "sharp";
+import { jpegWidthsFor, writeJpegVariant } from "./lib/album-jpeg.mjs";
+
+test("only oversized originals need a stored fullscreen JPEG", async (t) => {
+  assert.deepEqual(jpegWidthsFor(19_999_999), [480, 900, 1400]);
+  assert.deepEqual(jpegWidthsFor(20_000_000), [480, 900, 1400, 2200]);
+  await mkdir("tmp", { recursive: true });
+  const dir = await mkdtemp("tmp/fullscreen-test-");
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const original = await sharp({
+    create: { width: 3000, height: 2400, channels: 3, background: "green" },
+  })
+    .jpeg()
+    .withMetadata({ orientation: 6 })
+    .toBuffer();
+  const dest = join(dir, "fullscreen.jpg");
+  await writeJpegVariant(original, 2200, dest);
+  const image = await sharp(dest).metadata();
+  assert.equal(image.format, "jpeg");
+  assert.equal(image.width, 2200);
+  assert.equal(image.height, 2750);
+  assert.equal(image.exif, undefined);
+  await writeJpegVariant(original, 1400, dest);
+  const grid = await sharp(dest).metadata();
+  assert.equal(grid.width, 1120);
+  assert.equal(grid.height, 1400);
+});
 
 test(
   "local manifests keep metadata aligned across batches and scope uploads",

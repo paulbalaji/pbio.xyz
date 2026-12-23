@@ -234,6 +234,9 @@ try {
     await response.arrayBuffer();
     return response;
   };
+  await bucket.put("variants/w2200/" + ref(passwordAlbumSlug, "old").objectKey, "fullscreen JPEG", {
+    httpMetadata: { contentType: "image/jpeg" },
+  });
   // Store only the selection manifest. The actual bytes belong to the password album.
   const selection = "fixture-selection";
   await bucket.put(
@@ -260,7 +263,7 @@ try {
       assert.match(invalid.headers.get("cache-control"), /no-store/);
       assert.equal((await fetch(base + passwordAlbumSlug + "/old.jpg?w=1")).status, 404);
       await Promise.all(
-        ["", "?w=480"].map(async (suffix) => {
+        ["", "?w=480", "?w=2200&f=auto"].map(async (suffix) => {
           const [allowed, excluded, privatePath, missing] = await Promise.all([
             fetch(base + selection + "/old.jpg" + suffix),
             fetch(base + selection + "/private.jpg" + suffix),
@@ -294,6 +297,13 @@ try {
     await bucket.head("variants/avif/w480/" + ref(passwordAlbumSlug, "old").objectKey),
     null,
   );
+  const fullscreenUrl = "https://pbio.xyz" + selected + "?w=2200&f=auto&q=84";
+  const fullscreen = await mf.dispatchFetch(fullscreenUrl, { headers: { Accept: "image/avif" } });
+  assert.equal(fullscreen.headers.get("content-type"), "image/jpeg");
+  assert.equal(fullscreen.headers.get("vary"), "Accept");
+  assert.equal(await fullscreen.text(), "fullscreen JPEG");
+  const fullscreenHit = await fetch(selected + "?w=2200&f=auto&q=84", { Accept: "image/avif" });
+  assert.equal(fullscreenHit.headers.get("X-Pbio-Image-Cache"), "HIT");
   // Replace the source without changing its timestamp, size or selected bytes.
   // A cached derivative must stop working as soon as either membership changes.
   const sourceKey = `manifests/albums/${passwordAlbumSlug}.json`;
@@ -302,6 +312,10 @@ try {
   await fetch("/__purge-source");
   assert.equal((await fetch(selected + "?w=480")).status, 404);
   assert.equal((await fetch("/__site" + selected)).status, 404);
+  assert.equal(
+    (await mf.dispatchFetch(fullscreenUrl, { headers: { Accept: "image/avif" } })).status,
+    404,
+  );
   const removed = await (
     await mf.dispatchFetch("https://pbio.xyz/api/projects/fixture-selection")
   ).json();
@@ -355,6 +369,22 @@ try {
   assert.equal(persisted?.httpMetadata.contentType, "image/avif");
   assert.equal(await persisted.text(), "generated avif");
   console.log("Cold AVIF bytes match the cached response and persisted R2 variant: PASS");
+  const large = await mf.dispatchFetch(`https://pbio.xyz/r2/${generated}?w=2200&f=auto`, {
+    headers: avifHeaders,
+  });
+  assert.equal(await large.text(), "generated avif");
+  await bucket.put("variants/w1400/albums/mulimba/fallback.jpg", "smaller JPEG");
+  const smaller = await mf.dispatchFetch(
+    "https://pbio.xyz/r2/albums/mulimba/fallback.jpg?w=2200&f=auto",
+    {
+      headers: avifHeaders,
+    },
+  );
+  assert.equal(smaller.headers.get("X-Pbio-Image-Fallback"), "jpeg");
+  assert.equal(await smaller.text(), "smaller JPEG");
+  const explicit = await fetch("/r2/albums/mulimba/fallback.jpg?w=2200&f=avif");
+  assert.equal(explicit.status, 404);
+  console.log("Fullscreen JPEG, on-demand transform and 1400 fallback: PASS");
   const fallback = "/r2/albums/mulimba/fallback.jpg?w=480&f=auto";
   r = await fetch(fallback, { Accept: "image/avif" });
   assert.equal(r.headers.get("X-Pbio-Image-Fallback"), "jpeg");
