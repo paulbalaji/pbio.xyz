@@ -11,6 +11,7 @@ export type AlbumConfig = {
   visibility: AlbumVisibility;
   listed?: boolean;
   cover: string;
+  coverAlt?: string;
   location?: string;
   date: string;
   dateDisplay?: DateDisplay;
@@ -37,6 +38,35 @@ const flickrAlbum = (slug: AlbumSlug, title: string, date: string): AlbumConfig 
   cover: coverFor(slug),
   imageSlug: slug,
 });
+
+// Keep the original manifest prefixes for image delivery and reconciliation.
+const thailandParts = [
+  flickrAlbum("p-cd2003f3560c", "Thailand - Part 1 of 8", "2018-07-10"),
+  flickrAlbum("p-2764dcaabae0", "Thailand - Part 2 of 8", "2018-07-12"),
+  flickrAlbum("p-20c443e2205c", "Thailand - Part 3 of 8", "2018-07-12"),
+  flickrAlbum("p-189a45828ee9", "Thailand - Part 4 of 8", "2018-07-17"),
+  flickrAlbum("p-168d43854ed0", "Thailand - Part 5 of 8", "2018-07-17"),
+  flickrAlbum("p-608aa277c804", "Thailand - Part 6 of 8", "2018-07-17"),
+  flickrAlbum("p-6ec0b6079a29", "Thailand - Part 7 of 8", "2018-07-17"),
+  flickrAlbum("p-4a476f00c401", "Thailand - Part 8 of 8", "2018-07-19"),
+];
+
+const thailand: AlbumConfig = {
+  slug: "thailand",
+  title: "Thailand",
+  description: "",
+  date: "2018-07-10",
+  prefix: "albums/thailand/",
+  visibility: "public",
+  imageSlug: "p-189a45828ee9",
+  cover: coverFor("p-189a45828ee9"),
+  coverAlt: "Coastal town and islands in Thailand.",
+};
+
+export const getAlbumParts = (slug: string) => (slug === thailand.slug ? thailandParts : undefined);
+
+export const getCombinedAlbum = (slug: string) =>
+  thailandParts.some((part) => part.slug === slug) ? thailand : undefined;
 
 export const albums: Record<string, AlbumConfig> = {
   shoreditchCarols: {
@@ -611,14 +641,7 @@ export const albums: Record<string, AlbumConfig> = {
   "p-cc76cec8b837": flickrAlbum("p-cc76cec8b837", "IC Hack 19", "2019-01-26"),
   "p-2f2076a09402": flickrAlbum("p-2f2076a09402", "New Year Bar Night 17.01.2019", "2019-01-17"),
   "p-e774e21af189": flickrAlbum("p-e774e21af189", "Jack's BBQ 28.07.2018", "2018-07-28"),
-  "p-4a476f00c401": flickrAlbum("p-4a476f00c401", "Thailand - Part 8 of 8", "2018-07-19"),
-  "p-6ec0b6079a29": flickrAlbum("p-6ec0b6079a29", "Thailand - Part 7 of 8", "2018-07-17"),
-  "p-608aa277c804": flickrAlbum("p-608aa277c804", "Thailand - Part 6 of 8", "2018-07-17"),
-  "p-168d43854ed0": flickrAlbum("p-168d43854ed0", "Thailand - Part 5 of 8", "2018-07-17"),
-  "p-189a45828ee9": flickrAlbum("p-189a45828ee9", "Thailand - Part 4 of 8", "2018-07-17"),
-  "p-20c443e2205c": flickrAlbum("p-20c443e2205c", "Thailand - Part 3 of 8", "2018-07-12"),
-  "p-2764dcaabae0": flickrAlbum("p-2764dcaabae0", "Thailand - Part 2 of 8", "2018-07-12"),
-  "p-cd2003f3560c": flickrAlbum("p-cd2003f3560c", "Thailand - Part 1 of 8", "2018-07-10"),
+  ...Object.fromEntries(thailandParts.map((part) => [part.slug, part])),
   "p-92f805788a47": flickrAlbum("p-92f805788a47", "Bath Sesh 20.04.2018", "2018-04-20"),
   "p-c7b3d6a504f7": flickrAlbum(
     "p-c7b3d6a504f7",
@@ -657,7 +680,12 @@ export const albums: Record<string, AlbumConfig> = {
   "p-7fcb1b778946": flickrAlbum("p-7fcb1b778946", "Toy Cars", "2012-06-20"),
 };
 
-export const listedAlbums = Object.values(albums).filter((album) => album.listed !== false);
+export const listedAlbums = [
+  ...Object.values(albums).filter(
+    (album) => album.listed !== false && !getCombinedAlbum(album.slug),
+  ),
+  thailand,
+];
 
 export const getAlbumBySlug = (slug: string) =>
-  Object.values(albums).find((album) => album.slug === slug);
+  slug === thailand.slug ? thailand : Object.values(albums).find((album) => album.slug === slug);

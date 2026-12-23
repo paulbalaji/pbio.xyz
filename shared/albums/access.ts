@@ -1,4 +1,4 @@
-import type { AlbumConfig } from "@config/albums";
+import { getAlbumParts, type AlbumConfig } from "@config/albums";
 import { verifyAlbumSession } from "@shared/auth/album-session";
 import { albumSocialPreviewWidth, isAllowedImageWidth } from "@shared/images/variants";
 import { loadAlbumPreviews } from "@shared/site-config/runtime";
@@ -174,7 +174,7 @@ export const getAlbumAssetByObjectKey = async (
   const [, slug] = objectKey.match(/^albums\/([^/]+)\//) ?? [];
   const album = slug ? getRuntimeAlbumBySlug(slug, env) : undefined;
 
-  if (!album) {
+  if (!album || getAlbumParts(album.slug)) {
     return undefined;
   }
 

@@ -621,7 +621,7 @@ const projectSummaryFromAlbum = (album: AlbumConfig, previews: AlbumPreviewMap):
 
   return {
     cover: preview?.src ?? album.cover,
-    coverAlt: preview?.alt ?? `${album.title} project cover`,
+    coverAlt: album.coverAlt ?? preview?.alt ?? `${album.title} project cover`,
     coverHeight: preview?.height ?? 720,
     coverWidth: preview?.width ?? 1280,
     date: album.date,
