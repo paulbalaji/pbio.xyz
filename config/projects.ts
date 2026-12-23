@@ -116,12 +116,19 @@ const youtubeCover = (videoId: string, alt: string): ProjectCover => ({
   width: 1280,
 });
 
-const softwareCover = (name: string, alt: string): ProjectCover => ({
-  src: `/project-covers/${name}.jpg`,
-  width: 1280,
-  height: 720,
+const softwareCover = (file: string, alt: string, width = 1200, height = 630): ProjectCover => ({
+  src: `/project-covers/${file}`,
+  width,
+  height,
   alt,
 });
+
+const airspaceCover = softwareCover(
+  "github.jpg",
+  "Drone routes across the Thames in Airspace. Map © OpenStreetMap contributors.",
+  1100,
+  585,
+);
 
 const softwareProjects: SoftwareProject[] = [
   {
@@ -131,10 +138,7 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-12-22",
     description:
       "An interactive directory of my software projects. Filter by category or search for anything from my sixth form physics experiments to the tools I use at work.",
-    cover: softwareCover(
-      "code",
-      "The Code directory with a dotted wave above a grid of projects. Map © OpenStreetMap contributors.",
-    ),
+    cover: softwareCover("code.png", "A blue dotted wave beside the Code wordmark."),
     repository: "https://github.com/paulbalaji/code.pbio.xyz",
     website: "https://code.pbio.xyz/",
   },
@@ -145,10 +149,7 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-12-22",
     description:
       "Explore my work on governance reviews, cross-chain message pricing and relayer infrastructure. Browse the pull requests, reviews and issues by month or repository.",
-    cover: softwareCover(
-      "hyperlane",
-      "The Hyperlane portfolio with a purple logo and a breakdown of my GitHub contributions.",
-    ),
+    cover: softwareCover("hyperlane.png", "My work at Hyperlane, with the purple Hyperlane mark."),
     repository: "https://github.com/paulbalaji/hyperlane.pbio.xyz",
     website: "https://hyperlane.pbio.xyz/",
   },
@@ -159,7 +160,10 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-11-23",
     description:
       "A local review queue for GitHub pull requests. Talos watches for new commits, runs the reviewers you choose and lets you decide what to post.",
-    cover: softwareCover("talos", "The Talos site with its red helmet and pull request queue."),
+    cover: softwareCover(
+      "talos.png",
+      "Talos’s red helmet beside the words “Pull request reviews from your machine.”",
+    ),
     repository: "https://github.com/paulbalaji/talos",
     website: "https://talos.pbio.xyz/",
   },
@@ -170,7 +174,7 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-08-13",
     description:
       "A desktop app and Zig CLI for downloading video and audio. Start a download in the terminal and follow it in the same queue on your desktop.",
-    cover: softwareCover("allonsy", "The Allonsy desktop download queue."),
+    cover: softwareCover("allonsy.png", "The Allonsy downloads queue.", 2180, 1650),
     repository: "https://github.com/paulbalaji/allonsy",
     website: "https://allonsy.pbio.xyz/",
   },
@@ -181,7 +185,7 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-08-30",
     description:
       "The instructions I use with coding agents to review pull requests, track down build failures and check deployments.",
-    cover: softwareCover("skills", "The searchable Agent Skills directory."),
+    cover: softwareCover("skills.png", "The Agent Skills directory and its stack of purple tiles."),
     repository: "https://github.com/paulbalaji/skills",
     website: "https://skills.pbio.xyz/",
   },
@@ -192,10 +196,7 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-12-21",
     description:
       "I revisited my university dissertation in Zig. Simulate drone deliveries across ten cities and see how dispatch decisions change flight times.",
-    cover: softwareCover(
-      "airspace",
-      "Airspace simulating drone traffic over Tower Bridge. Map © OpenStreetMap contributors.",
-    ),
+    cover: airspaceCover,
     repository: "https://github.com/paulbalaji/airspace",
     website: "https://airspace.pbio.xyz/",
   },
@@ -206,7 +207,7 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-12-22",
     description:
       "Three generative art experiments. Bend a flow field, layer moiré patterns or draw with a harmonograph, then share the settings or save a print.",
-    cover: softwareCover("lab", "Orange particle trails curling around a vortex in Lab."),
+    cover: softwareCover("lab.png", "A purple harmonograph curve beside the orange Lab wordmark."),
     repository: "https://github.com/paulbalaji/lab.pbio.xyz",
     website: "https://lab.pbio.xyz/",
   },
@@ -217,10 +218,7 @@ const softwareProjects: SoftwareProject[] = [
     date: "2017-03-06",
     description:
       "Draw a pattern, store it in a Hopfield network and scramble the pixels. Step through the recall process one neuron at a time.",
-    cover: softwareCover(
-      "hopfield",
-      "A noisy blue heart beside three patterns stored in a Hopfield network.",
-    ),
+    cover: softwareCover("hopfield.png", "A blue pixel heart in the Hopfield memory grid."),
     repository: "https://github.com/paulbalaji/hopfield_networks",
     website: "https://hopfield.pbio.xyz/",
   },
@@ -232,8 +230,8 @@ const softwareProjects: SoftwareProject[] = [
     description:
       "A browser version of our Raspberry Pi game from 2015. Play Snake and step through the ARM instructions that move it across the screen.",
     cover: softwareCover(
-      "arm-snake",
-      "A green snake on a dark grid beside the direction controls.",
+      "arm-snake.png",
+      "A green snake on a retro screen beside the ARM Snake controls.",
     ),
     repository: "https://github.com/paulbalaji/SnakeARMSummer2015",
     website: "https://arm-snake.pbio.xyz/",
@@ -246,8 +244,8 @@ const softwareProjects: SoftwareProject[] = [
     description:
       "We wrote a WACC compiler in TypeScript at Imperial. Try it in the browser, inspect the syntax tree and see the ARM assembly it produces.",
     cover: softwareCover(
-      "wacc",
-      "A Fibonacci program and the ARM assembly generated by the WACC compiler.",
+      "wacc.png",
+      "The WACC compiler playground with a syntax tree and ARM assembly.",
     ),
     repository: "https://github.com/paulbalaji/WACC",
     website: "https://wacc.pbio.xyz/",
@@ -260,8 +258,8 @@ const softwareProjects: SoftwareProject[] = [
     description:
       "I turned 76 hours of readings from three cosmic ray detectors into sound. Listen to the events and follow each detector on the graph.",
     cover: softwareCover(
-      "6f-cosmicray",
-      "Three coloured traces and an audio waveform from the cosmic ray detectors.",
+      "6f-cosmicray.png",
+      "Colourful traces of cosmic ray events from three detectors.",
     ),
     repository: "https://github.com/paulbalaji/cosmic_ray_project",
     website: "https://6f-cosmicray.pbio.xyz/",
@@ -274,8 +272,8 @@ const softwareProjects: SoftwareProject[] = [
     description:
       "My A-level computing project. Adjust a spring or pendulum and see how damping changes its displacement, velocity and acceleration.",
     cover: softwareCover(
-      "6f-shm",
-      "A pendulum above its motion graph with controls for length, gravity and damping.",
+      "6f-shm.png",
+      "A pendulum above a sine wave illustrating simple harmonic motion.",
     ),
     repository: "https://github.com/paulbalaji/A2_Project_SHM",
     website: "https://6f-shm.pbio.xyz/",
@@ -288,8 +286,8 @@ const softwareProjects: SoftwareProject[] = [
     description:
       "My campaign site for DoCSoc Vice President at Imperial. The 2016 manifesto and the jokes are still there.",
     cover: softwareCover(
-      "votepaul2016",
-      "The red opening screen of my 2016 DoCSoc campaign website.",
+      "votepaul2016.jpg",
+      "Vote Paul for DoCSoc Vice President, with Paul wearing a VR headset.",
     ),
     repository: "https://github.com/paulbalaji/votepaul2016",
     website: "https://votepaul2016.pbio.xyz/",
@@ -301,7 +299,7 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-10-15",
     description:
       "I built Safu to coordinate Safe transactions without relying on the Safe Transaction Service. I’ve since retired the hosted app.",
-    cover: softwareCover("safu", "A sleeping safe on Safu’s retirement page."),
+    cover: softwareCover("safu.png", "A sleeping safe on Safu’s retirement page."),
     repository: "https://github.com/paulbalaji/safu.biz",
     website: "https://safu.pbio.xyz/",
   },
@@ -312,7 +310,7 @@ const softwareProjects: SoftwareProject[] = [
     date: "2026-11-28",
     description:
       "You’re already here. I built this site with Astro, Cloudflare Workers and R2 to publish my photography and share private galleries.",
-    cover: softwareCover("pbio", "Paul’s homepage with a collage of photographs."),
+    cover: coverFor("singapore"),
     repository: "https://github.com/paulbalaji/pbio.xyz",
     website: "https://pbio.xyz/",
   },
@@ -341,12 +339,7 @@ export const configProjects: ConfigProject[] = [
     title: "GitHub Projects",
     description: "A selection of my open source work, including the code behind this site.",
     date: "2026-12-22",
-    cover: {
-      src: "/project-covers/github.jpg",
-      width: 1100,
-      height: 585,
-      alt: "Drone routes across the Thames in Airspace. Map © OpenStreetMap contributors.",
-    },
+    cover: airspaceCover,
     groups: [{ projectSlugs: softwareProjects.map((project) => project.slug) }],
   },
   ...softwareProjects,
