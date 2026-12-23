@@ -403,6 +403,27 @@ export const configProjects: ConfigProject[] = [
     },
   },
   {
+    slug: "ic-hack",
+    type: "collection",
+    title: "IC Hack",
+    description: "Photos and video from IC Hack, Imperial College London’s student hackathon.",
+    date: "2026-02-01",
+    dateDisplay: "month",
+    sortDate: "2026-02-01T00:00:00Z",
+    cover: coverFor("p-57f5a069b92e"),
+    groups: [
+      {
+        projectSlugs: [
+          "ic-hack-2026",
+          "ic-hack-23",
+          "p-57f5a069b92e",
+          "p-8c021157cfeb",
+          "p-cc76cec8b837",
+        ],
+      },
+    ],
+  },
+  {
     slug: "ic-hack-2026",
     type: "media",
     title: "IC Hack 26",
