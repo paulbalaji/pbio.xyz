@@ -2,6 +2,11 @@ name: CI
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: Deploy one site or check all live project previews
+        type: choice
+        options: [gallery, code, lab, hyperlane, previews]
+        default: gallery
       publish_site_config:
         description: Rebuild and publish R2 curation from the committed config
         type: boolean
@@ -22,6 +27,9 @@ jobs:
     name: verify
     runs-on: depot-ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      gallery: ${{ steps.targets.outputs.gallery }}
+      sites: ${{ steps.targets.outputs.sites }}
     steps:
       - name: Require main for manual production deployment
         if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
@@ -31,7 +39,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Select deployment targets
+        id: targets
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TARGET: ${{ inputs.target }}
+        run: bash sites/changes.sh >> "$GITHUB_OUTPUT"
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
@@ -62,6 +77,25 @@ jobs:
           pnpm --dir workers/images exec cf deploy --dry-run
           pnpm --dir scheduled/reconcile-albums exec cf deploy --dry-run
           pnpm --dir workers/www-redirect exec cf deploy --dry-run
+      - name: Check subdomain builds and project previews
+        if: steps.targets.outputs.sites != '' || inputs.target == 'previews' || steps.targets.outputs.checks == 'true'
+        run: |
+          pnpm exec playwright install --with-deps chromium webkit
+          bash sites/checks/local.sh
+          (cd sites/code && ../../node_modules/.bin/cf deploy dist --dry-run)
+          (cd sites/lab && ../../node_modules/.bin/cf deploy public --dry-run)
+          (cd sites/hyperlane && ../../node_modules/.bin/cf deploy dist --dry-run)
+      - name: Check all live project sites
+        if: inputs.target == 'previews'
+        run: HEADED=1 xvfb-run -a node sites/checks/visual.mjs
+      - name: Save project previews
+        if: failure() || inputs.target == 'previews'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: project-previews
+          path: sites/checks/results/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Build preview
         if: github.event_name == 'pull_request'
         run: pnpm build
@@ -78,7 +112,7 @@ jobs:
       contents: read
       checks: read
     if: >-
-      github.repository == 'paulbalaji/pbio.xyz' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      needs.verify.outputs.gallery == 'true' && github.repository == 'paulbalaji/pbio.xyz' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     # Depot uses this label to select secrets scoped to the production job.
     environment: production
     concurrency:
@@ -238,3 +272,35 @@ jobs:
               echo "Canonical homepage and www redirect checks passed."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  subdomains:
+    name: deploy subdomains
+    needs: verify
+    if: >-
+      needs.verify.outputs.sites != '' && github.repository == 'paulbalaji/pbio.xyz' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.29.0
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Deploy changed project sites
+        env:
+          SITES: ${{ needs.verify.outputs.sites }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash sites/deploy.sh

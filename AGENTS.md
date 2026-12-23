@@ -17,6 +17,13 @@ Read `RUNBOOK.md` before uploading albums, changing album covers, or updating pr
 Production operations are maintainer-only. Use `skills/pbio-gallery-publish/SKILL.md` for album
 uploads, cover updates, R2 work, Worker deploys, and production verification.
 
+## Subdomain sites
+
+Keep sites that would otherwise have a dedicated `<name>.pbio.xyz` repository in this repo
+under `sites/<name>/`. Give each site its own Cloudflare Worker and keep its public subdomain.
+When a subdomain serves an existing standalone product, keep that product in its own repository.
+See [sites/README.md](sites/README.md) for builds, checks and deployment.
+
 ## Operating Model
 
 Default to rapid production iteration. This is a personal site with fast rollback/fix-forward
@@ -34,7 +41,7 @@ deploy and production check is acceptable.
 Commit and push regularly. Keep changes reviewable, but bias toward shipping to `main`/production
 and correcting quickly over holding polished work in an uncommitted local state.
 
-Depot CI owns production rollout after every push or PR merge to `main`; no local computer
+Depot CI rolls out the affected sites after a push or PR merge to `main`; no local computer
 or Cloudflare CLI login is needed. Wait for the CI production deployment and probes before calling work
 shipped. CI probes the actual production Worker at `pbio-xyz-site.pbio.workers.dev`; canonical
 HTTP checks report explicit Cloudflare bot-challenge warnings when the runner is blocked. Keep Bot

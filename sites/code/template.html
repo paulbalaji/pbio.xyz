@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code · Paul Balaji</title>
+    <meta
+      name="description"
+      content="Software, simulations and experiments by Paul Balaji, from sixth form physics to local code review."
+    />
+    <link rel="canonical" href="https://code.pbio.xyz/" />
+    <meta property="og:title" content="Code · Paul Balaji" />
+    <meta
+      property="og:description"
+      content="Browse the software, simulations and experiments I’ve built over the years."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://code.pbio.xyz/" />
+    <meta property="og:image" content="https://code.pbio.xyz/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Code by Paul Balaji with a blue wave made of text." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/previews.js"></script>
+    <script src="/index.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#projects">Skip to projects</a>
+    <header>
+      <a href="https://pbio.xyz/" class="brand"
+        ><img src="/mark.svg" height="32" width="32" alt="" />Paul Balaji</a
+      >
+      <nav aria-label="Links">
+        <a href="https://lab.pbio.xyz/">Lab ↗</a><a href="https://github.com/paulbalaji">GitHub ↗</a
+        ><a href="https://pbio.xyz/">pbio.xyz ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>Code<span>_</span></h1>
+          <p>Tools, simulations and experiments I’ve built since sixth form.</p>
+          <a href="https://hyperlane.pbio.xyz/">My work at Hyperlane ↗</a>
+        </div>
+        <canvas aria-hidden="true"></canvas>
+      </section>
+      <div class="toolbar" hidden>
+        <div class="filters" role="group" aria-label="Filter projects"><!--filters--></div>
+        <div class="utilities">
+          <label>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="6.5" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input type="search" aria-label="Search projects" placeholder="Search projects" />
+            <kbd>/</kbd></label
+          >
+          <div class="layout" role="group" aria-label="Layout">
+            <button aria-pressed="true" aria-label="Grid view" id="grid">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z" />
+              </svg>
+            </button>
+            <button aria-pressed="false" aria-label="List view" id="list">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="result" role="status"></div>
+      <div class="gallery" tabindex="-1" id="projects"><!--projects--></div>
+      <p id="empty" hidden>No projects found. <button>Clear filters</button></p>
+    </main>
+    <footer>
+      <a href="https://pbio.xyz/">← pbio.xyz</a
+      ><small
+        >Airspace maps ©
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small
+      ><a href="https://github.com/paulbalaji/pbio.xyz/tree/main/sites/code">Source ↗</a>
+    </footer>
+  </body>
+</html>

@@ -31,6 +31,7 @@ pnpm build
 
 ## Layout
 
+- [`sites/`](sites/) contains Code, Lab and Hyperlane, each served on its own subdomain.
 - `src/` contains the Astro pages, API routes, and UI.
 - `config/` contains the public galleries, project curation, and Tracker data.
 - `shared/` contains gallery access checks and image delivery logic.

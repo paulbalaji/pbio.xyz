@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hyperlane · Paul Balaji</title>
+    <meta
+      name="description"
+      content="My work on Hyperlane, from chain integrations to infrastructure and developer tools. Explore public pull requests, reviews and issues by Paul Balaji."
+    />
+    <link rel="canonical" href="https://hyperlane.pbio.xyz/" />
+    <meta property="og:title" content="My work at Hyperlane · Paul Balaji" />
+    <meta
+      property="og:description"
+      content="Explore the code I shipped, pull requests I reviewed and issues I opened across Hyperlane’s public repositories."
+    />
+    <meta property="og:url" content="https://hyperlane.pbio.xyz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://hyperlane.pbio.xyz/preview.png?v=2" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="My work at Hyperlane by Paul Balaji with the Hyperlane mark over a violet grid."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#13091e" />
+    <link rel="license" href="/hyperlane-license.txt" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/lanes.js" defer></script>
+    <script src="/activity.js" defer></script>
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="https://pbio.xyz/"
+        ><img alt="" src="/mark.svg" width="34" height="34" /> Paul Balaji</a
+      >
+      <nav>
+        <a href="#summary">Overview</a><a href="#work">Highlights</a><a href="#archive">Activity</a
+        ><a href="https://code.pbio.xyz/">Code ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <div class="copy">
+            <h1><span>My work at</span><img src="/hyperlane.svg" alt="Hyperlane" /></h1>
+            <p>
+              I build tools for reviewing governance proposals, pricing cross-chain messages and
+              keeping relayers running.
+            </p>
+            <a class="profile" href="https://github.com/paulbalaji"
+              ><svg
+                viewBox="0 0 16 16"
+                width="19"
+                height="19"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.48-2.7-1.08-2.7-1.08-.36-.92-.89-1.17-.89-1.17-.72-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82A7.6 7.6 0 0 1 8 3.72c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.88 3.74-3.67 3.94.29.25.55.74.55 1.49v2.33c0 .22.14.46.55.39A8 8 0 0 0 8 0"
+                /></svg
+              >@paulbalaji ↗</a
+            >
+          </div>
+          <div class="scene" aria-hidden="true">
+            <canvas></canvas>
+            <div class="symbol"></div>
+          </div>
+          <button id="motion" aria-label="Pause animation" title="Pause animation">Ⅱ</button>
+        </div>
+      </section>
+      <div class="wrap">
+        <section id="summary" aria-label="Public contributions">
+          <div class="sectiontop">
+            <h2><span class="index">01</span>Public contributions</h2>
+            <div class="period" id="years" aria-label="Contribution year" role="group"></div>
+          </div>
+          <div class="statistics">
+            <div id="stats" role="group" aria-label="Activity type"></div>
+            <div class="plot">
+              <div id="readout"></div>
+              <div id="chart" role="group" aria-label="Monthly activity. Use left and right arrows to browse months."></div>
+              <div id="axis"></div>
+            </div>
+          </div>
+          <div class="caption">
+            <span id="fresh" role="status">Loading public activity…</span
+            ><a href="#method">What counts?</a>
+          </div>
+        </section>
+        <section id="work">
+          <h2><span class="index">02</span>Selected work</h2>
+          <div class="features">
+            <article class="feature" id="heimdall">
+              <div class="eyebrow">
+                Governance review<svg
+                  aria-hidden="true"
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path d="M2 20Q20 -3 38 20Q20 43 2 20Z" />
+                  <circle cx="20" cy="20" r="7" />
+                  <path d="M17 20l2 2 5-5" />
+                </svg>
+              </div>
+              <h3>Heimdall</h3>
+              <p>
+                I worked on Heimdall, the tool we use to review governance changes before signing. I
+                helped it interpret timelocked proposals and check deployed contracts against the
+                code we expected.
+              </p>
+              <div class="outcome">
+                <strong>5 Safe proposals · 54 calls</strong>
+                <p>
+                  For Elysium, I checked the signing payloads and simulated the cross-chain calls.
+                  Heimdall covered 86 of 88 destination calls. I verified the last two separately on
+                  a fork.
+                </p>
+              </div>
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9983"
+                  aria-label="Signing review, hyperlane-monorepo pull request 9983"
+                  >Signing review <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9264"
+                  aria-label="Timelocks, hyperlane-monorepo pull request 9264"
+                  >Timelocks <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-registry/pull/1648"
+                  aria-label="Bytecode checks, hyperlane-registry pull request 1648"
+                  >Bytecode checks <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="tollkeeper">
+              <div class="eyebrow">
+                Delivery pricing<svg
+                  aria-hidden="true"
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <ellipse cx="15" cy="10" rx="11" ry="5" />
+                  <path d="M4 10v18c0 5 10 6 14 5M4 19c0 5 10 6 14 5M26 10v5" />
+                  <circle cx="28" cy="27" r="9" />
+                  <path d="m24 27 3 3 5-6" />
+                </svg>
+              </div>
+              <h3>Tollkeeper</h3>
+              <p>
+                Tollkeeper helps us price cross-chain message delivery. I made margins visible per
+                route in Grafana and corrected how we account for the cost of delivering to Solana.
+              </p>
+              <div class="outcome">
+                <strong>12 origin chains repriced</strong>
+                <p>
+                  Stale gas prices had pushed Solana fees above $1. I updated the oracles on 12
+                  chains and checked 15 MoonPay routers. Quotes for 300,000 compute units came back
+                  at about $0.25.
+                </p>
+              </div>
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9872"
+                  aria-label="Live quotes, hyperlane-monorepo pull request 9872"
+                  >Live quotes <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9302"
+                  aria-label="Margin reporting, hyperlane-monorepo pull request 9302"
+                  >Margin reporting <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-registry/pull/1838"
+                  aria-label="Oracle batching, hyperlane-registry pull request 1838"
+                  >Oracle batching <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="node">
+              <div class="eyebrow">
+                Services &amp; tooling<svg
+                  aria-hidden="true"
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <rect x="2" y="15" width="10" height="10" rx="2" />
+                  <path d="M12 20h17m-10 0V7h10M19 20v13h10" />
+                  <circle cx="33" cy="7" r="4" />
+                  <circle cx="33" cy="20" r="4" />
+                  <circle cx="33" cy="33" r="4" />
+                </svg>
+              </div>
+              <h3>Node.js performance</h3>
+              <p>
+                I made the message server encode shared WebSocket updates once and release the
+                cached data when clients leave. In one local test, 500 subscribers shared a single
+                32-message batch.
+              </p>
+              <div class="outcome">
+                <strong>66% less server CPU time</strong>
+                <p>
+                  In a local Explorer simulation with 100 clients receiving 1,000 events each,
+                  median CPU time fell from 985 ms to 339 ms. A second test with 1,000 clients and
+                  smaller messages saved 23% but used more memory.
+                </p>
+              </div>
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9614"
+                  aria-label="CPU tests, hyperlane-monorepo pull request 9614"
+                  >CPU tests <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/10246"
+                  aria-label="Memory, hyperlane-monorepo pull request 10246"
+                  >Memory <span>↗</span></a
+                >
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/10327"
+                  aria-label="Broadcasts, hyperlane-monorepo pull request 10327"
+                  >Broadcasts <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/10328"
+                  aria-label="Validator reads, hyperlane-monorepo pull request 10328"
+                  >Validators <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/10329"
+                  aria-label="Registry lookups, hyperlane-monorepo pull request 10329"
+                  >Registry <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="rust">
+              <div class="eyebrow">
+                Relayer &amp; proofs<svg
+                  aria-hidden="true"
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <path d="M20 10v4M10 19v-5h20v5M5 30v-5h10v5M25 30v-5h10v5" />
+                  <circle cx="20" cy="6" r="4" />
+                  <path d="M2 31h6v6H2zM12 31h6v6h-6zM22 31h6v6h-6zM32 31h6v6h-6zM10 19v6m20-6v6" />
+                </svg>
+              </div>
+              <h3>Rust performance</h3>
+              <p>
+                I changed how the relayer rebuilds its message history. It now verifies one root per
+                batch and stores completed subtrees in chunks. The new layout cut peak memory by 49%
+                in a separate million-leaf prover test.
+              </p>
+              <div class="outcome">
+                <strong>17.6× faster replay</strong>
+                <p>
+                  In a local test with 100,000 leaves, median in-memory replay fell from 1,225 ms to
+                  69.6 ms. The benchmark excluded database reads and network calls.
+                </p>
+              </div>
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/10000"
+                  aria-label="Replay timing, hyperlane-monorepo pull request 10000"
+                  >Replay timing <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9691"
+                  aria-label="Prover memory, hyperlane-monorepo pull request 9691"
+                  >Prover memory <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9685"
+                  aria-label="Storage reads, hyperlane-monorepo pull request 9685"
+                  >Storage reads <span>↗</span></a
+                >
+              </div>
+            </article>
+          </div>
+          <button hidden id="expand-work" aria-expanded="false" aria-controls="more-work">
+            Show 8 more projects
+          </button>
+          <div class="features" id="more-work">
+            <article class="feature" id="explorer">
+              <div class="eyebrow">Frontend</div>
+              <h3>Explorer</h3>
+              <p>
+                I delayed loading message details until someone navigates to them. With 50 messages
+                visible, the cold homepage loaded 81% less JavaScript in a controlled browser test,
+                from 4.29 MB to 0.82 MB.
+              </p>
+
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-explorer/pull/395"
+                  aria-label="Browser results, hyperlane-explorer pull request 395"
+                  >Browser results <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-explorer/pull/295"
+                  aria-label="Bundle split, hyperlane-explorer pull request 295"
+                  >Bundle split <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="indexing">
+              <div class="eyebrow">Infrastructure</div>
+              <h3>Shared message indexing</h3>
+              <p>
+                I moved relayers onto a shared feed for messages and Merkle events. Each origin has
+                to catch up and agree with the chain first. If the feed stalls or diverges, the
+                relayer resumes reading from the chains.
+              </p>
+
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9452"
+                  aria-label="Handoff, hyperlane-monorepo pull request 9452"
+                  >Handoff <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9402"
+                  aria-label="Event checks, hyperlane-monorepo pull request 9402"
+                  >Event checks <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9404"
+                  aria-label="Gas payments, hyperlane-monorepo pull request 9404"
+                  >Gas payments <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="starknet">
+              <div class="eyebrow">Developer tools</div>
+              <h3>Starknet SDK</h3>
+              <p>
+                I built the TypeScript SDK for Starknet and wired it into the Hyperlane CLI. I added
+                end-to-end tests that deploy and update token routes between Starknet and EVM
+                chains.
+              </p>
+
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/8158"
+                  aria-label="SDK, hyperlane-monorepo pull request 8158"
+                  >SDK <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/8368"
+                  aria-label="CLI tests, hyperlane-monorepo pull request 8368"
+                  >CLI tests <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/8160"
+                  aria-label="Devnet, hyperlane-monorepo pull request 8160"
+                  >Devnet <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="tron">
+              <div class="eyebrow">Chain integration</div>
+              <h3>Tron mainnet</h3>
+              <p>
+                I configured messaging and gas payments for Tron across 21 connected chains. I moved
+                the Rust agents from gRPC to Tron’s HTTP API with fallback endpoints.
+              </p>
+
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/8356"
+                  aria-label="Mainnet, hyperlane-monorepo pull request 8356"
+                  >Mainnet <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/8370"
+                  aria-label="Rust agents, hyperlane-monorepo pull request 8370"
+                  >Rust agents <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="ousdt">
+              <div class="eyebrow">Token routes</div>
+              <h3>oUSDT expansion</h3>
+              <p>
+                I extended oUSDT to BOB, HashKey, Swell, Botanix and 0G. I also moved route
+                ownership to timelocks so changes go through a waiting period.
+              </p>
+
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/6358"
+                  aria-label="BOB &amp; HashKey, hyperlane-monorepo pull request 6358"
+                  >BOB &amp; HashKey <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/6570"
+                  aria-label="Swell &amp; Botanix, hyperlane-monorepo pull request 6570"
+                  >Swell &amp; Botanix <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/7074"
+                  aria-label="0G, hyperlane-monorepo pull request 7074"
+                  >0G <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/6771"
+                  aria-label="Timelocks, hyperlane-monorepo pull request 6771"
+                  >Timelocks <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="stablecoins">
+              <div class="eyebrow">Delivery pricing</div>
+              <h3>Paying for gas in stablecoins</h3>
+              <p>
+                I configured stablecoin delivery fees on six origin chains. On Arc, the same USDC
+                balance uses six decimals as a token and eighteen for native gas, so I tested quotes
+                in both directions.
+              </p>
+
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/9764"
+                  aria-label="Fee configuration, hyperlane-monorepo pull request 9764"
+                  >Fee configuration <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-registry/pull/1755"
+                  aria-label="Payment hooks, hyperlane-registry pull request 1755"
+                  >Payment hooks <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="contracts">
+              <div class="eyebrow">SDK &amp; CLI</div>
+              <h3>Managing deployed contracts</h3>
+              <p>
+                I built tooling to read the security settings and hooks on a deployed contract, save
+                them as JSON or YAML, and update modules from configuration.
+              </p>
+
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/3648"
+                  aria-label="CLI, hyperlane-monorepo pull request 3648"
+                  >CLI <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/3759"
+                  aria-label="Security modules, hyperlane-monorepo pull request 3759"
+                  >Security modules <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/3888"
+                  aria-label="Hooks, hyperlane-monorepo pull request 3888"
+                  >Hooks <span>↗</span></a
+                >
+              </div>
+            </article>
+            <article class="feature" id="signing">
+              <div class="eyebrow">Operations</div>
+              <h3>Cross-chain signing</h3>
+              <p>
+                I added Turnkey signers for Ethereum-compatible chains and Solana to the SDK. I also
+                migrated Safe proposals to the Queue Service, handling missing confirmations when
+                operators resubmit a proposal.
+              </p>
+
+              <div class="sources">
+                <a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/7362"
+                  aria-label="SDK signers, hyperlane-monorepo pull request 7362"
+                  >SDK signers <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/10147"
+                  aria-label="Safe proposals, hyperlane-monorepo pull request 10147"
+                  >Safe proposals <span>↗</span></a
+                ><a
+                  href="https://github.com/hyperlane-xyz/hyperlane-monorepo/pull/7319"
+                  aria-label="Solana updates, hyperlane-monorepo pull request 7319"
+                  >Solana updates <span>↗</span></a
+                >
+              </div>
+            </article>
+          </div>
+        </section>
+        <section id="archive">
+          <div class="sectiontop">
+            <h2><span class="index">03</span>Activity <span id="total"></span></h2>
+            <a href="#summary">Change period ↑</a>
+          </div>
+          <div class="controls">
+            <label
+              ><span class="visually">Search activity</span
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              >
+                <circle cx="8" cy="8" r="6" />
+                <path d="m13 13 5 5" /></svg
+              ><input
+                type="text"
+                id="query"
+                placeholder="Search title, repo or #number"
+                autocomplete="off"
+            /></label>
+            <div class="repo">
+              <button id="repo" aria-expanded="false" aria-controls="repos">
+                All repositories
+              </button>
+              <div id="repos" hidden></div>
+            </div>
+          </div>
+          <div id="filters"></div>
+          <div id="results" aria-live="polite"></div>
+          <div class="pager">
+            <button id="prev">← Previous</button><span id="page"></span
+            ><button id="next">Next →</button>
+          </div>
+        </section>
+        <section id="method">
+          <h2>What counts?</h2>
+          <p>
+            These are my merged pull requests, other people’s pull requests I reviewed, and issues I
+            opened in
+            <a href="https://github.com/hyperlane-xyz">Hyperlane’s public GitHub repositories ↗</a>.
+            Each reviewed PR counts once, even if I came back several times.
+          </p>
+          <p>
+            Merges use the merge date. Reviewed PRs and issues use the date they were opened. Dates
+            are UTC. The totals exclude direct commits, comments and private work. The project notes
+            above link to public examples.
+            <a href="https://github.com/paulbalaji/pbio.xyz/tree/main/sites/hyperlane">View source ↗</a>
+          </p>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="https://pbio.xyz/">Paul Balaji</a>
+      <div class="related">
+        <a href="https://talos.pbio.xyz/">Talos ↗</a>
+        <a href="https://skills.pbio.xyz/">Agent Skills ↗</a>
+        <a href="https://code.pbio.xyz/">More projects ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>

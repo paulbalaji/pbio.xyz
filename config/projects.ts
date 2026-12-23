@@ -140,7 +140,7 @@ const softwareProjects: SoftwareProject[] = [
     description:
       "An interactive directory of my software projects. Filter by category or search for anything from my sixth form physics experiments to the tools I use at work.",
     cover: softwareCover("code.png", "A blue dotted wave beside the Code wordmark."),
-    repository: "https://github.com/paulbalaji/code.pbio.xyz",
+    repository: "https://github.com/paulbalaji/pbio.xyz/tree/main/sites/code",
     website: "https://code.pbio.xyz/",
   },
   {
@@ -151,7 +151,7 @@ const softwareProjects: SoftwareProject[] = [
     description:
       "Explore my work on governance reviews, cross-chain message pricing and relayer infrastructure. Browse the pull requests, reviews and issues by month or repository.",
     cover: softwareCover("hyperlane.png", "My work at Hyperlane, with the purple Hyperlane mark."),
-    repository: "https://github.com/paulbalaji/hyperlane.pbio.xyz",
+    repository: "https://github.com/paulbalaji/pbio.xyz/tree/main/sites/hyperlane",
     website: "https://hyperlane.pbio.xyz/",
   },
   {
@@ -212,7 +212,7 @@ const softwareProjects: SoftwareProject[] = [
     description:
       "Three generative art experiments. Bend a flow field, layer moiré patterns or draw with a harmonograph, then share the settings or save a print.",
     cover: softwareCover("lab.png", "A purple harmonograph curve beside the orange Lab wordmark."),
-    repository: "https://github.com/paulbalaji/lab.pbio.xyz",
+    repository: "https://github.com/paulbalaji/pbio.xyz/tree/main/sites/lab",
     website: "https://lab.pbio.xyz/",
   },
   {

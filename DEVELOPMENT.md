@@ -63,7 +63,7 @@ Do not over-invest in local reproduction for Cloudflare/R2/image-runtime issues 
 deploy loop is faster and the blast radius is acceptable. Local checks should catch syntax, type,
 lint, and build failures; production is the source of truth for final visual/runtime behavior.
 
-Depot CI deploys production after every push or PR merge to `main`. A cloud coding session
+Depot CI deploys affected sites on each push or PR merge to `main`. Changes confined to [subdomain sites](sites/) skip the gallery deployment. A cloud coding session
 can complete code/config edits, PR review/merge, rollout, and production checks without access to a
 local computer. Watch the CI deployment result before reporting that a change is shipped. Manual
 workflow dispatch on `main` redeploys the current commit; see Depot CI/CD below.
@@ -525,7 +525,8 @@ limit to bound hung deploy and probe commands. Pull request checks have no deplo
 A manual preview shares production R2 and image services, so a new album allowlist can be validated
 there after the production image Worker has the current policy.
 
-All workflows run in the personal `pbio` Depot organization (`<depot-org>`) on
+The Hyperlane data refresh runs on GitHub Actions and updates only the `hyperlane-activity` branch.
+Deployment and tracker workflows run in the personal `pbio` Depot organization (`<depot-org>`) on
 `depot-ubuntu-24.04`. There are no container-image builds or Dockerfiles in this repository.
 The Depot Code Access app supplies the repository token. CI uses `contents: read` and `checks: read`;
 the scheduled refresh separately requests repository writes. `main` requires `CI / verify` from

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 432 264">
+  <defs>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r=".85" fill="#5334e7" opacity=".25"/>
+    </pattern>
+    <linearGradient id="violet" x2="0.95" y2=".6">
+      <stop stop-color="#8c77ff"/><stop offset="1" stop-color="#4522ec"/>
+    </linearGradient>
+    <pattern id="mesh" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 12V0H12" stroke="#faf8ff" stroke-width=".9" fill="none" opacity=".7"/>
+    </pattern>
+    <g id="page" transform="matrix(1 .39 -1 .46 198 12)">
+      <rect width="168" height="132" rx="6" stroke="#5035dc" stroke-width="1.5"/>
+      <rect width="168" height="132" rx="6" fill="url(#mesh)"/>
+    </g>
+    <g id="plus" fill="none" stroke="#6749fc" stroke-width="1.4">
+      <path d="M-5 0H5M0-5V5"/>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#dots)"/>
+  <path d="M67 74v118m297-115v117M234 137v117" stroke="#5433ed" stroke-dasharray="3 4" fill="none"/>
+  <use xlink:href="#page" y="112" fill="#eeeaff"/>
+  <use xlink:href="#page" y="96" fill="#e0d8ff"/>
+  <use xlink:href="#page" y="80" fill="#cec3ff"/>
+  <use xlink:href="#page" y="64" fill="#bfaeff"/>
+  <use xlink:href="#page" y="48" fill="#ab95ff"/>
+  <use xlink:href="#page" y="32" fill="#9578ff"/>
+  <use xlink:href="#page" fill="url(#violet)"/>
+  <g transform="matrix(1 .39 -1 .46 198 12)" stroke="#fff" stroke-width="8" stroke-linecap="square" fill="none">
+    <path d="m60 46-20 20 20 20m48-40 20 20-20 20M91 37 77 95"/>
+  </g>
+  <use xlink:href="#plus" x="18" y="18"/><use xlink:href="#plus" x="414" y="18"/>
+  <use xlink:href="#plus" x="18" y="246"/><use xlink:href="#plus" x="414" y="246"/>
+</svg>

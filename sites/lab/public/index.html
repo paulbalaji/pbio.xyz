@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Lab · Paul Balaji</title>
+    <meta
+      name="description"
+      content="Play with flow fields, moiré patterns and harmonographs. Change the maths, drag the canvas and take a print home."
+    />
+    <meta property="og:title" content="Lab · Paul Balaji" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lab.pbio.xyz/" />
+    <meta
+      property="og:description"
+      content="Play with flow fields, moiré patterns and harmonographs. Drag the canvas, tune the maths and save a print."
+    />
+    <meta property="og:image" content="https://lab.pbio.xyz/preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lab by Paul Balaji with a purple harmonograph drawing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://lab.pbio.xyz/" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/lab.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1><img src="/mark.svg" width="34" height="34" alt="" />Lab</h1>
+      <nav aria-label="Experiments">
+        <a href="#flow" aria-current="page"><small>01</small>Flow field</a
+        ><a href="#moire"><small>02</small>Moiré</a
+        ><a href="#harmonograph"><small>03</small>Harmonograph</a>
+      </nav>
+      <a href="https://code.pbio.xyz/">Paul Balaji / Code ↗</a>
+    </header>
+    <main>
+      <div class="stage">
+        <canvas
+          tabindex="0"
+          aria-label="Interactive drawing. Drag or use arrow keys to change the centre."
+        ></canvas>
+        <div class="overlay">
+          <span id="seed"></span>
+          <span id="coords" aria-label="Drawing centre"></span>
+          <span id="status"></span>
+        </div>
+        <div class="dock">
+          <button id="play">Pause</button>
+          <button id="shuffle">Shuffle</button>
+          <button id="save">Save PNG ↓</button>
+        </div>
+      </div>
+      <section>
+        <div class="desc">
+          <h2 id="title"></h2>
+          <p id="about"></p>
+        </div>
+        <div class="settings">
+          <div id="sliders"></div>
+          <div class="colors">
+            <h3>Palette</h3>
+            <div id="palette"></div>
+          </div>
+          <div class="links">
+            <button id="reset">Reset ↺</button><button id="share">Copy settings link</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Drag the canvas or use the arrow keys.</span>
+      <div class="related" role="navigation" aria-label="Related experiments">
+        <a href="https://6f-shm.pbio.xyz/">Simple harmonic motion ↗</a>
+        <a href="https://hopfield.pbio.xyz/">Hopfield ↗</a>
+      </div>
+      <a href="https://github.com/paulbalaji/pbio.xyz/tree/main/sites/lab">Source ↗</a>
+    </footer>
+    <span id="shared" role="status"></span>
+    <dialog id="copy-dialog" aria-labelledby="copy-title">
+      <h2 id="copy-title">Copy settings link</h2>
+      <input type="text" readonly aria-label="Settings link" id="copy-url" />
+      <button id="dismiss">Done</button>
+    </dialog>
+  </body>
+</html>
