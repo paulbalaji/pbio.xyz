@@ -248,9 +248,15 @@ const getPhotoSizes = (ratio: number) =>
           <a class="button primary" href={project.website}>
             Visit site
           </a>
-          <a class="button secondary" href={project.repository}>
-            View on GitHub
-          </a>
+          {"repository" in project ? (
+            <a class="button secondary" href={project.repository}>
+              View on GitHub
+            </a>
+          ) : (
+            <a class="button secondary" href={project.sourceUrl}>
+              View source
+            </a>
+          )}
         </div>
       )}
       {project.type === "gallery" && album && needsPassword && (

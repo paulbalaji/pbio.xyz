@@ -80,6 +80,7 @@ const getRoutes = async () => {
       locked: project.locked === true,
       path: project.href ?? `/project/${project.slug}`,
       projectType: project.type,
+      website: project.website,
       type: "project",
     })),
     ...collections.map((collection) => ({
@@ -337,14 +338,14 @@ const checkRoute = async ({ page, route, viewport }) => {
       const links = await page
         .locator(".software-actions a")
         .evaluateAll((anchors) => anchors.map((anchor) => anchor.href));
-      if (!links.some((href) => href.startsWith("https://github.com/paulbalaji/"))) {
-        failures.push("software project is missing its repository");
-      }
+      const [website, source] = links;
       if (
-        !links.some(
-          (href) => href.startsWith("https://") && new URL(href).hostname !== "github.com",
-        )
+        !source?.startsWith("https://github.com/paulbalaji/") &&
+        !source?.startsWith(new URL("/source/", route.website).href)
       ) {
+        failures.push("software project is missing its source link");
+      }
+      if (website !== route.website) {
         failures.push("software project is missing its live site");
       }
     } else if (route.projectType === "media") {

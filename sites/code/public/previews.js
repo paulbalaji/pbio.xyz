@@ -153,6 +153,32 @@ function paint(ctx, id, t) {
       ctx.shadowBlur = 0;
       break;
     }
+    case "neuro": {
+      const x = 274 + 170 * t;
+      const y = 158 - 0.006 * (x - 357) ** 2;
+      dot(x, y, 10, "#4941ff44");
+      dot(x, y, 5, "#231faa");
+      dot(x, y, 2, "white");
+      break;
+    }
+    case "silvergrain": {
+      const x = t * 480;
+      rect(0, 0, x, 270, "#ff923a35");
+      line(x, 0, x, 270, "#fffc", 2);
+      dot(x, 135, 7, "white");
+      break;
+    }
+    case "loom": {
+      ctx.translate(240, 135);
+      ctx.rotate(-Math.PI / 6);
+      const x = 168 * t - 84;
+      ctx.beginPath();
+      ctx.moveTo(x - 92, 26);
+      ctx.bezierCurveTo(x - 54, -24, x - 22, 24, x, -16);
+      stroke("#b84725", 2);
+      dot(x, -16, 4, "#b84725");
+      break;
+    }
     case "allonsy": {
       rect(62, 184, 356, 52, "#101516");
       rect(80, 207, 320, 5, "#365652");
