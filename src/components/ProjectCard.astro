@@ -12,6 +12,8 @@ type Props = {
   collectionTitle?: string;
   href: string;
   immediate?: boolean;
+  filters?: string[];
+  hidden?: boolean;
   highPriority?: boolean;
   project: ProjectSummary;
   showLock?: boolean;
@@ -19,6 +21,8 @@ type Props = {
 
 const {
   collectionTitle,
+  filters,
+  hidden,
   highPriority = false,
   href,
   immediate = false,
@@ -46,6 +50,8 @@ const sizes = [
 <a
   class:list={["album-card", "project-card", { "software-card": project.type === "software" }]}
   href={href}
+  data-project-filters={filters?.join(" ")}
+  hidden={hidden}
 >
   <img
     src={immediate ? thumbnailSrc(project.cover) : placeholderImage}

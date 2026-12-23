@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
+import ProjectCard from "@components/ProjectCard.astro";
 import ProjectCardGrid from "@components/ProjectCardGrid.astro";
 import { siteEnv } from "../lib/cloudflare-env";
 import {
@@ -26,9 +27,34 @@ const groupedProjectSlugs = new Set(
       : [];
   }),
 );
-const gridProjects = siteProjects.listedWorkProjects.filter(
-  (project) => project.type === "gallery" || !groupedProjectSlugs.has(project.slug),
-);
+const filterLabels = {
+  overview: "Overview",
+  albums: "Albums",
+  videos: "Videos",
+  github: "GitHub",
+  blog: "Blog",
+};
+const filterByType = {
+  gallery: "albums",
+  media: "videos",
+  software: "github",
+  blog: "blog",
+} as const;
+const gridProjects = siteProjects.listedWorkProjects.flatMap((project) => {
+  if (project.type === "collection") return [];
+  const inOverview = project.type === "gallery" || !groupedProjectSlugs.has(project.slug);
+  const type = filterByType[project.type];
+  return [{ project, filters: inOverview ? ["overview", type] : [type] }];
+});
+const filters = Object.entries(filterLabels)
+  .map(([key, label]) => ({
+    key,
+    label,
+    count: gridProjects.filter((item) => item.filters.includes(key)).length,
+  }))
+  .filter(({ count }) => count > 0);
+const requestedType = Astro.url.searchParams.get("type");
+const activeType = filters.find(({ key }) => key === requestedType)?.key ?? "overview";
 const featured = carousels.featured;
 const projectsPreview = socialImage(albumPreviews.singapore.cover);
 // The track renders the set twice (the second copy is aria-hidden) so the marquee loops seamlessly.
@@ -292,18 +318,53 @@ const featuredItems = [
 
     <section id="projects" class="section sets-section" aria-labelledby="projects-title">
       <div class="sets-inner">
-        <div class="section-header section-header-single">
+        <div class="section-header projects-heading">
           <h2 id="projects-title">Projects</h2>
+          <nav class="project-filters" aria-label="Filter projects">
+            {filters.map(({ key, label, count }) => (
+              <a
+                href={key === "overview" ? "/projects#projects" : `/projects?type=${key}#projects`}
+                data-filter={key}
+                aria-current={activeType === key ? "true" : undefined}
+              >
+                {label} <span>{count}</span>
+              </a>
+            ))}
+          </nav>
         </div>
-        <ProjectCardGrid
-          projects={gridProjects}
-          collectionTitleForProject={(slug) =>
-            siteProjects.getPrimaryProjectCollectionContext(slug)?.collection.title
-          }
-          eagerCount={0}
-          progressive
-        />
+        <div class="albums-grid project-list-grid">
+          {gridProjects.map(({ project, filters }) => (
+            <ProjectCard
+              project={project}
+              href={project.href}
+              filters={filters}
+              hidden={!filters.includes(activeType)}
+              collectionTitle={
+                siteProjects.getPrimaryProjectCollectionContext(project.slug)?.collection.title
+              }
+              showLock={project.locked}
+            />
+          ))}
+        </div>
       </div>
     </section>
+    <script>
+      const links = document.querySelectorAll<HTMLAnchorElement>(".project-filters a");
+      const cards = document.querySelectorAll<HTMLElement>("[data-project-filters]");
+      for (const link of links) {
+        link.addEventListener("click", (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          const type = link.dataset.filter;
+          if (!type || link.hasAttribute("aria-current")) return;
+          for (const item of links) item.removeAttribute("aria-current");
+          link.setAttribute("aria-current", "true");
+          for (const card of cards) {
+            card.hidden = !card.dataset.projectFilters?.split(" ").includes(type);
+          }
+          history.replaceState(history.state, "", link.href);
+        });
+      }
+    </script>
   </main>
 </BaseLayout>
