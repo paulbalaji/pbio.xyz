@@ -933,6 +933,16 @@
         "status": "completed",
         "on": "2026-12-15",
         "rating": 9
+      },
+      {
+        "status": "completed",
+        "on": "2026-12-17",
+        "rating": 9
+      },
+      {
+        "status": "completed",
+        "on": "2026-12-22",
+        "rating": 9
       }
     ],
     "sources": [
@@ -2425,6 +2435,11 @@
         "status": "completed",
         "on": "2026-06-20",
         "rating": 10
+      },
+      {
+        "status": "completed",
+        "on": "2026-12-22",
+        "rating": 10
       }
     ],
     "sources": [
@@ -3373,6 +3388,25 @@
       {
         "name": "Letterboxd",
         "url": "https://letterboxd.com/film/the-odyssey-2026/"
+      }
+    ]
+  },
+  {
+    "id": "the-prestige",
+    "kind": "film",
+    "title": "The Prestige",
+    "year": 2006,
+    "viewings": [
+      {
+        "status": "completed",
+        "on": "2026-12-20",
+        "rating": 10
+      }
+    ],
+    "sources": [
+      {
+        "name": "Letterboxd",
+        "url": "https://letterboxd.com/film/the-prestige/"
       }
     ]
   },

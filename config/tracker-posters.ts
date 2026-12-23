@@ -1304,6 +1304,7 @@ export const trackerPosters: Record<string, TrackerPoster> = {
     height: 960,
   },
   "the-office-uk": { key: "tracker/posters/the-office-uk-d5118b70.webp", width: 480, height: 720 },
+  "the-prestige": { key: "tracker/posters/the-prestige-9aca0572.webp", width: 600, height: 900 },
   "the-proposal-2009": {
     key: "tracker/posters/the-proposal-2009-9befc6c8.webp",
     width: 600,
