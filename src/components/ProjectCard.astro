@@ -12,7 +12,6 @@ type Props = {
   collectionTitle?: string;
   href: string;
   immediate?: boolean;
-  inCollection: boolean;
   highPriority?: boolean;
   project: ProjectSummary;
   showLock?: boolean;
@@ -23,13 +22,11 @@ const {
   highPriority = false,
   href,
   immediate = false,
-  inCollection,
   project,
   showLock = false,
 } = Astro.props;
 
-// .albums-grid has 16px gaps and caps at 1120px in collections or 1320px on /projects.
-const desktopWidth = inCollection ? 363 : 430;
+// Match .albums-grid with 16px gaps and a 1320px maximum width.
 // Stored renditions are bounded on the long edge. Covering a 16:9 card needs extra
 // pixels for portraits (width) and panoramas (height).
 const ratio = project.coverWidth / project.coverHeight;
@@ -40,7 +37,9 @@ const sizes = [
   `(max-width: 700px) ${slot("calc(100vw - 36px)")}`,
   `(max-device-width: 700px) ${slot("90vw")}`,
   `(max-width: 980px) ${slot("calc(45vw - 8px)")}`,
-  slot(`min(${desktopWidth}px, 30vw - 10px)`),
+  `(min-width: 1440px) ${slot("min(252px, 18vw - 12px)")}`,
+  `(min-width: 1180px) ${slot("calc(22.5vw - 12px)")}`,
+  slot("calc(30vw - 10px)"),
 ].join(", ");
 ---
 
@@ -70,9 +69,9 @@ const sizes = [
   )}
   <div class="album-card-body">
     <span class="album-meta">
-      {projectMeta(project, {
-        collectionTitle: inCollection && project.type === "software" ? undefined : collectionTitle,
-      })}
+      {project.type === "software"
+        ? project.date.slice(0, 4)
+        : projectMeta(project, { collectionTitle })}
     </span>
     <h3>{project.title}</h3>
   </div>

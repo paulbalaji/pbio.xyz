@@ -132,10 +132,14 @@ if (project.type === "gallery") {
     (project.type === "collection"
       ? `${project.title} photographs by Paul Balaji.`
       : `${project.title} by Paul Balaji.`);
-  pageImage = project.cover.src;
+  const preview =
+    project.type === "software" && project.cover.src.startsWith("/r2/")
+      ? socialImage(project.cover)
+      : project.cover;
+  pageImage = preview.src;
   pageImageAlt = project.cover.alt;
-  pageImageWidth = project.cover.width;
-  pageImageHeight = project.cover.height;
+  pageImageWidth = preview.width;
+  pageImageHeight = preview.height;
   kicker = projectMeta(
     {
       date: project.date,
@@ -348,12 +352,7 @@ const getPhotoSizes = (ratio: number) =>
     {project.type === "software" && (
       <section class="section project-content-section" aria-label={project.title}>
         <a class="project-media-shell software-preview" href={project.website}>
-          <img
-            src={project.cover.src}
-            alt={project.cover.alt}
-            width={project.cover.width}
-            height={project.cover.height}
-          />
+          <img src={pageImage} alt={pageImageAlt} width={pageImageWidth} height={pageImageHeight} />
         </a>
       </section>
     )}

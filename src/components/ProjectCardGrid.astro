@@ -60,7 +60,6 @@ const gridId = `project-grid-${collectionSlug ?? projects[0]?.slug ?? "empty"}`;
 >
   {initialProjects.map((project, projectIndex) => (
     <ProjectCard
-      inCollection={Boolean(collectionSlug)}
       project={project}
       href={projectHref(project)}
       collectionTitle={projectCollectionTitle(project)}
@@ -73,7 +72,6 @@ const gridId = `project-grid-${collectionSlug ?? projects[0]?.slug ?? "empty"}`;
     <template data-project-batch>
       {batch.map((project) => (
         <ProjectCard
-          inCollection={Boolean(collectionSlug)}
           project={project}
           href={projectHref(project)}
           collectionTitle={projectCollectionTitle(project)}
