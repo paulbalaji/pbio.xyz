@@ -7,7 +7,7 @@ for site in "${targets[@]}"; do
     cd "$site"
     case "$site" in
       code) node build.mjs; assets=dist ;;
-      lab) assets=public ;;
+      lab|flowstate) assets=public ;;
       hyperlane)
         node build.mjs
         assets=dist

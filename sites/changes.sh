@@ -7,7 +7,7 @@ sites=""
 if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
   case "${TARGET:-gallery}" in
     gallery) gallery=true ;;
-    code|lab|hyperlane) sites=$TARGET ;;
+    code|lab|hyperlane|flowstate) sites=$TARGET ;;
     previews) ;; # Live checks only.
     *) exit 1 ;;
   esac
@@ -22,10 +22,10 @@ else
   if ! git diff --quiet "$BASE" HEAD -- . ':!sites' ':!.github/workflows/hyperlane-activity.yml'; then
     gallery=true
   fi
-  for name in code lab hyperlane; do
+  for name in code lab hyperlane flowstate; do
     paths=("sites/$name" ":!sites/$name/README.md" ":!sites/$name/scripts")
     if [[ $name == code ]]; then
-      paths+=(public/project-covers/neuro.png public/project-covers/{silvergrain,loom}.svg)
+      paths+=(public/project-covers/{neuro.png,flowstate.jpg,loom.svg})
     fi
     if ! git diff --quiet "$BASE" HEAD -- "${paths[@]}"; then
       sites="${sites:+$sites }$name"

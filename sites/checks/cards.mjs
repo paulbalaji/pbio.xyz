@@ -15,7 +15,7 @@ for (const engine of [chromium, webkit]) {
     assert.equal(await projects.count(), 15);
     for (const [id, website, source] of [
       ["neuro", "https://neuro.pbio.xyz/", "https://neuro.pbio.xyz/source/main.zig"],
-      ["silvergrain", "https://silvergrain.cc/", "https://github.com/paulbalaji/silvergrain"],
+      ["flowstate", "https://flowstate.rocks/", "https://github.com/paulbalaji/flowstate"],
       ["loom", "https://loom.party/", "https://github.com/paulbalaji/loom"],
     ]) {
       assert.equal(await p.locator(`#${id} .project`).getAttribute("href"), website);

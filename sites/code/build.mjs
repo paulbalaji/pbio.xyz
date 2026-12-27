@@ -30,8 +30,8 @@ const projects = [
     "https://neuro.pbio.xyz/source/main.zig",
   ],
   [
-    "silvergrain",
-    "Silvergrain",
+    "flowstate",
+    "flowstate",
     "Tools",
     "Cull a shoot, develop your picks and export photos in a local darkroom for Mac.",
   ],
@@ -109,8 +109,8 @@ const filter = categories
       `<button aria-pressed="${i === 0}" data-category="${label}">${label}<span>${i === 0 ? projects.length : projects.filter((p) => p[2] === label).length}</span></button>`,
   )
   .join("");
-const domains = { allonsy: "allonsy.download", silvergrain: "silvergrain.cc", loom: "loom.party" };
-const sharedCovers = { neuro: "neuro.png", silvergrain: "silvergrain.svg", loom: "loom.svg" };
+const domains = { allonsy: "allonsy.download", flowstate: "flowstate.rocks", loom: "loom.party" };
+const sharedCovers = { neuro: "neuro.png", flowstate: "flowstate.jpg", loom: "loom.svg" };
 rmSync("dist", { force: true, recursive: true });
 cpSync("public", "dist", { recursive: true });
 for (const file of Object.values(sharedCovers)) {

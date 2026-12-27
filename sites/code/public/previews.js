@@ -161,7 +161,7 @@ function paint(ctx, id, t) {
       dot(x, y, 2, "white");
       break;
     }
-    case "silvergrain": {
+    case "flowstate": {
       const x = t * 480;
       rect(0, 0, x, 270, "#ff923a35");
       line(x, 0, x, 270, "#fffc", 2);

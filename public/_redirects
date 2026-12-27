@@ -3,3 +3,4 @@
 /photography /projects 301
 /portfolio /projects 301
 /album/* /project/:splat 301
+/project/silvergrain /project/flowstate 301

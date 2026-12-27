@@ -5,7 +5,7 @@ on:
       target:
         description: Deploy one site or check all live project previews
         type: choice
-        options: [gallery, code, lab, hyperlane, previews]
+        options: [gallery, code, lab, hyperlane, flowstate, previews]
         default: gallery
       publish_site_config:
         description: Rebuild and publish R2 curation from the committed config
@@ -84,6 +84,7 @@ jobs:
           bash sites/checks/local.sh
           (cd sites/code && ../../node_modules/.bin/cf deploy dist --dry-run)
           (cd sites/lab && ../../node_modules/.bin/cf deploy public --dry-run)
+          (cd sites/flowstate && ../../node_modules/.bin/cf deploy public --dry-run)
           (cd sites/hyperlane && ../../node_modules/.bin/cf deploy dist --dry-run)
       - name: Check all live project sites
         if: inputs.target == 'previews'

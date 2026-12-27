@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 node ../code/build.mjs
 node ../hyperlane/build.mjs
-node --test ../hyperlane/scripts/activity.test.mjs
+node --test ../hyperlane/scripts/activity.test.mjs flowstate.test.mjs
 
 servers=()
 trap 'kill "${servers[@]}" 2>/dev/null || true' EXIT

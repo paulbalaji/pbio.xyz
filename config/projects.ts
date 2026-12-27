@@ -166,14 +166,17 @@ const softwareProjects: SoftwareProject[] = [
   },
   {
     type: "software",
-    slug: "silvergrain",
-    title: "Silvergrain",
+    slug: "flowstate",
+    title: "flowstate",
     date: "2026-12-23",
     description:
       "A local darkroom for Mac. Import a shoot, pick your favourite frames, make reversible edits and export JPEGs or original RAW files.",
-    cover: softwareCover("silvergrain.svg", "An alpine refuge on a ridge at sunset.", 1560, 680),
-    repository: "https://github.com/paulbalaji/silvergrain",
-    website: "https://silvergrain.cc/",
+    cover: softwareCover(
+      "flowstate.jpg",
+      "Sunrise in Glacier National Park above the flowstate wordmark.",
+    ),
+    repository: "https://github.com/paulbalaji/flowstate",
+    website: "https://flowstate.rocks/",
   },
   {
     type: "software",
