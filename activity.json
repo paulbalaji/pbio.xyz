@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T11:11:30.728Z",
+  "updated": "2026-12-28T13:07:34.411Z",
   "items": [
     {
       "repo": "hyperlane-monorepo",
@@ -11,7 +11,7 @@
     {
       "repo": "hyperlane-registry",
       "number": 1858,
-      "title": "chore(KII/kiichain): sync bsc rate-limited ISM maxCapacity to on-chain 8.8M",
+      "title": "chore(KII/kiichain): set bsc rate-limited ISM maxCapacity to 2M (merge after owner Safe nonce 28 executes)",
       "date": "2026-12-24",
       "kind": "reviewed"
     },
