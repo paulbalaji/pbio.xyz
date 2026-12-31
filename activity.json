@@ -1,6 +1,20 @@
 {
-  "updated": "2026-12-30T11:54:51.160Z",
+  "updated": "2026-12-31T12:21:21.907Z",
   "items": [
+    {
+      "repo": "hyperlane-registry",
+      "number": 1862,
+      "title": "chore: deprecate kyve",
+      "date": "2026-12-31",
+      "kind": "reviewed"
+    },
+    {
+      "repo": "hyperlane-monorepo",
+      "number": 10345,
+      "title": "feat(solidity): key ICA commitments by hash and nonce, with an optional deadline",
+      "date": "2026-12-30",
+      "kind": "reviewed"
+    },
     {
       "repo": "hyperlane-monorepo",
       "number": 10341,
